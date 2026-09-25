@@ -23,11 +23,8 @@ async function main(): Promise<void> {
   const project = process.env.POSTHOG_PROJECT_ID;
   if (!key || !project)
     throw new Error('--apply needs POSTHOG_PERSONAL_API_KEY and POSTHOG_PROJECT_ID');
-  // The private API lives on the app host (eu.posthog.com), not the ingestion one (eu.i.posthog.com).
-  const host = (process.env.POSTHOG_HOST ?? 'https://eu.i.posthog.com').replace(
-    '.i.posthog.com',
-    '.posthog.com',
-  );
+  // The private API lives on the app host (eu.posthog.com), not the ingestion one.
+  const host = posthogAppHost(process.env.POSTHOG_HOST ?? 'https://eu.i.posthog.com');
   const api = async (path: string, init: RequestInit = {}) => {
     const res = await fetch(`${host}/api/projects/${project}${path}`, {
       ...init,
