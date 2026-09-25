@@ -18,7 +18,8 @@ describe('routes vs openapi.yaml', () => {
     const contract = new Map(ENDPOINTS.map((e) => [`${e.method} ${e.path}`, e]));
     for (const route of mountedRoutes(app)) {
       const key = `${route.method} ${route.path}`;
-      if (NOT_API.has(key)) continue;
+      // Browser pages, and the development-only media route (not mounted in production).
+      if (NOT_API.has(key) || route.path.startsWith('/v1/dev/')) continue;
       const endpoint = contract.get(key);
       expect(
         endpoint,

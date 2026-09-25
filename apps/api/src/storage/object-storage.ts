@@ -1,0 +1,33 @@
+/**
+ * Where files live (Cloudflare R2 in production). Everything a user owns is
+ * stored under `users/<userId>/`, so deleting an account removes one prefix.
+ */
+export interface ObjectStorage {
+  put(key: string, body: Buffer, contentType: string): Promise<void>;
+  get(key: string): Promise<Buffer | null>;
+  delete(key: string): Promise<void>;
+  /** Deletes every object under the prefix; returns how many. */
+  deletePrefix(prefix: string): Promise<number>;
+  list(prefix: string): Promise<string[]>;
+  /** A URL the app can GET (public base URL, or a signed one). */
+  url(key: string): Promise<string>;
+  /** A URL the app can PUT an upload to, valid `ttlSec`. */
+  presignPut(key: string, contentType: string, ttlSec: number): Promise<string>;
+}
+
+export const OBJECT_STORAGE = Symbol('OBJECT_STORAGE');
+
+/** Object keys - one place, so the per-user prefix rule cannot be broken by accident. */
+export const storageKeys = {
+  userPrefix: (userId: string) => `users/${userId}/`,
+  dreamPrefix: (userId: string, dreamId: string) => `users/${userId}/dreams/${dreamId}/`,
+  dreamImage: (userId: string, dreamId: string, version: number, ext = 'webp') =>
+    `users/${userId}/dreams/${dreamId}/image-v${version}.${ext}`,
+  dreamAudio: (userId: string, dreamId: string, lens: string, textHash: string) =>
+    `users/${userId}/dreams/${dreamId}/audio-${lens}-${textHash.slice(0, 12)}.mp3`,
+  shareCard: (userId: string, dreamId: string, version: number) =>
+    `users/${userId}/dreams/${dreamId}/share-card-v${version}.png`,
+  recording: (userId: string, recordingId: string, ext: string) =>
+    `users/${userId}/recordings/${recordingId}.${ext}`,
+  library: (slug: string) => `library/${slug}.webp`,
+};

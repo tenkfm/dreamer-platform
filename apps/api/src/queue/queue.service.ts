@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { Queue, Worker, type Job, type Processor } from 'bullmq';
+import { Queue, Worker, type Job, type JobsOptions, type Processor } from 'bullmq';
 import { AppConfigService } from '../config/app-config.service';
 import { RedisService } from '../redis/redis.service';
 import {
@@ -48,7 +48,7 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     name: QueueName,
     jobName: string,
     data: T,
-    options: { jobId?: string; delay?: number } = {},
+    options: Pick<JobsOptions, 'jobId' | 'delay' | 'attempts' | 'backoff' | 'priority'> = {},
   ): Promise<Job<T>> {
     return this.getQueue(name).add(jobName, data, options);
   }

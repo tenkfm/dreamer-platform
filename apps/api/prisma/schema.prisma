@@ -408,3 +408,20 @@ model AiUsage {
   @@index([userId, kind, createdAt])
   @@map("ai_usage")
 }
+
+// ---------- Compliance ----------
+
+/// Journal of account deletions, without personal data: only a hash of the id
+/// and the outcome of each cleanup step (R2, Apple, RevenueCat, PostHog).
+model AccountDeletion {
+  id          String    @id @default(uuid()) @db.Uuid
+  /// SHA-256 of the deleted user id - lets support confirm a deletion without keeping the id.
+  userIdHash  String
+  requestedAt DateTime  @default(now())
+  completedAt DateTime?
+  /// { storage: "done", apple: "skipped", revenuecat: "done", posthog: "failed: ..." }
+  steps       Json      @default("{}")
+
+  @@index([userIdHash])
+  @@map("account_deletions")
+}

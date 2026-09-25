@@ -1,0 +1,79 @@
+import { join } from 'node:path';
+import {
+  Controller,
+  Get,
+  Global,
+  Inject,
+  Logger,
+  Module,
+  NotFoundException,
+  Param,
+  Res,
+} from '@nestjs/common';
+import type { Response } from 'express';
+import { Public } from '../common/decorators/public.decorator';
+import { AppConfigService } from '../config/app-config.service';
+import { LocalStorage } from './local.storage';
+import { OBJECT_STORAGE, type ObjectStorage } from './object-storage';
+import { R2Storage } from './r2.storage';
+
+/**
+ * Serves files of the local development storage. Only mounted outside
+ * production and only answers while R2 is not configured.
+ */
+@Public()
+@Controller('dev/media')
+export class DevMediaController {
+  constructor(@Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage) {}
+
+  @Get('*path')
+  async file(@Param('path') path: string[] | string, @Res() res: Response): Promise<void> {
+    if (!(this.storage instanceof LocalStorage)) throw new NotFoundException();
+    const key = Array.isArray(path) ? path.join('/') : path;
+    const body = await this.storage.get(key);
+    if (!body) throw new NotFoundException();
+    const type = key.endsWith('.png')
+      ? 'image/png'
+      : key.endsWith('.mp3')
+        ? 'audio/mpeg'
+        : key.endsWith('.webp')
+          ? 'image/webp'
+          : 'application/octet-stream';
+    res.type(type).send(body);
+  }
+}
+
+@Global()
+@Module({
+  controllers: process.env.NODE_ENV === 'production' ? [] : [DevMediaController],
+  providers: [
+    {
+      provide: OBJECT_STORAGE,
+      inject: [AppConfigService],
+      useFactory: (config: AppConfigService): ObjectStorage => {
+        if (
+          config.warnIfMissing(
+            'Storage (R2)',
+            'R2_ENDPOINT',
+            'R2_ACCESS_KEY_ID',
+            'R2_SECRET_ACCESS_KEY',
+            'R2_BUCKET',
+          )
+        ) {
+          return new R2Storage({
+            endpoint: config.get('R2_ENDPOINT'),
+            accessKeyId: config.get('R2_ACCESS_KEY_ID'),
+            secretAccessKey: config.get('R2_SECRET_ACCESS_KEY'),
+            bucket: config.get('R2_BUCKET'),
+            publicBaseUrl: config.get('R2_PUBLIC_BASE_URL'),
+            signedUrlTtlSec: config.get('R2_SIGNED_URL_TTL_SECONDS'),
+          });
+        }
+        if (config.isProduction) new Logger('Storage').error('R2 is not configured in production');
+        return new LocalStorage(join(process.cwd(), '.storage'), config.get('APP_URL'));
+      },
+    },
+  ],
+  exports: [OBJECT_STORAGE],
+})
+export class StorageModule {}

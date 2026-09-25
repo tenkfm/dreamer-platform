@@ -52,3 +52,32 @@ Rules that hold across the model:
 
 Indexes: dreams by `(userId, createdAt desc)` for the journal; symbols by `keyword` for patterns;
 `AiUsage` by `(userId, kind, createdAt)` for the per-user daily limits and by `createdAt` for reports.
+
+## Authentication
+
+- **Sign in with Apple** (`POST /v1/auth/apple`): the identity token is verified against Apple's JWKS
+  (issuer, audience = bundle id, expiry, nonce). The account key is Apple's `sub`; a verified email
+  that already belongs to an account links to it. With the SIWA key configured, the authorization
+  code is exchanged for Apple's refresh token, stored encrypted - needed to revoke the grant later.
+- **Email link** (`/v1/auth/email/request` -> `/verify`): single-use token, 15 minutes, stored as a
+  hash; 5 emails/hour per address and per IP. The link is a universal link into the app
+  (`apple-app-site-association` is served by the API). An unknown address becomes an account only
+  when the link is opened.
+- **Tokens**: access JWT (HS256, 15 min) + opaque refresh token (60 days, hashed, rotated on every
+  use). Reuse of a rotated token revokes the whole family. `JwtAuthGuard` is global: every route is
+  closed unless `@Public()`, and a deleted account's access token stops working at once.
+
+## Account deletion
+
+`DELETE /v1/me` writes a journal row (hash of the id only), deletes the user - every personal row
+cascades - and enqueues `cleanup/account-deletion`. The worker, retried up to 10 times, removes
+the user's R2 prefix (`users/<id>/`), revokes the Apple grant, deletes the RevenueCat subscriber and
+the PostHog person, recording each step; finished steps are never repeated. `AiUsage` is kept with
+`userId = null`. The App Store subscription is cancelled by the user in iOS settings - the app says
+so before deleting.
+
+## Storage
+
+Cloudflare R2 through the S3 API. Every user-owned object lives under `users/<userId>/`
+(`storageKeys` in `src/storage/object-storage.ts`). Without R2 credentials, development uses
+`apps/api/.storage` served at `/v1/dev/media/*` (never mounted in production); tests use memory.

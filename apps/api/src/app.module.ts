@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { DEFAULT_THROTTLE } from './common/throttle';
+import { AccountModule } from './account/account.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
@@ -9,6 +10,8 @@ import { RateLimitModule } from './common/rate-limit/rate-limit.module';
 import { AppConfigModule } from './config/app-config.module';
 import { CryptoModule } from './crypto/crypto.module';
 import { EmailModule } from './email/email.module';
+import { IntegrationsModule } from './integrations/integrations.module';
+import { StorageModule } from './storage/storage.module';
 import { HealthModule } from './health/health.module';
 import { LoggingModule } from './logging/logging.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -27,9 +30,12 @@ import { UsersModule } from './users/users.module';
     AnalyticsModule,
     CryptoModule,
     EmailModule,
+    StorageModule,
+    IntegrationsModule,
     RateLimitModule,
     AuthModule,
     UsersModule,
+    AccountModule,
     HealthModule,
   ],
   // Order matters: throttle first (cheap, and it protects the guard's own DB lookup).

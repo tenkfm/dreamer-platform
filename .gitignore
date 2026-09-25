@@ -28,3 +28,4 @@ pnpm-debug.log*
 apps/api/eval/dreams.json
 apps/api/eval/reports/
 apps/api/.outbox/
+apps/api/.storage/
