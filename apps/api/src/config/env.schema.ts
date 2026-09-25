@@ -164,6 +164,8 @@ export const envSchema = z
     AI_LIMIT_INTERPRETATIONS_PER_DAY: positiveInt(10),
     AI_LIMIT_IMAGE_REGEN_PER_DAY: positiveInt(3),
     AI_LIMIT_TTS_ALT_PER_DAY: positiveInt(10),
+    /** Share of new users (0-100) in the `oneFree` paywall variant; the rest get the hard paywall. */
+    PAYWALL_ONE_FREE_PERCENT: z.coerce.number().int().min(0).max(100).default(0),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;

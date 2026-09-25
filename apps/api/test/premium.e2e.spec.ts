@@ -69,6 +69,7 @@ describe('Premium access', () => {
       expiresAt: null,
       willRenew: false,
       freeInterpretationsLeft: 0,
+      paywallVariant: 'hard',
     });
   });
 

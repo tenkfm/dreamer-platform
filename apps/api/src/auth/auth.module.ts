@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { AppConfigService } from '../config/app-config.service';
+import { SubscriptionsModule } from '../subscriptions/subscriptions.module';
 import { AccountsService } from './accounts.service';
 import { AppleAuthClient } from './apple/apple-auth.client';
 import { AppleIdentityVerifier, appleJwksProvider } from './apple/apple-identity.verifier';
@@ -11,6 +12,7 @@ import { UniversalLinksController } from './universal-links.controller';
 
 @Module({
   imports: [
+    SubscriptionsModule,
     JwtModule.registerAsync({
       inject: [AppConfigService],
       useFactory: (config: AppConfigService) => ({

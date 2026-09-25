@@ -298,6 +298,7 @@ export const examples = {
     expiresAt: '2026-10-01T07:12:00.000Z',
     willRenew: true,
     freeInterpretationsLeft: 0,
+    paywallVariant: 'hard',
   } satisfies Subscription,
 
   recordingUpload: {

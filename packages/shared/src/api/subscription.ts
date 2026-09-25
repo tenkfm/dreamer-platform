@@ -57,6 +57,18 @@ export function isPremiumStatus(
   return false;
 }
 
+/**
+ * The paywall experiment (US-03, US-13): `hard` shows the paywall before the
+ * first interpretation, `oneFree` after it. Assigned once, at sign-up.
+ */
+export const PAYWALL_EXPERIMENT = 'paywall-free-interpretation';
+export const PAYWALL_VARIANTS = ['hard', 'oneFree'] as const;
+export const PaywallVariantSchema = z.enum(PAYWALL_VARIANTS);
+export type PaywallVariant = z.infer<typeof PaywallVariantSchema>;
+
+/** Interpretations a user without a subscription gets, per variant. */
+export const FREE_INTERPRETATIONS: Record<PaywallVariant, number> = { hard: 0, oneFree: 1 };
+
 /** GET /v1/subscription */
 export const SubscriptionSchema = z.object({
   status: SubscriptionStatusSchema,
@@ -67,5 +79,7 @@ export const SubscriptionSchema = z.object({
   willRenew: z.boolean(),
   /** Free interpretations left without a subscription (A/B "one free"), 0 on the hard paywall. */
   freeInterpretationsLeft: z.number().int().min(0),
+  /** Where the app shows the paywall: before the first interpretation (`hard`) or after it (`oneFree`). */
+  paywallVariant: PaywallVariantSchema,
 });
 export type Subscription = z.infer<typeof SubscriptionSchema>;

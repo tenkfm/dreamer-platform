@@ -1,4 +1,4 @@
-import { TRACKING_PLAN, type EventName } from '@dreamer/shared';
+import { PERSON_PROPERTIES, TRACKING_PLAN, type EventName } from '@dreamer/shared';
 import { z } from 'zod';
 
 /** docs/tracking-plan.md, rendered from the tracking plan in @dreamer/shared. */
@@ -31,6 +31,15 @@ export function renderTrackingPlan(): string {
     '| Event | Owner | Destinations | Properties | Meaning |',
     '| --- | --- | --- | --- | --- |',
     ...rows,
+    '',
+    '## Person properties (server)',
+    '',
+    '| Property | Values |',
+    '| --- | --- |',
+    ...Object.entries(PERSON_PROPERTIES.shape).map(
+      ([key, schema]) =>
+        `| \`${key}\` | ${(schema.options as readonly string[]).map((o) => `\`${o}\``).join(', ')} |`,
+    ),
     '',
   ].join('\n');
 }

@@ -1,6 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { AuthTokens } from '@dreamer/shared';
-import { AnalyticsService } from '../analytics/analytics.service';
 import { AppException } from '../common/errors/app-exception';
 import { RateLimitService } from '../common/rate-limit/rate-limit.service';
 import { AppConfigService } from '../config/app-config.service';
@@ -32,7 +31,6 @@ export class MagicLinkService {
     private readonly config: AppConfigService,
     private readonly accounts: AccountsService,
     private readonly tokens: TokenService,
-    private readonly analytics: AnalyticsService,
     @Inject(EMAIL_TRANSPORT) private readonly email: EmailTransport,
   ) {}
 
@@ -87,9 +85,7 @@ export class MagicLinkService {
         data: { emailVerifiedAt: new Date() },
       });
     await this.accounts.markSignedIn(user.id, 'email', email);
-    this.analytics.capture(user.id, isNew ? 'user_signed_up' : 'user_signed_in', {
-      method: 'email',
-    });
+    this.accounts.trackSignIn(user, isNew, 'email');
     return this.tokens.issue(user.id, isNew);
   }
 }

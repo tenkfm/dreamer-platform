@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import { AI_DAILY_LIMITS, API_ERROR_CODES } from './errors';
 import { EmotionSchema, GoalSchema, LensSchema } from './enums';
-import { PlanIdSchema, StoreSchema, SubscriptionStatusSchema } from './subscription';
+import {
+  PaywallVariantSchema,
+  PlanIdSchema,
+  StoreSchema,
+  SubscriptionStatusSchema,
+} from './subscription';
 
 /*
   Tracking plan (BE-09.5): every analytics event of the product, who sends it
@@ -102,8 +107,8 @@ export const TRACKING_PLAN = {
   user_signed_up: event(
     'server',
     ['posthog', 'mmp'],
-    'An account was created (first sign-in).',
-    z.object({ method }),
+    'An account was created (first sign-in); the paywall variant is assigned here.',
+    z.object({ method, paywallVariant: PaywallVariantSchema }),
   ),
   user_signed_in: event(
     'server',
@@ -142,6 +147,9 @@ export const TRACKING_PLAN = {
       /** Length bucket, never the text. */
       textLength: z.enum(['short', 'medium', 'long']),
       viaStt: z.boolean(),
+      /** Created without a subscription, on the free interpretation of the `oneFree` variant. */
+      free: z.boolean(),
+      paywallVariant: PaywallVariantSchema,
     }),
   ),
   interpretation_ready: event(
@@ -272,11 +280,19 @@ export const TRACKING_PLAN = {
     'A free or anti-abuse limit refused a request.',
     z.object({
       limit: z.enum(['free_interpretation', ...AI_DAILY_LIMITS]),
+      paywallVariant: PaywallVariantSchema.optional(),
     }),
   ),
 } as const;
 
 export type EventName = keyof typeof TRACKING_PLAN;
+
+/**
+ * Person properties the API sets in PostHog. `paywall_variant` is what the
+ * experiment is analysed by - every funnel can be split by it.
+ */
+export const PERSON_PROPERTIES = z.object({ paywall_variant: PaywallVariantSchema });
+export type PersonProperties = z.infer<typeof PERSON_PROPERTIES>;
 export type EventProperties<E extends EventName> = z.infer<(typeof TRACKING_PLAN)[E]['properties']>;
 
 /** Events the API itself sends (the analytics service accepts only these). */

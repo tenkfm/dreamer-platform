@@ -13,7 +13,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { QUEUE } from '../queue/queue.constants';
 import { QueueService } from '../queue/queue.service';
 import { OBJECT_STORAGE, type ObjectStorage } from '../storage/object-storage';
-import { PremiumService } from '../subscriptions/premium.service';
+import { PaywallService } from '../subscriptions/paywall.service';
 import { ProfileService } from '../users/profile.service';
 import { DREAM_RELATIONS, toDreamDetail } from './dream.mapper';
 
@@ -32,7 +32,7 @@ export class DreamsService {
     private readonly profiles: ProfileService,
     private readonly analytics: AnalyticsService,
     private readonly limits: AiLimitsService,
-    private readonly premium: PremiumService,
+    private readonly paywall: PaywallService,
     @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
   ) {}
 
@@ -50,10 +50,14 @@ export class DreamsService {
     });
     if (existing) return { dream: await this.detail(userId, existing.id), created: false };
 
-    if (!(await this.premium.isPremium(userId)))
-      throw new AppException('PREMIUM_REQUIRED', 'A subscription is required');
-    // Counted only for a new dream: a replayed POST costs nothing and must not use up the day.
-    await this.limits.consume(userId, 'interpretations_per_day');
+    // Only a new dream is paid for: a replayed POST costs nothing and must not use up anything.
+    const access = await this.paywall.authorizeInterpretation(userId);
+    try {
+      await this.limits.consume(userId, 'interpretations_per_day');
+    } catch (error) {
+      await this.paywall.refund(userId, access);
+      throw error;
+    }
     let dreamId: string;
     try {
       const dream = await this.prisma.dream.create({
@@ -71,6 +75,7 @@ export class DreamsService {
     } catch (error) {
       // Two identical POSTs in flight: the other one created it.
       await this.limits.refund(userId, 'interpretations_per_day');
+      await this.paywall.refund(userId, access);
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         return this.create(userId, input);
       }
@@ -87,6 +92,8 @@ export class DreamsService {
       emotions: input.details?.emotions ?? [],
       textLength: textLengthBucket(input.text.length),
       viaStt: !!input.recordingId,
+      free: access.free,
+      paywallVariant: access.paywallVariant,
     });
     return { dream: await this.detail(userId, dreamId), created: true };
   }

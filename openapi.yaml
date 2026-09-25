@@ -628,7 +628,7 @@ paths:
       tags:
         - Dreams
       summary: Tell a dream - starts the interpretation
-      description: "Idempotent by `clientId`: a retried request returns the dream already created (200) instead of creating another (201). Follow progress with /events or /status. At most `AI_LIMIT_INTERPRETATIONS_PER_DAY` new dreams per local day (default 10): over it, 429 RATE_LIMITED with `RateLimitDetails` (limit, max, resetAt); a replay never counts."
+      description: "Idempotent by `clientId`: a retried request returns the dream already created (200) instead of creating another (201). Follow progress with /events or /status. Needs premium, or a free interpretation left (paywall variant `oneFree`): otherwise 402 PREMIUM_REQUIRED with `{ paywallVariant, freeInterpretationsLeft: 0 }`. At most `AI_LIMIT_INTERPRETATIONS_PER_DAY` new dreams per local day (default 10): over it, 429 RATE_LIMITED with `RateLimitDetails` (limit, max, resetAt); a replay never counts."
       security:
         - bearer: []
       parameters:
@@ -2604,6 +2604,7 @@ paths:
                 expiresAt: 2026-10-01T07:12:00.000Z
                 willRenew: true
                 freeInterpretationsLeft: 0
+                paywallVariant: hard
         "401":
           description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
           content:
@@ -3993,6 +3994,11 @@ components:
           type: integer
           minimum: 0
           maximum: 9007199254740991
+        paywallVariant:
+          type: string
+          enum:
+            - hard
+            - oneFree
       required:
         - status
         - isPremium
@@ -4001,6 +4007,7 @@ components:
         - expiresAt
         - willRenew
         - freeInterpretationsLeft
+        - paywallVariant
       additionalProperties: false
     SubscriptionStatus:
       type: string

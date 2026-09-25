@@ -70,3 +70,28 @@ Without the secret key the table alone decides (development, tests).
 - `POST /v1/dreams` checks it in the service, next to the free tier (BE-06.3).
 - `GET /v1/subscription` - status, plan, store, expiry, auto-renew and the free
   interpretations left; the app calls it after a purchase and on launch.
+
+## Free tier and the paywall experiment (BE-06.3)
+
+A/B test from the product board (US-03, US-13), experiment `paywall-free-interpretation`:
+
+| Variant   | Free interpretations | The app shows the paywall       |
+| --------- | -------------------: | ------------------------------- |
+| `hard`    |                    0 | before the first interpretation |
+| `oneFree` |                    1 | after the first interpretation  |
+
+- Assigned once, at sign-up (`users.abVariant`): `PAYWALL_ONE_FREE_PERCENT` % of new users get
+  `oneFree`, the rest `hard` (default 0 - hard paywall for everyone until the test starts).
+  An account older than the experiment gets its variant on first use. It never changes: a user
+  who has seen one paywall must not see the other.
+- Visible in PostHog: the person property `paywall_variant` (set at sign-up), and
+  `paywallVariant` on `user_signed_up`, `dream_created` (with `free`) and `limit_reached`. Every
+  funnel can be broken down by it. When PostHog is connected (BE-09.2) the split can move to a
+  PostHog feature flag with the same variant keys; the stored variant stays the source for
+  users already assigned.
+- `GET /v1/subscription` tells the app its `paywallVariant` and `freeInterpretationsLeft`.
+- `POST /v1/dreams` without premium takes a free interpretation (`freeInterpretationsUsed`,
+  atomically - two dreams at once cannot both take the last one) or answers
+  `402 PREMIUM_REQUIRED` with `{ paywallVariant, freeInterpretationsLeft: 0 }`. A replayed POST
+  takes nothing; if the dream is not created after all (daily limit, a race), the free
+  interpretation is given back. A retry of a failed interpretation is free.

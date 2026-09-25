@@ -17,13 +17,13 @@ never properties (`FORBIDDEN_PROPERTY_KEYS`, enforced by `analyticsProperties()`
 | `plan_selected` | client | posthog | `plan` | A plan card was selected on the paywall. |
 | `purchase_started` | client | posthog | `plan` | The StoreKit purchase sheet was opened. |
 | `sign_in_started` | client | posthog | `method` | A sign-in method was chosen. |
-| `user_signed_up` | server | posthog, mmp | `method` | An account was created (first sign-in). |
+| `user_signed_up` | server | posthog, mmp | `method`, `paywallVariant` | An account was created (first sign-in); the paywall variant is assigned here. |
 | `user_signed_in` | server | posthog | `method` | An existing account signed in. |
 | `account_deleted` | server | posthog | - | The user deleted the account (sent before the person is erased). |
 | `record_started` | client | posthog | - | The record screen started listening. |
 | `record_finished` | client | posthog | `seconds`, `input` | The user finished telling a dream. |
 | `details_submitted` | client | posthog | `skipped`, `emotionsCount` | The details sheet was submitted or skipped. |
-| `dream_created` | server | posthog | `hasDetails`, `emotions`, `textLength`, `viaStt` | A dream was accepted and queued for interpretation. |
+| `dream_created` | server | posthog | `hasDetails`, `emotions`, `textLength`, `viaStt`, `free`, `paywallVariant` | A dream was accepted and queued for interpretation. |
 | `interpretation_ready` | server | posthog | `latencyMs`, `provider`, `model`, `promptVersion`, `costUsd`, `usedFallback`, `safetyFlag`, `mainLens` | The interpretation was written. |
 | `interpretation_failed` | server | posthog | `errorCode`, `provider`, `attempts` | The interpretation failed after its retries. |
 | `image_ready` | server | posthog | `latencyMs`, `model`, `costUsd`, `regeneration` | The dream image was generated. |
@@ -42,4 +42,10 @@ never properties (`FORBIDDEN_PROPERTY_KEYS`, enforced by `analyticsProperties()`
 | `subscription_purchased` | revenuecat | posthog, mmp, meta, tiktok | - | First paid period (trial converted or direct purchase). |
 | `subscription_renewed` | revenuecat | posthog, mmp | - | A renewal was charged. |
 | `subscription_cancelled` | revenuecat | posthog | - | Auto-renew was turned off. |
-| `limit_reached` | server | posthog | `limit` | A free or anti-abuse limit refused a request. |
+| `limit_reached` | server | posthog | `limit`, `paywallVariant` | A free or anti-abuse limit refused a request. |
+
+## Person properties (server)
+
+| Property | Values |
+| --- | --- |
+| `paywall_variant` | `hard`, `oneFree` |

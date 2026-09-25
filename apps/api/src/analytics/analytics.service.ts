@@ -1,9 +1,17 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { analyticsProperties, type EventProperties, type ServerEventName } from '@dreamer/shared';
+import {
+  analyticsProperties,
+  PERSON_PROPERTIES,
+  type EventProperties,
+  type PersonProperties,
+  type ServerEventName,
+} from '@dreamer/shared';
 
 /** Where accepted events go. PostHog in BE-09.2; nowhere (debug log) until a key is configured. */
 export interface AnalyticsSink {
   capture(distinctId: string, event: ServerEventName, properties: Record<string, unknown>): void;
+  /** Person properties (`$set`) - only those of PERSON_PROPERTIES. */
+  identify?(distinctId: string, properties: Record<string, unknown>): void;
   shutdown?(): Promise<void>;
 }
 
@@ -35,6 +43,16 @@ export class AnalyticsService {
       this.sink.capture(distinctId, event, clean);
     } catch (error) {
       this.logger.error(`Analytics event ${event} dropped: ${(error as Error).message}`);
+    }
+  }
+
+  /** Sets person properties (the paywall variant) - validated like the events. */
+  identify(distinctId: string, properties: Partial<PersonProperties>): void {
+    try {
+      const clean = PERSON_PROPERTIES.partial().strict().parse(properties);
+      this.sink.identify?.(distinctId, clean);
+    } catch (error) {
+      this.logger.error(`Person properties dropped: ${(error as Error).message}`);
     }
   }
 

@@ -1,9 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Prisma, type User } from '@prisma/client';
-import type { AppleSignIn, AuthTokens } from '@dreamer/shared';
+import { PaywallVariantSchema, type AppleSignIn, type AuthTokens } from '@dreamer/shared';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { EncryptionService } from '../crypto/encryption.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { PaywallService } from '../subscriptions/paywall.service';
 import { AppleAuthClient } from './apple/apple-auth.client';
 import { AppleIdentityVerifier, type AppleIdentity } from './apple/apple-identity.verifier';
 import { TokenService } from './token.service';
@@ -28,6 +29,7 @@ export class AccountsService {
     private readonly tokens: TokenService,
     private readonly encryption: EncryptionService,
     private readonly analytics: AnalyticsService,
+    private readonly paywall: PaywallService,
   ) {}
 
   async signInWithApple(input: AppleSignIn): Promise<AuthTokens> {
@@ -48,10 +50,19 @@ export class AccountsService {
       }
     }
     await this.touch(user.id, 'apple', identity.sub);
-    this.analytics.capture(user.id, isNew ? 'user_signed_up' : 'user_signed_in', {
-      method: 'apple',
-    });
+    this.trackSignIn(user, isNew, 'apple');
     return this.tokens.issue(user.id, isNew);
+  }
+
+  /** user_signed_up carries the paywall variant, which also becomes a person property. */
+  trackSignIn(user: User, isNew: boolean, method: 'apple' | 'email'): void {
+    if (!isNew) {
+      this.analytics.capture(user.id, 'user_signed_in', { method });
+      return;
+    }
+    const paywallVariant = PaywallVariantSchema.catch('hard').parse(user.abVariant);
+    this.analytics.identify(user.id, { paywall_variant: paywallVariant });
+    this.analytics.capture(user.id, 'user_signed_up', { method, paywallVariant });
   }
 
   /** The account for a verified email (email links); created on first use. */
@@ -72,6 +83,7 @@ export class AccountsService {
         data: {
           email,
           emailVerifiedAt: new Date(),
+          abVariant: this.paywall.newUserVariant(),
           profile: { create: {} },
           identities: { create: { provider: 'email', subject: email, email } },
         },
@@ -118,6 +130,7 @@ export class AccountsService {
         data: {
           email,
           emailVerifiedAt: email ? new Date() : null,
+          abVariant: this.paywall.newUserVariant(),
           profile: { create: { name } },
           identities: {
             create: { provider: 'apple', subject: identity.sub, email: identity.email },

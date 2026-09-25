@@ -319,7 +319,7 @@ export const ENDPOINTS: Endpoint[] = [
     tag: 'Dreams',
     summary: 'Tell a dream - starts the interpretation',
     description:
-      'Idempotent by `clientId`: a retried request returns the dream already created (200) instead of creating another (201). Follow progress with /events or /status. At most `AI_LIMIT_INTERPRETATIONS_PER_DAY` new dreams per local day (default 10): over it, 429 RATE_LIMITED with `RateLimitDetails` (limit, max, resetAt); a replay never counts.',
+      'Idempotent by `clientId`: a retried request returns the dream already created (200) instead of creating another (201). Follow progress with /events or /status. Needs premium, or a free interpretation left (paywall variant `oneFree`): otherwise 402 PREMIUM_REQUIRED with `{ paywallVariant, freeInterpretationsLeft: 0 }`. At most `AI_LIMIT_INTERPRETATIONS_PER_DAY` new dreams per local day (default 10): over it, 429 RATE_LIMITED with `RateLimitDetails` (limit, max, resetAt); a replay never counts.',
     auth: 'bearer',
     attested: true,
     body: 'CreateDream',

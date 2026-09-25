@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { isPremiumStatus, type Subscription } from '@dreamer/shared';
+import { isPremiumStatus, type PaywallVariant, type Subscription } from '@dreamer/shared';
 import { RevenueCatClient } from '../integrations/revenuecat.client';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
@@ -40,8 +40,11 @@ export class PremiumService {
     return !!state && isPremiumStatus(state.status, state.expiresAt, now);
   }
 
-  /** GET /v1/subscription - `freeInterpretationsLeft` is the free tier's (BE-06.3). */
-  async subscription(userId: string, freeInterpretationsLeft = 0): Promise<Subscription> {
+  /** GET /v1/subscription; the free tier's part comes from PaywallService. */
+  async subscription(
+    userId: string,
+    free: { freeInterpretationsLeft: number; paywallVariant: PaywallVariant },
+  ): Promise<Subscription> {
     const now = new Date();
     const state = await this.state(userId, now);
     const isPremium = !!state && isPremiumStatus(state.status, state.expiresAt, now);
@@ -52,7 +55,8 @@ export class PremiumService {
       store: state?.store ?? null,
       expiresAt: state?.expiresAt?.toISOString() ?? null,
       willRenew: state?.willRenew ?? false,
-      freeInterpretationsLeft: isPremium ? 0 : freeInterpretationsLeft,
+      freeInterpretationsLeft: isPremium ? 0 : free.freeInterpretationsLeft,
+      paywallVariant: free.paywallVariant,
     };
   }
 
