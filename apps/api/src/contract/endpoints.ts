@@ -1,5 +1,6 @@
 import {
   ApiErrorBodySchema,
+  RateLimitDetailsSchema,
   ApiErrorCodeSchema,
   DreamStatusSchema,
   EmotionSchema,
@@ -118,6 +119,7 @@ export const ENUM_SCHEMAS = {
 export const SCHEMAS = {
   Health: HealthSchema,
   ApiError: ApiErrorBodySchema,
+  RateLimitDetails: RateLimitDetailsSchema,
   AppleSignIn: AppleSignInSchema,
   EmailSignInRequest: EmailSignInRequestSchema,
   EmailSignInVerify: EmailSignInVerifySchema,
@@ -312,7 +314,7 @@ export const ENDPOINTS: Endpoint[] = [
     tag: 'Dreams',
     summary: 'Tell a dream - starts the interpretation',
     description:
-      'Idempotent by `clientId`: a retried request returns the dream already created (200) instead of creating another (201). Follow progress with /events or /status.',
+      'Idempotent by `clientId`: a retried request returns the dream already created (200) instead of creating another (201). Follow progress with /events or /status. At most `AI_LIMIT_INTERPRETATIONS_PER_DAY` new dreams per local day (default 10): over it, 429 RATE_LIMITED with `RateLimitDetails` (limit, max, resetAt); a replay never counts.',
     auth: 'bearer',
     attested: true,
     body: 'CreateDream',

@@ -40,6 +40,16 @@ export class RateLimitService {
     }
   }
 
+  async count(key: string): Promise<number> {
+    return Number((await this.redis.client.get(`rl:${key}`)) ?? 0);
+  }
+
+  /** Undoes one hit (never below zero). */
+  async decrement(key: string): Promise<void> {
+    const left = await this.redis.client.decr(`rl:${key}`);
+    if (left <= 0) await this.redis.client.del(`rl:${key}`);
+  }
+
   async reset(key: string): Promise<void> {
     await this.redis.client.del(`rl:${key}`);
   }

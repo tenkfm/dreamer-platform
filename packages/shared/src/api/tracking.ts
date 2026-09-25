@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { API_ERROR_CODES } from './errors';
+import { AI_DAILY_LIMITS, API_ERROR_CODES } from './errors';
 import { EmotionSchema, GoalSchema, LensSchema } from './enums';
 import { PlanIdSchema, StoreSchema, SubscriptionStatusSchema } from './subscription';
 
@@ -271,12 +271,7 @@ export const TRACKING_PLAN = {
     ['posthog'],
     'A free or anti-abuse limit refused a request.',
     z.object({
-      limit: z.enum([
-        'free_interpretation',
-        'interpretations_per_day',
-        'image_regen_per_day',
-        'tts_alt_per_day',
-      ]),
+      limit: z.enum(['free_interpretation', ...AI_DAILY_LIMITS]),
     }),
   ),
 } as const;

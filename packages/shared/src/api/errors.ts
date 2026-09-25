@@ -55,3 +55,25 @@ export type ApiErrorBody = z.infer<typeof ApiErrorBodySchema>;
 /** Details of VALIDATION_FAILED: which field, and what was wrong with it. */
 export const ValidationIssueSchema = z.object({ path: z.string(), message: z.string() });
 export type ValidationIssue = z.infer<typeof ValidationIssueSchema>;
+
+/** Daily anti-abuse limits on AI work, per user (values in the API config). */
+export const AI_DAILY_LIMITS = [
+  'interpretations_per_day',
+  'image_regen_per_day',
+  'tts_alt_per_day',
+] as const;
+export const AiDailyLimitSchema = z.enum(AI_DAILY_LIMITS);
+export type AiDailyLimit = z.infer<typeof AiDailyLimitSchema>;
+
+/**
+ * Details of RATE_LIMITED (also sent as the `Retry-After` header). A daily AI
+ * limit adds which one, its size and when it resets - midnight in the user's
+ * time zone - so the app can say "come back tomorrow" instead of "try later".
+ */
+export const RateLimitDetailsSchema = z.object({
+  retryAfterSec: z.number().int().min(1),
+  limit: AiDailyLimitSchema.optional(),
+  max: z.number().int().min(1).optional(),
+  resetAt: z.iso.datetime().optional(),
+});
+export type RateLimitDetails = z.infer<typeof RateLimitDetailsSchema>;

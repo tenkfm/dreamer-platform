@@ -7,6 +7,7 @@ info:
     API of the Dreamer iOS app (phase 1, app2app). Generated from the zod schemas in packages/shared - do not edit by hand; run `pnpm contract`.
 
     Errors always have the shape `{ "error": { "code", "message", "details" } }`; branch on `code`.
+    `RATE_LIMITED` (429) comes with a `Retry-After` header and `RateLimitDetails`; a daily AI limit (N interpretations a day) names the `limit` and its `resetAt`.
     Breaking changes go to `/v2` only.
 servers:
   - url: https://{host}
@@ -627,7 +628,7 @@ paths:
       tags:
         - Dreams
       summary: Tell a dream - starts the interpretation
-      description: "Idempotent by `clientId`: a retried request returns the dream already created (200) instead of creating another (201). Follow progress with /events or /status."
+      description: "Idempotent by `clientId`: a retried request returns the dream already created (200) instead of creating another (201). Follow progress with /events or /status. At most `AI_LIMIT_INTERPRETATIONS_PER_DAY` new dreams per local day (default 10): over it, 429 RATE_LIMITED with `RateLimitDetails` (limit, max, resetAt); a replay never counts."
       security:
         - bearer: []
       parameters:
@@ -3683,6 +3684,29 @@ components:
         - timezone
         - nightMode
         - createdAt
+      additionalProperties: false
+    RateLimitDetails:
+      type: object
+      properties:
+        retryAfterSec:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        limit:
+          type: string
+          enum:
+            - interpretations_per_day
+            - image_regen_per_day
+            - tts_alt_per_day
+        max:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        resetAt:
+          type: string
+          format: date-time
+      required:
+        - retryAfterSec
       additionalProperties: false
     RecordingUpload:
       type: object

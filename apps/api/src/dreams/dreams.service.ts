@@ -6,6 +6,7 @@ import {
   type DreamDetail,
   type DreamStatusResponse,
 } from '@dreamer/shared';
+import { AiLimitsService } from '../ai/limits/ai-limits.service';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { AppException, notFound } from '../common/errors/app-exception';
 import { PrismaService } from '../prisma/prisma.service';
@@ -29,6 +30,7 @@ export class DreamsService {
     private readonly queue: QueueService,
     private readonly profiles: ProfileService,
     private readonly analytics: AnalyticsService,
+    private readonly limits: AiLimitsService,
     @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
   ) {}
 
@@ -46,6 +48,8 @@ export class DreamsService {
     });
     if (existing) return { dream: await this.detail(userId, existing.id), created: false };
 
+    // Counted only for a new dream: a replayed POST costs nothing and must not use up the day.
+    await this.limits.consume(userId, 'interpretations_per_day');
     let dreamId: string;
     try {
       const dream = await this.prisma.dream.create({
@@ -62,6 +66,7 @@ export class DreamsService {
       dreamId = dream.id;
     } catch (error) {
       // Two identical POSTs in flight: the other one created it.
+      await this.limits.refund(userId, 'interpretations_per_day');
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         return this.create(userId, input);
       }

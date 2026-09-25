@@ -152,3 +152,39 @@ The console shows ids and numbers only, never dream texts.
 | `PROMPT_VERSION_INTERPRET` | `v1` (working draft, the product prompt is due) |
 
 To be filled in from the first real run (PROGRESS.md, blockers BE-03.1, BE-03.2, BE-03.5).
+
+## Cost and limits (BE-03.6)
+
+### Cost
+
+Every provider call is one `ai_usage` row: kind (`interpret`, `image`, `tts`, `stt`,
+`library`, `eval`), provider, model, tokens or kie credits, latency, success and `costUsd`.
+Prices come from `AI_PRICES` (JSON: per-model token prices, the kie credit price, per-call
+prices); a model without a price is recorded at 0 with a warning. Failed calls are billed too.
+
+`AiCostService` (`apps/api/src/ai/ai-cost.service.ts`) - one SQL query each:
+
+- `perUser(period)` - calls, failed calls, interpretations and cost per user, with their
+  subscription status; the most expensive first.
+- `perDay(period)` - calls and cost per UTC day and kind.
+- `summary(period)` - totals, cost per interpretation and **cost per paying user** (active,
+  grace period, cancelled but not yet expired; trials excluded) - the Gate 1 number.
+
+Until the admin shows it (BE-09): `pnpm ai:cost --from=2026-05-01 --to=2026-06-01`.
+
+### Daily limits (anti-abuse)
+
+Ceilings per user and calendar day in the user's time zone - not the paywall, a cap on what
+one account can cost:
+
+| Limit                     | Env                                | Default | Where                              |
+| ------------------------- | ---------------------------------- | ------: | ---------------------------------- |
+| `interpretations_per_day` | `AI_LIMIT_INTERPRETATIONS_PER_DAY` |      10 | `POST /v1/dreams` (a new dream)    |
+| `image_regen_per_day`     | `AI_LIMIT_IMAGE_REGEN_PER_DAY`     |       3 | image regeneration (BE-04)         |
+| `tts_alt_per_day`         | `AI_LIMIT_TTS_ALT_PER_DAY`         |      10 | voice-over of another lens (BE-15) |
+
+Over a limit: `429 RATE_LIMITED`, a `Retry-After` header and
+`details: { retryAfterSec, limit, max, resetAt }` (local midnight). The refusal is logged
+(user id, limit - no content) and sent as `limit_reached`. Counters live in Redis
+(`rl:ai:<limit>:<userId>:<local day>`) and expire at the local midnight. A replayed
+`POST /v1/dreams` (same `clientId`) and a retry of a failed interpretation never count.

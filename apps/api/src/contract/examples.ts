@@ -327,6 +327,18 @@ export const examples = {
     rateLimited: {
       error: { code: 'RATE_LIMITED', message: 'Too many requests', details: { retryAfterSec: 60 } },
     },
+    dailyLimit: {
+      error: {
+        code: 'RATE_LIMITED',
+        message: 'You have reached today’s limit of interpretations',
+        details: {
+          retryAfterSec: 25_200,
+          limit: 'interpretations_per_day',
+          max: 10,
+          resetAt: '2026-05-13T07:00:00.000Z',
+        },
+      },
+    },
     notFound: { error: { code: 'NOT_FOUND', message: 'Dream not found' } },
     ttsUnavailable: {
       error: { code: 'TTS_UNAVAILABLE', message: 'Voice is not available right now' },

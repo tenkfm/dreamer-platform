@@ -30,7 +30,8 @@
     "db:seed": "pnpm build:shared && pnpm --filter @dreamer/api db:seed",
     "db:studio": "pnpm --filter @dreamer/api db:studio",
     "eval": "pnpm --filter @dreamer/api eval",
-    "measure:stream": "pnpm --filter @dreamer/api measure:stream"
+    "measure:stream": "pnpm --filter @dreamer/api measure:stream",
+    "ai:cost": "pnpm --filter @dreamer/api ai:cost"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

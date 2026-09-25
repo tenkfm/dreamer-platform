@@ -1,6 +1,8 @@
 import { Global, Logger, Module } from '@nestjs/common';
 import { AppConfigService } from '../config/app-config.service';
+import { AiCostService } from './ai-cost.service';
 import { AiUsageService } from './ai-usage.service';
+import { AiLimitsService } from './limits/ai-limits.service';
 import { LLM_PROVIDERS, LlmService } from './llm/llm.service';
 import type { LlmProvider } from './llm/llm.types';
 import { MockLlmProvider } from './llm/mock.provider';
@@ -68,10 +70,12 @@ export function llmProviders(config: AppConfigService): LlmProvider[] {
 @Module({
   providers: [
     AiUsageService,
+    AiCostService,
+    AiLimitsService,
     LlmService,
     PromptService,
     { provide: LLM_PROVIDERS, inject: [AppConfigService], useFactory: llmProviders },
   ],
-  exports: [AiUsageService, LlmService, PromptService],
+  exports: [AiUsageService, AiCostService, AiLimitsService, LlmService, PromptService],
 })
 export class AiModule {}

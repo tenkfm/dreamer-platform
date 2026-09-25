@@ -216,6 +216,7 @@ export function buildOpenApi() {
         'API of the Dreamer iOS app (phase 1, app2app). Generated from the zod schemas in packages/shared - do not edit by hand; run `pnpm contract`.',
         '',
         'Errors always have the shape `{ "error": { "code", "message", "details" } }`; branch on `code`.',
+        '`RATE_LIMITED` (429) comes with a `Retry-After` header and `RateLimitDetails`; a daily AI limit (N interpretations a day) names the `limit` and its `resetAt`.',
         'Breaking changes go to `/v2` only.',
       ].join('\n'),
     },
