@@ -27,8 +27,9 @@ pnpm-debug.log*
 !.env.example
 apps/api/eval/dreams.json
 apps/api/eval/reports/
-apps/api/.outbox/
-apps/api/.storage/
+# local email outbox and file storage, wherever the API was started from
+.outbox/
+.storage/
 
 # AdminJS build output
 .adminjs/
