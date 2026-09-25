@@ -1,0 +1,6 @@
+# dreamer-deploy's crontab (BE-12.4), installed by deploy/setup-server.sh. UTC.
+# Nightly backups, staggered so the two stages never dump at once.
+15 3 * * *  /srv/dreamer/prod/src/deploy/backup.sh prod >> /srv/dreamer/prod/backups/backup.log 2>&1
+45 3 * * *  /srv/dreamer/staging/src/deploy/backup.sh staging >> /srv/dreamer/staging/backups/backup.log 2>&1
+# Weekly proof that last night's prod backup restores (into a scratch database, then dropped).
+30 4 * * 1  /srv/dreamer/prod/src/deploy/restore.sh prod latest >> /srv/dreamer/prod/backups/restore-check.log 2>&1

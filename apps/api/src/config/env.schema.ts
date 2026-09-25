@@ -184,6 +184,8 @@ export const envSchema = z
     ALERT_P95_INTERPRET_MS: positiveInt(30_000),
     /** AI spend of the UTC day; 0 = no cost alert. */
     ALERT_DAILY_COST_USD: z.coerce.number().min(0).default(0),
+    /** No successful nightly backup for this many hours alerts (BE-12.4); 0 = off. */
+    ALERT_BACKUP_MAX_AGE_H: z.coerce.number().min(0).default(0),
 
     AI_LIMIT_INTERPRETATIONS_PER_DAY: positiveInt(10),
     AI_LIMIT_IMAGE_REGEN_PER_DAY: positiveInt(3),

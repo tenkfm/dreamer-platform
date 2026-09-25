@@ -77,7 +77,8 @@ export function healthReport(
      <h2>Interpretations</h2><table>
      <tr><th>Written</th><td class="n">${metrics.interpretations}</td></tr>
      <tr><th>p95 latency</th><td class="n">${metrics.interpretP95Ms === null ? '-' : `${(metrics.interpretP95Ms / 1000).toFixed(1)} s`}</td></tr>
-     <tr><th>AI spend today (UTC)</th><td class="n">$${metrics.costTodayUsd.toFixed(2)}</td></tr></table>`,
+     <tr><th>AI spend today (UTC)</th><td class="n">$${metrics.costTodayUsd.toFixed(2)}</td></tr>
+     <tr><th>Last backup</th><td class="n">${metrics.backupAgeH === null ? 'none recorded' : `${metrics.backupAgeH.toFixed(1)} h ago`}</td></tr></table>`,
   );
 }
 

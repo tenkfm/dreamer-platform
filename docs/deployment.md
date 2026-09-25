@@ -36,15 +36,15 @@ STAGE=staging DREAMER_ENV_FILE=/srv/dreamer/staging/.env IMAGE_TAG=<sha> API_POR
 
 Two stages on the same server, side by side; they share nothing but the host and the edge nginx.
 
-| | staging | prod |
-| --- | --- | --- |
-| API host | `staging-api.<domain>` | `api.<domain>` |
-| `STAGE` / compose project | `staging` / `dreamer-staging` | `prod` / `dreamer-prod` |
-| `API_PORT` (127.0.0.1 only) | 3110 | 3100 |
-| env file | `/srv/dreamer/staging/.env` | `/srv/dreamer/prod/.env` |
-| R2 bucket | `dreamer-media-staging` | `dreamer-media-prod` |
-| media host (`R2_PUBLIC_BASE_URL`) | `media-staging.<domain>` | `media.<domain>` |
-| RevenueCat / APNs | sandbox | production (`APNS_ENV=production`) |
+|                                   | staging                       | prod                               |
+| --------------------------------- | ----------------------------- | ---------------------------------- |
+| API host                          | `staging-api.<domain>`        | `api.<domain>`                     |
+| `STAGE` / compose project         | `staging` / `dreamer-staging` | `prod` / `dreamer-prod`            |
+| `API_PORT` (127.0.0.1 only)       | 3110                          | 3100                               |
+| env file                          | `/srv/dreamer/staging/.env`   | `/srv/dreamer/prod/.env`           |
+| R2 bucket                         | `dreamer-media-staging`       | `dreamer-media-prod`               |
+| media host (`R2_PUBLIC_BASE_URL`) | `media-staging.<domain>`      | `media.<domain>`                   |
+| RevenueCat / APNs                 | sandbox                       | production (`APNS_ENV=production`) |
 
 `<domain>` is not chosen yet (blocker in PROGRESS.md) - nothing in the repo carries a guessed value.
 
@@ -172,6 +172,59 @@ the merged commit, then **staging** deploys by itself and `/health` is checked f
 the yes a prod deploy needs. `workflow_dispatch` redeploys a commit to either stage, all or one
 service. Per environment: secrets `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS` (pinned host key, no
 `ssh-keyscan` at deploy time), variables `DEPLOY_HOST`, `API_URL`. The workflow passes actionlint.
+
+## Backups (BE-12.4)
+
+`deploy/crontab` (installed for `dreamer-deploy` by `setup-server.sh`, UTC):
+
+- **nightly** `deploy/backup.sh <stage>` - prod 03:15, staging 03:45: `pg_dump --format=custom`
+  inside the stage's Postgres container, read back with `pg_restore --list` before it counts,
+  `/srv/dreamer/<stage>/backups/dreamer-<stage>-<UTC time>.dump` (mode 600), **14 days** kept;
+  then an encrypted copy (`openssl` AES-256, `BACKUP_PASSPHRASE`) to R2
+  `<BACKUP_R2_BUCKET>/<stage>/` with a token scoped to that bucket (keys go to the `aws-cli`
+  container through its environment, never its command line). Give the bucket a lifecycle rule
+  (delete after 30 days). Dream texts and notes are already ciphertext inside the dump
+  (`ENCRYPTION_KEY`); `ENCRYPTION_KEY` and `BACKUP_PASSPHRASE` live in the password manager too - a
+  backup without them restores rows that nobody can read.
+- **weekly** (Monday 04:30) `deploy/restore.sh prod latest`: last night's dump restored into a
+  scratch database `dreamer_restore_check`, counted next to the live one, dropped.
+- **alert**: every successful backup writes `backup:last` into the stage's Redis; the worker's
+  health check (every 5 min) alerts when it is older than `ALERT_BACKUP_MAX_AGE_H` (26 on the
+  servers, 0 = off) or missing - a cron that silently stopped is noticed within a day. The admin's
+  health page shows the age.
+
+### Restoring
+
+```bash
+deploy/restore.sh prod latest                       # check only: scratch database, counts, dropped
+deploy/restore.sh prod backups/<file>.dump --keep   # keep dreamer_restore_check to look at rows
+deploy/restore.sh prod <file>.dump.enc              # the R2 copy (download it first; decrypted with BACKUP_PASSPHRASE)
+deploy/restore.sh prod <file> --replace             # the live database - prod only after Tony's yes
+```
+
+`--replace` asks for the stage name (or `RESTORE_CONFIRM=<stage>`), stops the API, worker and
+PgBouncer, ends other sessions, renames the live database to `dreamer_before_restore_<time>` and
+restores into a fresh `dreamer`. If `pg_restore` fails, the previous database is renamed back.
+Whatever happens, the services are started again. After a replace, drop the kept database once
+all is well. The data lost is everything since the dump: up to a day of dreams, less if it runs
+right after a manual `backup.sh`.
+
+### Measured (2026-09-25, locally, Docker Desktop on an M-series Mac)
+
+A throwaway Postgres 16 with the real migrations and synthetic data - 20,000 users, 200,000 dreams
+with interpretations, 242 MB on disk:
+
+| step                                                                         | time    |
+| ---------------------------------------------------------------------------- | ------- |
+| `backup.sh` - dump 28 MB, verify, encrypt, upload (MinIO standing in for R2) | 8 s     |
+| `restore.sh latest` - check into a scratch database                          | 9 s     |
+| `restore.sh <file>.enc` - the R2 copy, decrypted and checked                 | 8 s     |
+| `restore.sh --replace` - stop, restore, start                                | 17-18 s |
+
+Also checked: with a session open on the database the replace still goes through; with a truncated
+dump the previous database comes back and the services restart. **Restore time objective: under
+a minute at this size**; expect it to grow roughly with the data (about 1 s per 25k dreams here).
+To repeat on staging after BE-12.2: `deploy/backup.sh staging && deploy/restore.sh staging latest`.
 
 ## Load test (BE-11.3)
 

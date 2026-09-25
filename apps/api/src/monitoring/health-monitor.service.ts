@@ -9,6 +9,8 @@ import { ALERTER, type Alerter } from './alerter';
 import { evaluate, type Alert, type HealthMetrics, type HealthThresholds } from './health-rules';
 
 export const MONITOR_JOB = 'monitor';
+/** Written by deploy/backup.sh after a verified dump: epoch ms. */
+export const BACKUP_LAST_KEY = 'backup:last';
 const EVERY_MS = 5 * 60_000;
 /** An alert that keeps firing is repeated at most this often. */
 const REPEAT_AFTER_SEC = 3600;
@@ -16,7 +18,8 @@ const REPEAT_AFTER_SEC = 3600;
 /**
  * The health check (BE-09.3): every 5 minutes the worker measures the last
  * ALERT_WINDOW_MIN minutes - failed jobs per queue, failing AI providers,
- * interpretation p95, the day's AI spend - and alerts past the thresholds.
+ * interpretation p95, the day's AI spend, the age of the last backup - and
+ * alerts past the thresholds.
  * A broken LLM shows up as failing provider calls within minutes, before
  * users see failed dreams.
  */
@@ -44,6 +47,7 @@ export class HealthMonitorService implements OnModuleInit {
       providerFailedShare: this.config.get('ALERT_PROVIDER_FAILED_SHARE'),
       p95InterpretMs: this.config.get('ALERT_P95_INTERPRET_MS'),
       dailyCostUsd: this.config.get('ALERT_DAILY_COST_USD'),
+      backupMaxAgeH: this.config.get('ALERT_BACKUP_MAX_AGE_H'),
     };
   }
 
@@ -78,6 +82,7 @@ export class HealthMonitorService implements OnModuleInit {
     const dayStart = new Date(now);
     dayStart.setUTCHours(0, 0, 0, 0);
     const today = await this.cost.summary({ from: dayStart, to: now });
+    const lastBackup = Number(await this.redis.client.get(BACKUP_LAST_KEY));
 
     return {
       windowMin,
@@ -93,6 +98,7 @@ export class HealthMonitorService implements OnModuleInit {
           : Math.round(Number(latency.p95)),
       interpretations: Number(latency?.n ?? 0),
       costTodayUsd: today.costUsd,
+      backupAgeH: lastBackup > 0 ? (now.getTime() - lastBackup) / 3_600_000 : null,
     };
   }
 

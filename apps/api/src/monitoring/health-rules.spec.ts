@@ -7,6 +7,7 @@ const t: HealthThresholds = {
   providerFailedShare: 0.2,
   p95InterpretMs: 30_000,
   dailyCostUsd: 0,
+  backupMaxAgeH: 26,
 };
 const healthy: HealthMetrics = {
   windowMin: 15,
@@ -15,6 +16,7 @@ const healthy: HealthMetrics = {
   interpretP95Ms: 9000,
   interpretations: 40,
   costTodayUsd: 12.5,
+  backupAgeH: 5,
 };
 
 describe('health rules', () => {
@@ -56,5 +58,15 @@ describe('health rules', () => {
     expect(
       evaluate({ ...healthy, costTodayUsd: 60 }, { ...t, dailyCostUsd: 50 }).map((a) => a.key),
     ).toEqual(['cost:day']);
+  });
+
+  it('flags a missing or stale backup, unless the check is off', () => {
+    expect(evaluate({ ...healthy, backupAgeH: 30 }, t)).toEqual([
+      { key: 'backup:stale', message: expect.stringContaining('30 h old (threshold 26 h)') },
+    ]);
+    expect(evaluate({ ...healthy, backupAgeH: null }, t)).toEqual([
+      { key: 'backup:stale', message: expect.stringContaining('No database backup is recorded') },
+    ]);
+    expect(evaluate({ ...healthy, backupAgeH: null }, { ...t, backupMaxAgeH: 0 })).toEqual([]);
   });
 });

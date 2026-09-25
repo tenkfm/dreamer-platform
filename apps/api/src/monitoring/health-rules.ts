@@ -11,6 +11,8 @@ export interface HealthMetrics {
   interpretP95Ms: number | null;
   interpretations: number;
   costTodayUsd: number;
+  /** Hours since the last successful nightly backup, null when none is recorded. */
+  backupAgeH: number | null;
 }
 
 export interface HealthThresholds {
@@ -20,6 +22,8 @@ export interface HealthThresholds {
   p95InterpretMs: number;
   /** 0 = off. */
   dailyCostUsd: number;
+  /** 0 = off (development); a stage with backups sets it just above a day. */
+  backupMaxAgeH: number;
 }
 
 export interface Alert {
@@ -60,6 +64,14 @@ export function evaluate(m: HealthMetrics, t: HealthThresholds): Alert[] {
     alerts.push({
       key: 'cost:day',
       message: `AI spend today is $${m.costTodayUsd.toFixed(2)}, over the $${t.dailyCostUsd.toFixed(2)} threshold.`,
+    });
+  if (t.backupMaxAgeH > 0 && (m.backupAgeH === null || m.backupAgeH > t.backupMaxAgeH))
+    alerts.push({
+      key: 'backup:stale',
+      message:
+        m.backupAgeH === null
+          ? 'No database backup is recorded on this stage. Check the nightly deploy/backup.sh cron.'
+          : `The last database backup is ${Math.floor(m.backupAgeH)} h old (threshold ${t.backupMaxAgeH} h). Check the nightly deploy/backup.sh cron.`,
     });
   return alerts;
 }

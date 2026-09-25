@@ -1,7 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ALERTER } from '../src/monitoring/alerter';
-import { HealthMonitorService } from '../src/monitoring/health-monitor.service';
+import { BACKUP_LAST_KEY, HealthMonitorService } from '../src/monitoring/health-monitor.service';
+import { RedisService } from '../src/redis/redis.service';
 import { createTestApp, fakeQueue } from './app';
 import { resetDatabase, testPrisma } from './database';
 import { resetRedis } from './redis';
@@ -107,5 +108,24 @@ describe('health monitor', () => {
     expect(metrics.interpretations).toBe(10);
     expect(metrics.interpretP95Ms).toBeGreaterThanOrEqual(9500);
     expect(metrics.costTodayUsd).toBeCloseTo(1.25);
+  });
+
+  it('reads the last backup that deploy/backup.sh recorded, and alerts when it is stale', async () => {
+    await boot();
+    const monitor = app.get(HealthMonitorService);
+    // As on a server (ALERT_BACKUP_MAX_AGE_H=26); the test env keeps it off.
+    const thresholds = monitor.thresholds();
+    vi.spyOn(monitor, 'thresholds').mockReturnValue({ ...thresholds, backupMaxAgeH: 26 });
+    expect((await monitor.metrics()).backupAgeH).toBeNull();
+
+    const now = new Date('2026-09-25T04:00:00Z');
+    const redis = app.get(RedisService).client;
+    await redis.set(BACKUP_LAST_KEY, String(now.getTime() - 3 * 3_600_000));
+    expect((await monitor.metrics(now)).backupAgeH).toBeCloseTo(3);
+    expect(await monitor.run(now)).toEqual([]);
+
+    await redis.set(BACKUP_LAST_KEY, String(now.getTime() - 30 * 3_600_000));
+    expect((await monitor.run(now)).map((a) => a.key)).toEqual(['backup:stale']);
+    expect(sent).toEqual([expect.stringContaining('30 h old')]);
   });
 });
