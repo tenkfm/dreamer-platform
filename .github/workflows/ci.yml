@@ -91,6 +91,9 @@ jobs:
       - run: pnpm typecheck
       # openapi.yaml is generated from the zod schemas; a stale file fails here.
       - run: pnpm contract:check
+      # The share card test renders with a real headless Chromium (playwright-core ships none).
+      - name: Install Chromium for the share card
+        run: pnpm --filter @dreamer/api exec playwright-core install --with-deps chromium
       - run: pnpm test
 
       # Does it start? Unit tests assemble services by hand; only a real boot

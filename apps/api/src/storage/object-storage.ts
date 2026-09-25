@@ -27,8 +27,9 @@ export const storageKeys = {
   imageVariant: (key: string, width: number) => key.replace(/(\.\w+)$/, `-${width}$1`),
   dreamAudio: (userId: string, dreamId: string, lens: string, textHash: string) =>
     `users/${userId}/dreams/${dreamId}/audio-${lens}-${textHash.slice(0, 12)}.mp3`,
-  shareCard: (userId: string, dreamId: string, version: number) =>
-    `users/${userId}/dreams/${dreamId}/share-card-v${version}.png`,
+  /** `hash` of what is on the card: a new title or image is a new file. */
+  shareCard: (userId: string, dreamId: string, hash: string) =>
+    `users/${userId}/dreams/${dreamId}/share-card-${hash}.png`,
   recording: (userId: string, recordingId: string, ext: string) =>
     `users/${userId}/recordings/${recordingId}.${ext}`,
   library: (slug: string) => `library/${slug}.webp`,

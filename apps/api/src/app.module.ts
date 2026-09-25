@@ -15,6 +15,7 @@ import { EmailModule } from './email/email.module';
 import { ImagesModule } from './images/images.module';
 import { InterpretationModule } from './interpretation/interpretation.module';
 import { IntegrationsModule } from './integrations/integrations.module';
+import { ShareModule } from './share/share.module';
 import { StorageModule } from './storage/storage.module';
 import { PremiumGuard } from './subscriptions/requires-premium';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
@@ -47,6 +48,7 @@ import { UsersModule } from './users/users.module';
     DreamsModule,
     InterpretationModule,
     ImagesModule,
+    ShareModule,
     HealthModule,
   ],
   // Order matters: throttle first (cheap, and it protects the guard's own DB lookup).

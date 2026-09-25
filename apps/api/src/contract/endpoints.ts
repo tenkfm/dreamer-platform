@@ -470,6 +470,8 @@ export const ENDPOINTS: Endpoint[] = [
     operationId: 'shareCard',
     tag: 'Dreams',
     summary: 'The 9:16 share card image',
+    description:
+      '1080x1920 PNG for Stories. 202 (empty body, `Retry-After: 1`) while it is rendered or the first image is still coming - ask again. Cached: asking again is free; a new title or image makes a new card. 409 CONFLICT for an unfinished or safety-flagged dream.',
     auth: 'bearer',
     params: IdParams,
     responses: {

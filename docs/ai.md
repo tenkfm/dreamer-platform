@@ -254,3 +254,21 @@ Moderation relies on the provider: a failure that names the content policy (`nsf
 scene ("gentle, calm and abstract, family-friendly"); a second refusal fails it
 (`image_failed`, reason `moderation`). Text in the frame is prevented by the prompt, not
 detected afterwards.
+
+## Share card (BE-04.4)
+
+`GET /v1/dreams/:id/share-card` - the 9:16 card for Stories: the dream image full-bleed under
+a soft veil, the Dreamer mark, "Last night I dreamed", the title (Cormorant) and one line of the
+main lens (its first sentence, Quicksand). 1080x1920 PNG.
+
+- 200 `{ url, width, height }` when it exists; otherwise 202 (empty, `Retry-After: 1`) and a
+  `share-card/render` job - the app asks again in a second. A dream still waiting for its
+  first image answers 202 without a job; an unfinished or safety-flagged dream 409.
+- Cached in R2 as `share-card-<hash>.png`, the hash over the template version, title, line and
+  image version: asking again is free, a new title or image makes a new card and the old file
+  is deleted.
+- Rendered by `playwright-core` on one headless Chromium per worker, launched on first use and
+  reused (cold start a few seconds, then well under 3 s per card). Fonts and the image are
+  inlined, so the render never waits on the network. Chromium: `CHROMIUM_PATH`, else
+  Playwright's own (`playwright-core install chromium`, done in CI), else a system Chrome.
+  The production image needs it too (BE-12).
