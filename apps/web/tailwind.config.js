@@ -9,7 +9,11 @@ export default {
     extend: {
       colors: {
         bg: 'var(--bg)',
-        ink: { DEFAULT: 'var(--text-primary)', 2: 'var(--text-secondary)', 3: 'var(--text-tertiary)' },
+        ink: {
+          DEFAULT: 'var(--text-primary)',
+          2: 'var(--text-secondary)',
+          3: 'var(--text-tertiary)',
+        },
         overline: 'var(--overline)',
         icon: { DEFAULT: 'var(--icon)', soft: 'var(--icon-soft)' },
         accent: 'var(--accent)',

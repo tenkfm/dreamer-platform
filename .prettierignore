@@ -3,3 +3,5 @@ dist
 build
 coverage
 pnpm-lock.yaml
+apps/web/public
+apps/api/prisma/migrations

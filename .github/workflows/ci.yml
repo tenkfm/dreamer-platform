@@ -1,0 +1,121 @@
+# Everything that has to be true before a change is allowed near production.
+# Push to main is a release (Creogen's rule), so it is all checked on the PR.
+# Branch protection on main requires both jobs to pass.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # First and on its own: seconds, no dependencies, and a leaked key is the one
+  # failure that should not wait behind the test suite.
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The whole history: a key is dangerous from the commit that added it,
+      # even if a later commit deleted it.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # The binary, pinned and checksummed, rather than a marketplace action.
+      - name: Install gitleaks
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl -sSfL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "${SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+      - name: Scan the history for secrets
+        run: ./gitleaks git . --redact --no-banner
+
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: dreamer
+          POSTGRES_PASSWORD: dreamer
+          POSTGRES_DB: dreamer
+        ports: ['5432:5432']
+        # A test database needs no durability; tmpfs keeps the suite fast.
+        options: >-
+          --tmpfs /var/lib/postgresql/data
+          --health-cmd "pg_isready -U dreamer -d dreamer"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # No third-party credentials: every provider client runs on its mock.
+      NODE_ENV: test
+      DATABASE_URL: postgresql://dreamer:dreamer@localhost:5432/dreamer
+      DIRECT_URL: postgresql://dreamer:dreamer@localhost:5432/dreamer
+      REDIS_URL: redis://localhost:6379
+      JWT_SECRET: ci-secret-that-is-long-enough-to-pass
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # The API reads the repo-root .env as well; CI writes one from the job env.
+      - name: Write the test environment
+        run: env | grep -E '^(NODE_ENV|DATABASE_URL|DIRECT_URL|REDIS_URL|JWT_SECRET)=' > .env
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:shared
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm test
+
+      # Does it start? Unit tests assemble services by hand; only a real boot
+      # proves Nest can build the whole graph.
+      - name: Boot the API
+        run: |
+          pnpm --filter @dreamer/api build
+          PORT=3100 node --enable-source-maps apps/api/dist/main.js &
+          API_PID=$!
+          for _ in $(seq 1 30); do
+            if curl -fsS http://localhost:3100/health >/dev/null; then kill $API_PID; exit 0; fi
+            if ! kill -0 $API_PID 2>/dev/null; then echo "The API exited before it answered."; exit 1; fi
+            sleep 1
+          done
+          echo "The API did not answer /health in 30s."; kill $API_PID || true; exit 1
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      # Built, never pushed: images are built on the server at deploy time.
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: dreamer-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

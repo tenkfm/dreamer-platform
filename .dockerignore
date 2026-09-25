@@ -1,0 +1,18 @@
+# Everything the build produces itself, or must never end up in an image.
+# `.env` above all: secrets reach containers through env_file at run time.
+node_modules
+**/node_modules
+dist
+**/dist
+*.tsbuildinfo
+**/*.tsbuildinfo
+.vite
+coverage
+**/coverage
+.env
+.env.*
+!.env.example
+.git
+.github
+**/.DS_Store
+*.log

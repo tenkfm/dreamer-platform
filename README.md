@@ -19,34 +19,34 @@ On the "Check your inbox" step, **Open the link (demo)** stands in for the email
 
 Dev switches (mock mode, in the URL):
 
-| URL | Effect |
-|---|---|
-| `/?mock=subscribed` | Signed in with a yearly trial - straight into the app |
-| `/?mock=reset` | Fresh, signed-out visitor |
-| `/dev/ui` | Design-system preview: tokens, type scale, every component (dev builds only) |
+| URL                 | Effect                                                                       |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `/?mock=subscribed` | Signed in with a yearly trial - straight into the app                        |
+| `/?mock=reset`      | Fresh, signed-out visitor                                                    |
+| `/dev/ui`           | Design-system preview: tokens, type scale, every component (dev builds only) |
 
 ## Scripts
 
-| Command | What |
-|---|---|
-| `pnpm dev` | Vite dev server for the web app |
-| `pnpm build` | Typecheck + production build (`apps/web/dist`) |
-| `pnpm lint` | ESLint, including the architecture rules below |
-| `pnpm typecheck` | `tsc --noEmit` in every package |
-| `pnpm test` | Vitest in every package |
-| `pnpm format` | Prettier |
-| `pnpm infra:up` | Postgres + PgBouncer + Redis for the API (ports 57432 / 57433 / 57379) |
+| Command          | What                                                                   |
+| ---------------- | ---------------------------------------------------------------------- |
+| `pnpm dev`       | Vite dev server for the web app                                        |
+| `pnpm build`     | Typecheck + production build (`apps/web/dist`)                         |
+| `pnpm lint`      | ESLint, including the architecture rules below                         |
+| `pnpm typecheck` | `tsc --noEmit` in every package                                        |
+| `pnpm test`      | Vitest in every package                                                |
+| `pnpm format`    | Prettier                                                               |
+| `pnpm infra:up`  | Postgres + PgBouncer + Redis for the API (ports 57432 / 57433 / 57379) |
 
 ## Configuration
 
 `apps/web` reads only public `VITE_*` values - see `.env.example`.
 
-| Variable | Default | |
-|---|---|---|
-| `VITE_DATA_SOURCE` | `mock` | `mock` = in-browser backend, `http` = the NestJS API |
-| `VITE_API_URL` | `http://localhost:3100` | API base URL (http mode) |
-| `VITE_PAYWALL_MODE` | `soft` on mock, `hard` on http | `soft`: the paywall's close button opens the app |
-| `VITE_SUPPORT_EMAIL` | `support@dreamer.app` | "Contact support" |
+| Variable             | Default                        |                                                      |
+| -------------------- | ------------------------------ | ---------------------------------------------------- |
+| `VITE_DATA_SOURCE`   | `mock`                         | `mock` = in-browser backend, `http` = the NestJS API |
+| `VITE_API_URL`       | `http://localhost:3100`        | API base URL (http mode)                             |
+| `VITE_PAYWALL_MODE`  | `soft` on mock, `hard` on http | `soft`: the paywall's close button opens the app     |
+| `VITE_SUPPORT_EMAIL` | `support@dreamer.app`          | "Contact support"                                    |
 
 ## Monorepo
 
@@ -66,15 +66,15 @@ public `index.ts` - both enforced by ESLint (`no-restricted-imports`, see `eslin
 shared -> data -> entities -> features -> widgets -> pages -> app
 ```
 
-| Layer | Holds | Examples |
-|---|---|---|
-| `shared/` | Design system, hooks, config, no business knowledge | `ui/` (GlassCard, Orb, RadioCards, BottomSheet...), `lib/` (useSpeech, useRecorder, format), `config/paths.ts`, `api/query-keys.ts` |
-| `data/` | Gateway interfaces and their two implementations | `contracts.ts`, `mock/` (seeded, persisted to localStorage), `http/` (zod-validated) |
-| `entities/` | Business objects: queries + small UI | `dream`, `symbol`, `user`, `session`, `subscription`, `insight`, `lens`, `emotion` |
-| `features/` | One user action each | `auth`, `billing`, `record`, `dream-details`, `analysis`, `read-aloud`, `lens-switch`, `dream-notes`, `dream-share`, `library-search`, `settings`, `onboarding` |
-| `widgets/` | Compositions used by pages | `app-tab-bar`, `onboarding-slide`, `quiz-frame`, `lens-cards`, `week-card`, `insight-card`, `month-summary`, `dream-list`, `symbol-grid` |
-| `pages/` | One per route | `today`, `record`, `interpretation`, ... |
-| `app/` | Providers, router, guards, layouts | `router/routes.tsx`, `router/rules.ts` (pure, tested) |
+| Layer       | Holds                                               | Examples                                                                                                                                                        |
+| ----------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shared/`   | Design system, hooks, config, no business knowledge | `ui/` (GlassCard, Orb, RadioCards, BottomSheet...), `lib/` (useSpeech, useRecorder, format), `config/paths.ts`, `api/query-keys.ts`                             |
+| `data/`     | Gateway interfaces and their two implementations    | `contracts.ts`, `mock/` (seeded, persisted to localStorage), `http/` (zod-validated)                                                                            |
+| `entities/` | Business objects: queries + small UI                | `dream`, `symbol`, `user`, `session`, `subscription`, `insight`, `lens`, `emotion`                                                                              |
+| `features/` | One user action each                                | `auth`, `billing`, `record`, `dream-details`, `analysis`, `read-aloud`, `lens-switch`, `dream-notes`, `dream-share`, `library-search`, `settings`, `onboarding` |
+| `widgets/`  | Compositions used by pages                          | `app-tab-bar`, `onboarding-slide`, `quiz-frame`, `lens-cards`, `week-card`, `insight-card`, `month-summary`, `dream-list`, `symbol-grid`                        |
+| `pages/`    | One per route                                       | `today`, `record`, `interpretation`, ...                                                                                                                        |
+| `app/`      | Providers, router, guards, layouts                  | `router/routes.tsx`, `router/rules.ts` (pure, tested)                                                                                                           |
 
 Key decisions:
 
@@ -93,14 +93,14 @@ Key decisions:
 
 ## Web replacements for native features
 
-| Native | Web |
-|---|---|
-| Speech-to-text | `MediaRecorder` upload + live preview via `SpeechRecognition` where available |
-| Waveform | `AudioContext` + `AnalyserNode`, 24 bars |
-| Read aloud | `speechSynthesis`, sentence by sentence (reliable pause/resume on Chrome Android and Safari) |
-| StoreKit | Stripe Checkout + Customer Portal (`BillingGateway`) |
-| Share | Web Share API level 2 with the image file, download otherwise |
-| Face ID lock | not on the web (row hidden) |
+| Native         | Web                                                                                          |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| Speech-to-text | `MediaRecorder` upload + live preview via `SpeechRecognition` where available                |
+| Waveform       | `AudioContext` + `AnalyserNode`, 24 bars                                                     |
+| Read aloud     | `speechSynthesis`, sentence by sentence (reliable pause/resume on Chrome Android and Safari) |
+| StoreKit       | Stripe Checkout + Customer Portal (`BillingGateway`)                                         |
+| Share          | Web Share API level 2 with the image file, download otherwise                                |
+| Face ID lock   | not on the web (row hidden)                                                                  |
 
 ## Testing
 
