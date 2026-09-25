@@ -299,6 +299,18 @@ export const TRACKING_PLAN = {
   ),
   subscription_renewed: event('revenuecat', ['posthog', 'mmp'], 'A renewal was charged.', none),
   subscription_cancelled: event('revenuecat', ['posthog'], 'Auto-renew was turned off.', none),
+  ad_spend_recorded: event(
+    'server',
+    ['posthog'],
+    'A day of ad spend of one campaign, imported from the network (distinct id "dreamer-marketing"); the C of CAC on the Gate 1 dashboard.',
+    z.object({
+      network: z.string().max(20),
+      campaign: z.string().max(200),
+      creative: z.string().max(200),
+      spendUsd: z.number().min(0),
+      date: z.iso.date(),
+    }),
+  ),
   limit_reached: event(
     'server',
     ['posthog'],

@@ -151,6 +151,14 @@ describe('admin', () => {
     expect(after.body.meaning).toBe('Losing your grip');
   });
 
+  it('shows the Gate 1 report', async () => {
+    const { agent } = await signIn();
+    const res = await agent.get('/admin/reports/gate1?from=2026-10-01&to=2026-10-15').expect(200);
+    expect(res.text).toContain('Trials started');
+    expect(res.text).toContain('CAC per new payer');
+    await agent.get('/admin/reports/gate1?from=nope').expect(400);
+  });
+
   it('shows the health of queues and providers', async () => {
     const { agent } = await signIn();
     const res = await agent.get('/admin/reports/health').expect(200);

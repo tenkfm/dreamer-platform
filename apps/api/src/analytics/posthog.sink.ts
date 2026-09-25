@@ -19,8 +19,13 @@ export class PostHogSink implements AnalyticsSink {
     });
   }
 
-  capture(distinctId: string, event: string, properties: Record<string, unknown>): void {
-    this.client.capture({ distinctId, event, properties });
+  capture(
+    distinctId: string,
+    event: string,
+    properties: Record<string, unknown>,
+    timestamp?: Date,
+  ): void {
+    this.client.capture({ distinctId, event, properties, ...(timestamp ? { timestamp } : {}) });
   }
 
   identify(distinctId: string, properties: Record<string, unknown>): void {

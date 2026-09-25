@@ -517,6 +517,28 @@ model AiUsage {
   @@map("ai_usage")
 }
 
+// ---------- Acquisition ----------
+
+/// Ad spend per day and campaign (Meta, TikTok), imported from the networks'
+/// exports - the "C" of CAC in the Gate 1 report.
+model AdSpend {
+  id         String   @id @default(uuid()) @db.Uuid
+  date       DateTime @db.Date
+  /// meta | tiktok | other
+  network    String
+  campaign   String
+  /// Empty when the export is per campaign.
+  creative   String   @default("")
+  spendUsd   Decimal  @db.Decimal(12, 2)
+  /// As the network reports them (the MMP's count is the true one).
+  installs   Int?
+  importedAt DateTime @default(now())
+
+  @@unique([date, network, campaign, creative])
+  @@index([date])
+  @@map("ad_spend")
+}
+
 // ---------- Compliance ----------
 
 /// Who in the admin looked at what personal content, and when. Dream text is

@@ -2,6 +2,7 @@ import { resolve as resolvePath } from 'node:path';
 import { Logger } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response, Router } from 'express';
+import { Gate1ReportService } from '../acquisition/gate1-report.service';
 import { AiCostService } from '../ai/ai-cost.service';
 import { AppConfigService } from '../config/app-config.service';
 import { safeEqual } from '../crypto/tokens';
@@ -9,7 +10,7 @@ import { LibraryService } from '../library/library.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { HealthMonitorService } from '../monitoring/health-monitor.service';
 import { evaluate } from '../monitoring/health-rules';
-import { costReport, escapeHtml, healthReport, page } from './admin-pages';
+import { costReport, escapeHtml, gate1Report, healthReport, page } from './admin-pages';
 
 export const ADMIN_PATH = '/admin';
 
@@ -140,6 +141,7 @@ export async function mountAdmin(app: NestExpressApplication): Promise<boolean> 
   const library = app.get(LibraryService);
   const cost = app.get(AiCostService);
   const health = app.get(HealthMonitorService);
+  const gate1 = app.get(Gate1ReportService);
   const [{ default: AdminJS, Router: AdminRouter }, adapter, { default: AdminJSExpress }] =
     await Promise.all([
       esmImport<AdminJsModule>('adminjs'),
@@ -243,6 +245,13 @@ export async function mountAdmin(app: NestExpressApplication): Promise<boolean> 
         actions: {
           ...READ_ONLY,
           ...scrubbed(false),
+          gate1: {
+            actionType: 'resource',
+            icon: 'TrendingUp',
+            label: 'Gate 1 report',
+            component: false,
+            handler: () => ({ redirectUrl: `${ADMIN_PATH}/reports/gate1` }),
+          },
           health: {
             actionType: 'resource',
             icon: 'Activity',
@@ -258,6 +267,11 @@ export async function mountAdmin(app: NestExpressApplication): Promise<boolean> 
             handler: () => ({ redirectUrl: `${ADMIN_PATH}/reports/ai-cost` }),
           },
         },
+      }),
+      resource('AdSpend', {
+        navigation: { name: 'AI' },
+        listProperties: ['date', 'network', 'campaign', 'creative', 'spendUsd', 'installs'],
+        filterProperties: ['date', 'network', 'campaign'],
       }),
       resource('KieTask', {
         navigation: { name: 'AI' },
@@ -322,6 +336,15 @@ export async function mountAdmin(app: NestExpressApplication): Promise<boolean> 
          <div class="text">${escapeHtml(dream.text)}</div>`,
       ),
     );
+  });
+
+  router.get('/reports/gate1', signedIn, async (req: Request, res: Response) => {
+    const parse = (value: unknown) => (typeof value === 'string' && value ? new Date(value) : null);
+    const to = parse(req.query.to) ?? new Date();
+    const from = parse(req.query.from) ?? new Date(to.getTime() - 30 * 86_400_000);
+    if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()))
+      return res.status(400).send(page('Gate 1', '<p>Invalid dates.</p>'));
+    res.send(gate1Report(await gate1.report({ from, to })));
   });
 
   router.get('/reports/health', signedIn, async (_req: Request, res: Response) => {

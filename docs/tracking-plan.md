@@ -45,6 +45,7 @@ never properties (`FORBIDDEN_PROPERTY_KEYS`, enforced by `analyticsProperties()`
 | `subscription_purchased` | revenuecat | posthog, mmp, meta, tiktok | - | First paid period (trial converted or direct purchase). |
 | `subscription_renewed` | revenuecat | posthog, mmp | - | A renewal was charged. |
 | `subscription_cancelled` | revenuecat | posthog | - | Auto-renew was turned off. |
+| `ad_spend_recorded` | server | posthog | `network`, `campaign`, `creative`, `spendUsd`, `date` | A day of ad spend of one campaign, imported from the network (distinct id "dreamer-marketing"); the C of CAC on the Gate 1 dashboard. |
 | `limit_reached` | server | posthog | `limit`, `paywallVariant` | A free or anti-abuse limit refused a request. |
 
 ## Person properties (server)

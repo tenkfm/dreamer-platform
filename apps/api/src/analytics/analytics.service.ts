@@ -9,7 +9,12 @@ import {
 
 /** Where accepted events go. PostHog in BE-09.2; nowhere (debug log) until a key is configured. */
 export interface AnalyticsSink {
-  capture(distinctId: string, event: ServerEventName, properties: Record<string, unknown>): void;
+  capture(
+    distinctId: string,
+    event: ServerEventName,
+    properties: Record<string, unknown>,
+    timestamp?: Date,
+  ): void;
   /** Person properties (`$set`) - only those of PERSON_PROPERTIES. */
   identify?(distinctId: string, properties: Record<string, unknown>): void;
   shutdown?(): Promise<void>;
@@ -37,10 +42,12 @@ export class AnalyticsService {
     distinctId: string,
     event: E,
     properties: EventProperties<E>,
+    /** When it happened, if not now (imported history). */
+    timestamp?: Date,
   ): void {
     try {
       const clean = analyticsProperties(event, properties) as Record<string, unknown>;
-      this.sink.capture(distinctId, event, clean);
+      this.sink.capture(distinctId, event, clean, timestamp);
     } catch (error) {
       this.logger.error(`Analytics event ${event} dropped: ${(error as Error).message}`);
     }

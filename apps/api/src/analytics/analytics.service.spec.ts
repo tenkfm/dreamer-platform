@@ -7,10 +7,12 @@ describe('AnalyticsService', () => {
     const capture = vi.fn();
     service.use({ capture });
     service.capture('user-1', 'user_signed_up', { method: 'apple', paywallVariant: 'hard' });
-    expect(capture).toHaveBeenCalledWith('user-1', 'user_signed_up', {
-      method: 'apple',
-      paywallVariant: 'hard',
-    });
+    expect(capture).toHaveBeenCalledWith(
+      'user-1',
+      'user_signed_up',
+      { method: 'apple', paywallVariant: 'hard' },
+      undefined,
+    );
   });
 
   it('drops an event carrying personal content instead of sending or throwing', () => {

@@ -80,3 +80,45 @@ export function healthReport(
      <tr><th>AI spend today (UTC)</th><td class="n">$${metrics.costTodayUsd.toFixed(2)}</td></tr></table>`,
   );
 }
+
+export function gate1Report(r: import('../acquisition/gate1-report.service').Gate1Report): string {
+  const pct = (v: number | null) => (v === null ? '-' : `${Math.round(v * 100)}%`);
+  const usdOrDash = (v: number | null) => (v === null ? '-' : usd(v));
+  const rows = (pairs: Array<[string, string | number]>) =>
+    pairs
+      .map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td class="n">${escapeHtml(v)}</td></tr>`)
+      .join('');
+  return page(
+    'Gate 1',
+    `<form method="get"><label>From <input type="date" name="from" value="${r.period.from.slice(0, 10)}"></label>
+     <label>To <input type="date" name="to" value="${r.period.to.slice(0, 10)}"></label> <button>Show</button></form>
+     <h2>Funnel (from sign-up)</h2><table>${rows([
+       ['Sign-ups', r.signUps],
+       ...Object.entries(r.signUpsByVariant).map(
+         ([v, count]) => [`  paywall ${v}`, count] as [string, number],
+       ),
+       ['Told a dream', r.activated],
+       ['Trials started', r.trialsStarted],
+       ['Direct purchases', r.directPurchases],
+       ['Trials converted to paid', r.trialConversions],
+       ['Trial to paid', pct(r.trialToPaid)],
+       ['New payers (signed up in the period, paying now)', r.newPayers],
+       ['Paying now (all)', r.payingNow],
+     ])}</table>
+     <h2>Retention</h2><table>${rows([
+       ['D1 - told a dream the next day', pct(r.d1)],
+       ['D7 - told a dream on day 7', pct(r.d7)],
+     ])}</table>
+     <h2>Money</h2><table>${rows([
+       ['Ad spend', usd(r.adSpendUsd)],
+       ...Object.entries(r.adSpendByNetwork).map(
+         ([n, v]) => [`  ${n}`, usd(v)] as [string, string],
+       ),
+       ['CAC per new payer', usdOrDash(r.cacPerPayer)],
+       ['AI cost', usd(r.aiCostUsd)],
+       ['AI cost per paying user', usd(r.aiCostPerPayingUser)],
+       ['Revenue (estimate at list prices)', usd(r.estimatedRevenueUsd)],
+     ])}</table>
+     <p class="note">Installs and campaigns come from the MMP and live in PostHog (dashboard "Dreamer - Gate 1"). Revenue here is list price before store fees and tax; RevenueCat has the real figure.</p>`,
+  );
+}
