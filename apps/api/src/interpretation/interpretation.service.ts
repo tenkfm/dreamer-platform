@@ -17,6 +17,7 @@ import { looksLikeCrisis } from '../ai/prompts/safety';
 import { AppConfigService } from '../config/app-config.service';
 import { DreamEventsService } from '../dreams/dream-events.service';
 import { DreamsService } from '../dreams/dreams.service';
+import { reindexDream } from '../dreams/dream-search';
 import { PrismaService } from '../prisma/prisma.service';
 import { QUEUE } from '../queue/queue.constants';
 import { QueueService } from '../queue/queue.service';
@@ -200,6 +201,8 @@ export class InterpretationService {
           where: { id: dreamId },
           data: { title: content.title, status: 'ready', analysisStep: 4, errorCode: null },
         }),
+        // Journal search now covers the title, symbols and interpretation too.
+        reindexDream(this.prisma, dreamId),
       ]);
       timers.forEach(clearTimeout);
       await this.events.publish(dreamId, { type: 'step', analysisStep: 4 });

@@ -95,6 +95,8 @@ export const DreamListItemSchema = z.object({
   emotions: z.array(EmotionSchema),
   thumbnailUrl: z.string().url().nullable(),
   symbols: z.array(z.string()),
+  /** With `q`: a fragment of the dream's text around the match, matched words wrapped in `**`. */
+  snippet: z.string().nullable(),
 });
 export type DreamListItem = z.infer<typeof DreamListItemSchema>;
 
@@ -102,7 +104,7 @@ export type DreamListItem = z.infer<typeof DreamListItemSchema>;
 export const DreamListQuerySchema = z.object({
   cursor: CursorSchema.optional(),
   emotion: EmotionSchema.optional(),
-  /** Full-text search over titles, symbols and texts. */
+  /** Search over titles, symbols, the dream's text and its interpretation; words match as prefixes. */
   q: z.string().trim().min(1).max(100).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });

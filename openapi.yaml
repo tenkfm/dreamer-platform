@@ -808,6 +808,7 @@ paths:
       tags:
         - Dreams
       summary: The journal, newest first
+      description: Pages of `limit` (default 20), newest first; pass `nextCursor` back as `cursor` (null on the last page). New dreams never shift the pages being read. `emotion` keeps dreams with that emotion; `q` searches titles, symbols, the text and the interpretation, every word as a prefix ("stai" finds stairs), and fills `snippet` with the matched words in `**`. Group rows by `weekOf` (Monday, user time zone).
       security:
         - bearer: []
       parameters:
@@ -866,6 +867,7 @@ paths:
                       - stairs
                       - house
                       - voice
+                    snippet: null
                   - id: 0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e21
                     createdAt: 2026-09-22T10:48:00.000Z
                     weekOf: 2026-09-21
@@ -878,6 +880,7 @@ paths:
                       - flying
                       - lake
                       - stairs
+                    snippet: null
                   - id: 0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e22
                     createdAt: 2026-09-21T11:30:00.000Z
                     weekOf: 2026-09-21
@@ -890,6 +893,7 @@ paths:
                       - exam
                       - stairs
                       - school
+                    snippet: null
                   - id: 0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e23
                     createdAt: 2026-09-17T10:55:00.000Z
                     weekOf: 2026-09-14
@@ -902,6 +906,7 @@ paths:
                       - dog
                       - garden
                       - home
+                    snippet: null
                   - id: 0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e24
                     createdAt: 2026-09-15T09:40:00.000Z
                     weekOf: 2026-09-14
@@ -914,6 +919,7 @@ paths:
                       - chase
                       - market
                       - lanterns
+                    snippet: null
                 nextCursor: null
         "400":
           description: "Error: VALIDATION_FAILED"
@@ -3396,6 +3402,10 @@ components:
                 type: array
                 items:
                   type: string
+              snippet:
+                type:
+                  - string
+                  - "null"
             required:
               - id
               - createdAt
@@ -3405,6 +3415,7 @@ components:
               - emotions
               - thumbnailUrl
               - symbols
+              - snippet
             additionalProperties: false
         nextCursor:
           anyOf:

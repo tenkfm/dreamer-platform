@@ -176,6 +176,7 @@ export const examples = {
       emotions: emotions as DreamList['items'][number]['emotions'],
       thumbnailUrl: `${MEDIA}/dreams/example-${i + 1}/image-v1-270.webp`,
       symbols: symbols as string[],
+      snippet: null,
     })),
     nextCursor: null,
   } satisfies DreamList,

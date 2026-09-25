@@ -4,6 +4,8 @@ import {
   textLengthBucket,
   type CreateDream,
   type DreamDetail,
+  type DreamList,
+  type DreamListQuery,
   type DreamStatusResponse,
 } from '@dreamer/shared';
 import { AiLimitsService } from '../ai/limits/ai-limits.service';
@@ -15,7 +17,8 @@ import { QueueService } from '../queue/queue.service';
 import { OBJECT_STORAGE, type ObjectStorage } from '../storage/object-storage';
 import { PaywallService } from '../subscriptions/paywall.service';
 import { ProfileService } from '../users/profile.service';
-import { DREAM_RELATIONS, toDreamDetail } from './dream.mapper';
+import { DREAM_RELATIONS, toDreamDetail, toDreamListItem } from './dream.mapper';
+import { decodeCursor, encodeCursor, prefixQuery, reindexDream } from './dream-search';
 
 export const INTERPRET_JOB = 'interpret';
 export interface InterpretJob {
@@ -72,6 +75,7 @@ export class DreamsService {
         },
       });
       dreamId = dream.id;
+      await reindexDream(this.prisma, dreamId);
     } catch (error) {
       // Two identical POSTs in flight: the other one created it.
       await this.limits.refund(userId, 'interpretations_per_day');
@@ -96,6 +100,57 @@ export class DreamsService {
       paywallVariant: access.paywallVariant,
     });
     return { dream: await this.detail(userId, dreamId), created: true };
+  }
+
+  /**
+   * The journal, newest first: keyset pages (stable while new dreams arrive),
+   * optionally one emotion and a search. Ids come from one SQL query over the
+   * GIN-indexed search vector; the rows are then loaded with their relations.
+   */
+  async list(userId: string, query: DreamListQuery): Promise<DreamList> {
+    const tsquery = query.q ? prefixQuery(query.q) : null;
+    if (query.q && !tsquery) return { items: [], nextCursor: null };
+    const after = query.cursor ? decodeCursor(query.cursor) : null;
+    const conditions = [
+      Prisma.sql`d."userId" = ${userId}::uuid`,
+      ...(query.emotion ? [Prisma.sql`${query.emotion}::"Emotion" = ANY(d."emotions")`] : []),
+      ...(tsquery ? [Prisma.sql`d."search" @@ to_tsquery('english', ${tsquery})`] : []),
+      ...(after
+        ? [Prisma.sql`(d."createdAt", d."id") < (${after.createdAt}, ${after.id}::uuid)`]
+        : []),
+    ];
+    const snippet = tsquery
+      ? Prisma.sql`ts_headline('english', d."text", to_tsquery('english', ${tsquery}),
+          'MaxFragments=1, MaxWords=18, MinWords=6, StartSel=**, StopSel=**')`
+      : Prisma.sql`NULL`;
+    const rows = await this.prisma.$queryRaw<
+      Array<{ id: string; createdAt: Date; snippet: string | null }>
+    >`SELECT d."id", d."createdAt", ${snippet} AS "snippet"
+        FROM "dreams" d
+       WHERE ${Prisma.join(conditions, ' AND ')}
+       ORDER BY d."createdAt" DESC, d."id" DESC
+       LIMIT ${query.limit + 1}`;
+
+    const pageRows = rows.slice(0, query.limit);
+    const dreams = await this.prisma.dream.findMany({
+      where: { id: { in: pageRows.map((r) => r.id) } },
+      include: {
+        symbols: { orderBy: { position: 'asc' } },
+        images: { orderBy: { version: 'desc' } },
+      },
+    });
+    const byId = new Map(dreams.map((d) => [d.id, d]));
+    const timeZone = await this.profiles.timeZone(userId);
+    const items = await Promise.all(
+      pageRows.map((r) =>
+        toDreamListItem(byId.get(r.id)!, timeZone, (key) => this.storage.url(key), r.snippet),
+      ),
+    );
+    const last = pageRows.at(-1);
+    return {
+      items,
+      nextCursor: rows.length > query.limit && last ? encodeCursor(last.createdAt, last.id) : null,
+    };
   }
 
   async detail(userId: string, dreamId: string): Promise<DreamDetail> {

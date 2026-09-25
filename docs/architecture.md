@@ -81,3 +81,23 @@ so before deleting.
 Cloudflare R2 through the S3 API. Every user-owned object lives under `users/<userId>/`
 (`storageKeys` in `src/storage/object-storage.ts`). Without R2 credentials, development uses
 `apps/api/.storage` served at `/v1/dev/media/*` (never mounted in production); tests use memory.
+
+## Journal and search (BE-05.2)
+
+`GET /v1/dreams?cursor&emotion&q&limit` - keyset pagination on `(createdAt, id)` (the cursor is
+that pair, base64url), so a dream told while the user scrolls never shifts or repeats a page.
+
+Search uses `dreams.search`, a `tsvector` with a GIN index. It is not a generated column:
+the interpretation lives in `interpretations` / `dream_symbols`, so the SQL function
+`dream_search_vector(id)` (migration `dream_search`) builds it - title and symbols weight A,
+the dream's text B, the interpretation's lenses and "For you" C, English stemming - and
+`reindexDream()` runs it when the dream is created and inside the transaction that saves its
+interpretation. The search box becomes a prefix `tsquery` of its words (letters and digits
+only, at most 8, all required); `ts_headline` over the text makes the `snippet`.
+
+Measured in `test/journal.e2e.spec.ts`: a search over 1000 dreams of one user answers in well
+under 300 ms (the whole HTTP request, local Postgres).
+
+Note for BE-10.2 (encryption at rest): the search vector holds the dream's words (stemmed) in
+the clear. Encrypting `text` at the application level keeps search working only while this
+column stays; the choice is recorded there.

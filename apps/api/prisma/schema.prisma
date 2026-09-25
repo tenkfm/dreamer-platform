@@ -234,6 +234,10 @@ model Dream {
   recordedAt      DateTime?
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
+  /// Journal search: title and symbols (A), the text (B), the interpretation (C).
+  /// Kept by DreamSearchService - the interpretation lives in another table,
+  /// so it cannot be a generated column.
+  search          Unsupported("tsvector")?
 
   user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   interpretation Interpretation?
@@ -245,6 +249,7 @@ model Dream {
 
   @@unique([userId, clientId])
   @@index([userId, createdAt(sort: Desc)])
+  @@index([search], type: Gin)
   @@map("dreams")
 }
 

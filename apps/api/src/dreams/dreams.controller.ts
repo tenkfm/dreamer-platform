@@ -1,7 +1,20 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  Res,
+} from '@nestjs/common';
 import {
   CreateDreamSchema,
+  DreamListQuerySchema,
   type CreateDream,
+  type DreamList,
+  type DreamListQuery,
   type DreamDetail,
   type DreamStatusResponse,
 } from '@dreamer/shared';
@@ -34,6 +47,15 @@ export class DreamsController {
     const { dream, created } = await this.dreams.create(user.id, body);
     res.status(created ? 201 : 200);
     return dream;
+  }
+
+  /** The journal: pages of 20, newest first; `emotion` and `q` narrow it. */
+  @Get()
+  list(
+    @CurrentUser() user: AuthUser,
+    @Query(new ZodValidationPipe(DreamListQuerySchema)) query: DreamListQuery,
+  ): Promise<DreamList> {
+    return this.dreams.list(user.id, query);
   }
 
   @Get(':id')

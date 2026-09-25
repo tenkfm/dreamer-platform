@@ -141,6 +141,7 @@ export async function toDreamListItem(
   dream: Dream & { symbols: SymbolRow[]; images: ImageRow[] },
   timeZone: string,
   urlOf: UrlOf,
+  snippet: string | null = null,
 ): Promise<DreamListItem> {
   const ready = dream.images.find((row) => row.status === 'ready' && row.r2Key);
   return {
@@ -154,5 +155,6 @@ export async function toDreamListItem(
       ? await urlOf(storageKeys.imageVariant(ready.r2Key, IMAGE_WIDTHS.thumbnail))
       : null,
     symbols: dream.symbols.map((s) => s.name),
+    snippet,
   };
 }

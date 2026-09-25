@@ -361,6 +361,8 @@ export const ENDPOINTS: Endpoint[] = [
     operationId: 'listDreams',
     tag: 'Dreams',
     summary: 'The journal, newest first',
+    description:
+      'Pages of `limit` (default 20), newest first; pass `nextCursor` back as `cursor` (null on the last page). New dreams never shift the pages being read. `emotion` keeps dreams with that emotion; `q` searches titles, symbols, the text and the interpretation, every word as a prefix ("stai" finds stairs), and fills `snippet` with the matched words in `**`. Group rows by `weekOf` (Monday, user time zone).',
     auth: 'bearer',
     query: DreamListQuerySchema,
     responses: { 200: ok('DreamList', examples.dreamList) },

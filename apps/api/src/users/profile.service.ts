@@ -79,4 +79,13 @@ export class ProfileService {
     });
     return profile?.preferredLens ?? 'psychology';
   }
+
+  /** The user's IANA zone: journal weeks and daily limits follow their calendar. */
+  async timeZone(userId: string): Promise<string> {
+    const profile = await this.prisma.profile.findUnique({
+      where: { userId },
+      select: { timezone: true },
+    });
+    return profile?.timezone ?? 'UTC';
+  }
 }
