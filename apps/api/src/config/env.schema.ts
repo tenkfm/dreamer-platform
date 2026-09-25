@@ -101,6 +101,12 @@ export const envSchema = z
     KIE_TASK_TIMEOUT_SEC: positiveInt(180),
     /** kie.ai has no response_format for Gemini: `tools` (tool calling) or `json` (JSON in the prompt + zod). */
     KIE_LLM_STRUCTURED: z.enum(['tools', 'json']).default('tools'),
+    /**
+     * How kie.ai serves the LLM: `gemini` - Gemini's own API
+     * (KIE_LLM_BASE_URL=https://api.kie.ai/gemini/v1, KIE_LLM_MODEL=gemini-3-6-flash);
+     * `openai` - an OpenAI-compatible endpoint (KIE_LLM_STRUCTURED applies).
+     */
+    KIE_LLM_PROTOCOL: z.enum(['gemini', 'openai']).default('gemini'),
     GOOGLE_AI_STUDIO_API_KEY: optional,
     GOOGLE_AI_STUDIO_BASE_URL: z
       .string()

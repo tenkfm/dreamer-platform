@@ -9,6 +9,7 @@ import { HttpKieClient, KIE_CLIENT, MockKieClient, type KieClient } from './kie/
 import { LLM_PROVIDERS, LlmService } from './llm/llm.service';
 import type { LlmProvider } from './llm/llm.types';
 import { MockLlmProvider } from './llm/mock.provider';
+import { GeminiNativeProvider } from './llm/gemini-native.provider';
 import { OpenAiCompatibleProvider } from './llm/openai-compatible.provider';
 import { PromptService } from './prompts/prompt.service';
 
@@ -17,6 +18,16 @@ export function kieProvider(
   config: AppConfigService,
   model = config.get('KIE_LLM_MODEL'),
 ): LlmProvider {
+  if (config.get('KIE_LLM_PROTOCOL') === 'gemini')
+    return new GeminiNativeProvider({
+      name: 'kie',
+      baseURL: config.get('KIE_LLM_BASE_URL'),
+      apiKey: config.get('KIE_API_KEY'),
+      model,
+      streamFlag: 'body',
+      thinkingLevel: config.get('LLM_REASONING_EFFORT'),
+      timeoutMs: config.get('LLM_TIMEOUT_MS'),
+    });
   return new OpenAiCompatibleProvider({
     name: 'kie',
     baseURL: config.get('KIE_LLM_BASE_URL'),
