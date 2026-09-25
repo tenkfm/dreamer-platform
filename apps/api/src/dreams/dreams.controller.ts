@@ -1,10 +1,12 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Query,
   Res,
@@ -12,9 +14,11 @@ import {
 import {
   CreateDreamSchema,
   DreamListQuerySchema,
+  UpdateDreamSchema,
   type CreateDream,
   type DreamList,
   type DreamListQuery,
+  type UpdateDream,
   type DreamDetail,
   type DreamStatusResponse,
 } from '@dreamer/shared';
@@ -61,6 +65,21 @@ export class DreamsController {
   @Get(':id')
   get(@CurrentUser() user: AuthUser, @Param('id', DreamId) id: string): Promise<DreamDetail> {
     return this.dreams.detail(user.id, id);
+  }
+
+  @Patch(':id')
+  update(
+    @CurrentUser() user: AuthUser,
+    @Param('id', DreamId) id: string,
+    @Body(new ZodValidationPipe(UpdateDreamSchema)) body: UpdateDream,
+  ): Promise<DreamDetail> {
+    return this.dreams.update(user.id, id, body);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  remove(@CurrentUser() user: AuthUser, @Param('id', DreamId) id: string): Promise<void> {
+    return this.dreams.remove(user.id, id);
   }
 
   /** Server-Sent Events: step, text, then ready or error. Falls back to /status when dropped. */

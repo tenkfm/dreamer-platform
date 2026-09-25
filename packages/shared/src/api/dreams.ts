@@ -115,7 +115,12 @@ export type DreamList = z.infer<typeof DreamListSchema>;
 
 /** PATCH /v1/dreams/:id */
 export const UpdateDreamSchema = z
-  .object({ notes: z.string().max(INPUT_LIMITS.notesMaxChars) })
+  .object({
+    /** "Your thoughts" - saved as the user types. */
+    notes: z.string().max(INPUT_LIMITS.notesMaxChars),
+    /** The user's own title instead of the one the interpretation gave. */
+    title: z.string().trim().min(1).max(80),
+  })
   .partial()
   .refine((patch) => Object.keys(patch).length > 0, 'Nothing to update');
 export type UpdateDream = z.infer<typeof UpdateDreamSchema>;

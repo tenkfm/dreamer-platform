@@ -383,7 +383,9 @@ export const ENDPOINTS: Endpoint[] = [
     path: '/v1/dreams/{id}',
     operationId: 'updateDream',
     tag: 'Dreams',
-    summary: 'Save notes ("Your thoughts")',
+    summary: 'Save notes ("Your thoughts") or a title of the user’s own',
+    description:
+      'Any subset of `notes` (up to 4000 characters, saved as the user types) and `title` (1-80). Answers the whole dream. Another user’s dream is 404.',
     auth: 'bearer',
     params: IdParams,
     body: 'UpdateDream',
@@ -397,6 +399,8 @@ export const ENDPOINTS: Endpoint[] = [
     operationId: 'deleteDream',
     tag: 'Dreams',
     summary: 'Delete a dream and its files',
+    description:
+      'Irreversible: the dream, its interpretation, image and voice-overs go at once; their files follow within a minute (cleanup queue).',
     auth: 'bearer',
     params: IdParams,
     responses: { 204: noContent },

@@ -17,6 +17,12 @@ export interface ObjectStorage {
 
 export const OBJECT_STORAGE = Symbol('OBJECT_STORAGE');
 
+/** cleanup queue job: delete every object under a user's prefix (a deleted dream's files). */
+export const DELETE_PREFIX_JOB = 'delete-prefix';
+export interface DeletePrefixJob {
+  prefix: string;
+}
+
 /** Object keys - one place, so the per-user prefix rule cannot be broken by accident. */
 export const storageKeys = {
   userPrefix: (userId: string) => `users/${userId}/`,

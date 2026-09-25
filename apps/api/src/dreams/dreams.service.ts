@@ -6,6 +6,7 @@ import {
   type DreamDetail,
   type DreamList,
   type DreamListQuery,
+  type UpdateDream,
   type DreamStatusResponse,
 } from '@dreamer/shared';
 import { AiLimitsService } from '../ai/limits/ai-limits.service';
@@ -14,7 +15,13 @@ import { AppException, notFound } from '../common/errors/app-exception';
 import { PrismaService } from '../prisma/prisma.service';
 import { QUEUE } from '../queue/queue.constants';
 import { QueueService } from '../queue/queue.service';
-import { OBJECT_STORAGE, type ObjectStorage } from '../storage/object-storage';
+import {
+  DELETE_PREFIX_JOB,
+  OBJECT_STORAGE,
+  storageKeys,
+  type DeletePrefixJob,
+  type ObjectStorage,
+} from '../storage/object-storage';
 import { PaywallService } from '../subscriptions/paywall.service';
 import { ProfileService } from '../users/profile.service';
 import { DREAM_RELATIONS, toDreamDetail, toDreamListItem } from './dream.mapper';
@@ -161,6 +168,32 @@ export class DreamsService {
     if (!dream) throw notFound('Dream');
     return toDreamDetail(dream, await this.profiles.preferredLens(userId), (key) =>
       this.storage.url(key),
+    );
+  }
+
+  /** PATCH: notes as the user types them, or their own title. */
+  async update(userId: string, dreamId: string, patch: UpdateDream): Promise<DreamDetail> {
+    const { count } = await this.prisma.dream.updateMany({
+      where: { id: dreamId, userId },
+      data: patch,
+    });
+    if (count === 0) throw notFound('Dream');
+    if (patch.title !== undefined) await reindexDream(this.prisma, dreamId);
+    return this.detail(userId, dreamId);
+  }
+
+  /**
+   * Deletes the dream and everything hanging off it (cascade), then its files
+   * through the cleanup queue - retried, so a storage blip cannot leave them.
+   */
+  async remove(userId: string, dreamId: string): Promise<void> {
+    const { count } = await this.prisma.dream.deleteMany({ where: { id: dreamId, userId } });
+    if (count === 0) throw notFound('Dream');
+    await this.queue.add<DeletePrefixJob>(
+      QUEUE.CLEANUP,
+      DELETE_PREFIX_JOB,
+      { prefix: storageKeys.dreamPrefix(userId, dreamId) },
+      { jobId: `files:${dreamId}`, attempts: 5, backoff: { type: 'exponential', delay: 5000 } },
     );
   }
 

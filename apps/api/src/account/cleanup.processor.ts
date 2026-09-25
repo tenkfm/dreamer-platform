@@ -1,7 +1,14 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Inject } from '@nestjs/common';
 import type { Job } from 'bullmq';
 import { QUEUE } from '../queue/queue.constants';
 import { QueueService } from '../queue/queue.service';
+import {
+  DELETE_PREFIX_JOB,
+  OBJECT_STORAGE,
+  type DeletePrefixJob,
+  type ObjectStorage,
+} from '../storage/object-storage';
 import {
   ACCOUNT_DELETION_JOB,
   AccountDeletionService,
@@ -16,6 +23,7 @@ export class CleanupProcessor implements OnModuleInit {
   constructor(
     private readonly queue: QueueService,
     private readonly deletions: AccountDeletionService,
+    @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
   ) {}
 
   onModuleInit(): void {
@@ -26,6 +34,13 @@ export class CleanupProcessor implements OnModuleInit {
     switch (job.name) {
       case ACCOUNT_DELETION_JOB:
         return this.deletions.runCleanup(job.data as AccountDeletionJob);
+      case DELETE_PREFIX_JOB: {
+        const { prefix } = job.data as DeletePrefixJob;
+        // Only ever a user's own folder: a bad job must not empty the bucket.
+        if (!/^users\/[0-9a-f-]{36}\/.+/.test(prefix))
+          throw new Error(`Refusing to delete prefix "${prefix}"`);
+        return this.storage.deletePrefix(prefix);
+      }
       default:
         this.logger.warn(`Unknown cleanup job "${job.name}" ignored`);
         return null;
