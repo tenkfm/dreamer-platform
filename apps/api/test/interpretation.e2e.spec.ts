@@ -44,7 +44,7 @@ describe('dreams and the interpret queue', () => {
   });
   afterEach(() => app?.close());
 
-  const create = (auth: object, body: object) =>
+  const create = (auth: Record<string, string>, body: object) =>
     request(app.getHttpServer()).post('/v1/dreams').set(auth).send(body);
 
   it('creates a dream once per clientId and queues one interpretation', async () => {

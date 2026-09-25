@@ -9,6 +9,7 @@ import type { Response } from 'express';
 import { CurrentUser, type AuthUser } from '../common/decorators/current-user.decorator';
 import { AppException } from '../common/errors/app-exception';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+import { DreamStreamService } from './dream-stream.service';
 import { DreamsService } from './dreams.service';
 
 /** A malformed id is a 404 for the app, not a validation error it could act on. */
@@ -18,7 +19,10 @@ export const DreamId = new ParseUUIDPipe({
 
 @Controller('dreams')
 export class DreamsController {
-  constructor(private readonly dreams: DreamsService) {}
+  constructor(
+    private readonly dreams: DreamsService,
+    private readonly stream: DreamStreamService,
+  ) {}
 
   /** 201 when created, 200 when this clientId was already sent. */
   @Post()
@@ -35,6 +39,16 @@ export class DreamsController {
   @Get(':id')
   get(@CurrentUser() user: AuthUser, @Param('id', DreamId) id: string): Promise<DreamDetail> {
     return this.dreams.detail(user.id, id);
+  }
+
+  /** Server-Sent Events: step, text, then ready or error. Falls back to /status when dropped. */
+  @Get(':id/events')
+  events(
+    @CurrentUser() user: AuthUser,
+    @Param('id', DreamId) id: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    return this.stream.open(user.id, id, res);
   }
 
   @Get(':id/status')
