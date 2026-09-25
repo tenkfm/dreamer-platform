@@ -1,0 +1,233 @@
+@keyframes skyDrift {
+  0%,
+  100% {
+    transform: scale(1.12) translateX(-10px);
+  }
+  50% {
+    transform: scale(1.12) translateX(10px);
+  }
+}
+@keyframes enterUp {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.45;
+  }
+}
+@keyframes breathe2 {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 0.2;
+  }
+}
+@keyframes floaty {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.85) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1) rotate(20deg);
+  }
+}
+@keyframes bar {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@keyframes caret {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ring {
+  from {
+    stroke-dashoffset: 302;
+  }
+}
+@keyframes reveal {
+  from {
+    filter: blur(14px);
+    transform: scale(1.05);
+  }
+  to {
+    filter: blur(0);
+    transform: none;
+  }
+}
+@keyframes sheetUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes grow {
+  from {
+    width: 0;
+  }
+}
+
+@layer utilities {
+  /* Enter-up entrance. Set the delay with style={{ animationDelay: '0.4s' }} or <Enter delay={0.4}>. */
+  .e {
+    opacity: 0;
+    animation: enterUp 0.9s var(--ease-soft) forwards;
+  }
+  .press {
+    transition:
+      transform 0.18s var(--ease-press),
+      box-shadow 0.25s,
+      background-color 0.25s;
+  }
+  .press:active {
+    transform: scale(0.95);
+  }
+  /* Entrance finished (see shared/lib/motion.ts): drop the animation so glass inside can blur again. */
+  [data-entered] {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  .noscroll {
+    scrollbar-width: none;
+  }
+  .noscroll::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ---------- Page transitions (View Transitions API, docs/05) ----------
+   The sky layer has its own transition name, so it stays put while pages change on top of it.
+   Direction is set on <html data-nav="push|back"> by the navigation helper. */
+@keyframes vtOut {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vtIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vtPushIn {
+  from {
+    opacity: 0;
+    translate: 24px 0;
+  }
+}
+@keyframes vtBackIn {
+  from {
+    opacity: 0;
+    translate: -24px 0;
+  }
+}
+
+::view-transition-old(root) {
+  animation: vtOut 0.2s ease both;
+}
+::view-transition-new(root) {
+  animation: vtIn 0.3s var(--ease-soft) both;
+}
+html[data-nav='push']::view-transition-new(root) {
+  animation: vtPushIn 0.35s var(--ease-soft) both;
+}
+html[data-nav='back']::view-transition-new(root) {
+  animation: vtBackIn 0.35s var(--ease-soft) both;
+}
+::view-transition-old(sky),
+::view-transition-new(sky) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .e {
+    opacity: 1;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

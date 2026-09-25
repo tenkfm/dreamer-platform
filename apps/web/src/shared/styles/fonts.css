@@ -1,0 +1,45 @@
+/* Self-hosted latin subsets (SIL OFL, see public/fonts/*-OFL.txt). Preload Regular, Medium and the logo face in index.html. */
+@font-face {
+  font-family: 'Quicksand';
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/Quicksand-Light.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Quicksand';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/Quicksand-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Quicksand';
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/Quicksand-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Quicksand';
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/Quicksand-SemiBold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Quicksand';
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/Quicksand-Bold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/CormorantGaramond-MediumItalic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/CormorantGaramond-SemiBoldItalic.woff2') format('woff2');
+}

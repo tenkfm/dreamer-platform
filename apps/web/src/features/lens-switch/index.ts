@@ -1,0 +1,1 @@
+export { useMainLens } from './model';

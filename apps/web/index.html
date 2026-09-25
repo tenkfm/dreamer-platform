@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- viewport-fit=cover lets the sky run under the notch; content respects env(safe-area-inset-*). -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Dreamer - your dream journal</title>
+    <meta
+      name="description"
+      content="Tell a dream in 10 seconds after you wake up. Get a personal interpretation, the symbols behind it and an image of your dream every morning."
+    />
+    <meta name="theme-color" content="#EEF4FB" />
+    <meta name="color-scheme" content="light" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Dreamer" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Dreamer - your dreams are talking to you" />
+    <meta
+      property="og:description"
+      content="A personal interpretation, the symbols behind it and an image of your dream."
+    />
+    <meta property="og:image" content="/icons/og-image.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- The faces every first screen needs; the rest load on demand (font-display: swap). -->
+    <link rel="preload" href="/fonts/Quicksand-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Quicksand-Medium.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href="/fonts/CormorantGaramond-SemiBoldItalic.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="/images/sky-tall.webp" as="image" type="image/webp" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Dreamer needs JavaScript to run.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

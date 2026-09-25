@@ -1,0 +1,71 @@
+/* Dreamer design tokens. Tailwind maps onto these (tailwind.config.js); feature code never hardcodes values. */
+:root {
+  --bg: #eef4fb;
+  --text-primary: #1e2a4a;
+  --text-secondary: #3a4666;
+  --text-tertiary: #4b587a;
+  --overline: #3d4a6b;
+  --icon: #5670a3;
+  --icon-soft: #7fa2dc;
+  --accent: #3f5e9c;
+  --cta: #2e4677;
+  --peach: #f2a488;
+  --tab-inactive: #8392b4;
+  --segment-inactive: #5b6785;
+  --destructive: #b4453c;
+  --record-dot: #e9826a;
+  --line: 90 110 150; /* rgb triplet: radio rings, chip borders, switch off */
+  --shadow: 80 110 170; /* rgb triplet: every soft blue shadow */
+  --cta-shadow: 46 70 119; /* rgb triplet: shadow under the navy CTA */
+  --wave: 90 125 190; /* rgb triplet: recording waveform bars */
+  --dim: 30 42 74; /* rgb triplet: scrim behind sheets and dialogs */
+
+  --emotion-anxiety: #f8cfb2;
+  --emotion-confusion: #dcd3f8;
+  --emotion-calm: #c4e2f4;
+  --emotion-joy: #f9df98;
+  --emotion-fear: #f6c1c1;
+
+  --font-ui: 'Quicksand', system-ui, -apple-system, sans-serif;
+  --font-logo: 'Cormorant Garamond', Georgia, serif;
+
+  --ease-soft: cubic-bezier(0.22, 0.8, 0.26, 1);
+  --ease-press: cubic-bezier(0.3, 0.7, 0.4, 1);
+  --ease-bounce: cubic-bezier(0.3, 0.7, 0.4, 1.3);
+
+  --space-screen: 22px;
+  --space-cta: 24px;
+  --app-max-width: 440px;
+
+  /* Vertical rhythm of a screen. The design puts header buttons 64 px from the top of an
+     844 px iPhone (status bar included); in a browser tab there is no status bar, so the
+     44 px floor keeps the same composition, and in an installed PWA the real inset wins. */
+  --safe-top: max(env(safe-area-inset-top), 44px);
+  --screen-top: calc(var(--safe-top) + 20px);
+  --screen-bottom: calc(env(safe-area-inset-bottom) + 28px);
+  /* Room kept under scrolling content for the floating tab bar (62 high, 24 from the edge). */
+  --tabbar-space: calc(env(safe-area-inset-bottom) + 110px);
+}
+
+/* Background on html only: a body background would paint over the fixed -z-10 sky layer. */
+html {
+  background: var(--bg);
+}
+body {
+  min-height: 100dvh;
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* One visible focus ring for every control (keyboard only). */
+:focus-visible {
+  outline: 2px solid var(--icon-soft);
+  outline-offset: 3px;
+}
+::placeholder {
+  color: var(--text-tertiary);
+  opacity: 0.85;
+}

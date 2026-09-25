@@ -1,0 +1,9 @@
+/* Entry stylesheet (import once in main.tsx). Only @imports here: Vite inlines them before Tailwind runs,
+   so the @layer blocks in glass.css / motion.css land in the right Tailwind layers. */
+@import './fonts.css';
+@import 'tailwindcss/base';
+@import './tokens.css';
+@import 'tailwindcss/components';
+@import './glass.css';
+@import 'tailwindcss/utilities';
+@import './motion.css';
