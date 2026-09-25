@@ -76,3 +76,13 @@ export const ANALYSIS_STEPS = [
   'Writing your interpretation',
 ] as const;
 export const ANALYSIS_STEP_COUNT = ANALYSIS_STEPS.length;
+
+/** What an AI call was for (the API's AiUsage kinds), as the data export lists them. */
+export const AiKindSchemaForExport = z.enum([
+  'interpret',
+  'image',
+  'tts',
+  'stt',
+  'library',
+  'eval',
+]);

@@ -1,6 +1,7 @@
 import type {
   ApiErrorBody,
   AuthTokens,
+  DataExport,
   DreamAudio,
   DreamDetail,
   DreamList,
@@ -209,6 +210,48 @@ export const examples = {
     width: 1080,
     height: 1920,
   } satisfies ShareCard,
+
+  dataExport: {
+    format: 'dreamer-export-v1',
+    exportedAt: '2026-09-25T09:00:00.000Z',
+    account: {
+      id: '7d0f3c2a-5b1e-4c8d-9a6f-2e4b8c1d3f5a',
+      email: 'anna@example.com',
+      createdAt: '2026-09-01T08:00:00.000Z',
+      signInMethods: ['apple'],
+      paywallVariant: 'hard',
+      freeInterpretationsUsed: 0,
+    },
+    profile: {
+      id: '7d0f3c2a-5b1e-4c8d-9a6f-2e4b8c1d3f5a',
+      email: 'anna@example.com',
+      name: 'Anna',
+      goal: 'understand',
+      preferredLens: 'psychology',
+      reminder: { enabled: true, time: '07:30' },
+      timezone: 'Europe/Warsaw',
+      nightMode: true,
+      createdAt: '2026-09-01T08:00:00.000Z',
+    },
+    subscription: {
+      status: 'trialing',
+      plan: 'yearly',
+      store: 'appStore',
+      expiresAt: '2026-10-01T07:12:00.000Z',
+      willRenew: true,
+    },
+    devices: [
+      {
+        platform: 'ios',
+        environment: 'production',
+        tokenEnding: 'a1b2c3',
+        registeredAt: '2026-09-01T08:01:00.000Z',
+        lastSeenAt: '2026-09-25T06:58:00.000Z',
+      },
+    ],
+    dreams: [],
+    aiUsage: [{ kind: 'interpret', calls: 12 }],
+  } satisfies DataExport,
 
   week: {
     days: [

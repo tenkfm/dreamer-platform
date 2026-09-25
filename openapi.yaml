@@ -587,11 +587,55 @@ paths:
       tags:
         - Profile
       summary: Export all personal data (GDPR)
+      description: "One JSON file (Content-Disposition: attachment): account, profile, subscription, devices, every dream with its text, notes and interpretation, links to its image and voice-overs (valid 1 hour), and AI usage counts. At most 3 an hour."
       security:
         - bearer: []
       responses:
         "200":
-          description: A JSON document with the profile, dreams and interpretations
+          description: The export
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataExport"
+              example:
+                format: dreamer-export-v1
+                exportedAt: 2026-09-25T09:00:00.000Z
+                account:
+                  id: 7d0f3c2a-5b1e-4c8d-9a6f-2e4b8c1d3f5a
+                  email: anna@example.com
+                  createdAt: 2026-09-01T08:00:00.000Z
+                  signInMethods:
+                    - apple
+                  paywallVariant: hard
+                  freeInterpretationsUsed: 0
+                profile:
+                  id: 7d0f3c2a-5b1e-4c8d-9a6f-2e4b8c1d3f5a
+                  email: anna@example.com
+                  name: Anna
+                  goal: understand
+                  preferredLens: psychology
+                  reminder:
+                    enabled: true
+                    time: 07:30
+                  timezone: Europe/Warsaw
+                  nightMode: true
+                  createdAt: 2026-09-01T08:00:00.000Z
+                subscription:
+                  status: trialing
+                  plan: yearly
+                  store: appStore
+                  expiresAt: 2026-10-01T07:12:00.000Z
+                  willRenew: true
+                devices:
+                  - platform: ios
+                    environment: production
+                    tokenEnding: a1b2c3
+                    registeredAt: 2026-09-01T08:01:00.000Z
+                    lastSeenAt: 2026-09-25T06:58:00.000Z
+                dreams: []
+                aiUsage:
+                  - kind: interpret
+                    calls: 12
         "401":
           description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
           content:
@@ -3095,6 +3139,285 @@ components:
       required:
         - clientId
         - text
+    DataExport:
+      type: object
+      properties:
+        format:
+          type: string
+          const: dreamer-export-v1
+        exportedAt:
+          type: string
+          format: date-time
+        account:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            email:
+              type:
+                - string
+                - "null"
+            createdAt:
+              type: string
+              format: date-time
+            signInMethods:
+              type: array
+              items:
+                type: string
+                enum:
+                  - apple
+                  - email
+            paywallVariant:
+              type:
+                - string
+                - "null"
+            freeInterpretationsUsed:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+          required:
+            - id
+            - email
+            - createdAt
+            - signInMethods
+            - paywallVariant
+            - freeInterpretationsUsed
+          additionalProperties: false
+        profile:
+          $ref: "#/components/schemas/Profile"
+        subscription:
+          anyOf:
+            - type: object
+              properties:
+                status:
+                  $ref: "#/components/schemas/SubscriptionStatus"
+                plan:
+                  anyOf:
+                    - $ref: "#/components/schemas/PlanId"
+                    - type: "null"
+                store:
+                  anyOf:
+                    - $ref: "#/components/schemas/Store"
+                    - type: "null"
+                expiresAt:
+                  anyOf:
+                    - type: string
+                      format: date-time
+                    - type: "null"
+                willRenew:
+                  type: boolean
+              required:
+                - status
+                - plan
+                - store
+                - expiresAt
+                - willRenew
+              additionalProperties: false
+            - type: "null"
+        devices:
+          type: array
+          items:
+            type: object
+            properties:
+              platform:
+                type: string
+              environment:
+                type: string
+              tokenEnding:
+                type: string
+              registeredAt:
+                type: string
+                format: date-time
+              lastSeenAt:
+                type: string
+                format: date-time
+            required:
+              - platform
+              - environment
+              - tokenEnding
+              - registeredAt
+              - lastSeenAt
+            additionalProperties: false
+        dreams:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              createdAt:
+                type: string
+                format: date-time
+              recordedAt:
+                anyOf:
+                  - type: string
+                    format: date-time
+                  - type: "null"
+              title:
+                type:
+                  - string
+                  - "null"
+              text:
+                type: string
+              emotions:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Emotion"
+              recurrence:
+                anyOf:
+                  - $ref: "#/components/schemas/Recurrence"
+                  - type: "null"
+              someoneSpecific:
+                type:
+                  - boolean
+                  - "null"
+              notes:
+                type: string
+              interpretation:
+                anyOf:
+                  - type: object
+                    properties:
+                      lenses:
+                        anyOf:
+                          - type: object
+                            properties:
+                              psychology:
+                                type: string
+                              spiritual:
+                                type: string
+                              dreamBook:
+                                type: string
+                            required:
+                              - psychology
+                              - spiritual
+                              - dreamBook
+                            additionalProperties: false
+                          - type: object
+                            propertyNames:
+                              type: string
+                            additionalProperties:
+                              type: string
+                      forYou:
+                        type: string
+                      symbols:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            name:
+                              type: string
+                            meaning:
+                              type: string
+                            icon:
+                              $ref: "#/components/schemas/Glyph"
+                            keyword:
+                              type: string
+                          required:
+                            - name
+                            - meaning
+                            - icon
+                            - keyword
+                          additionalProperties: false
+                      safetyFlag:
+                        type: boolean
+                      createdAt:
+                        type: string
+                        format: date-time
+                    required:
+                      - lenses
+                      - forYou
+                      - symbols
+                      - safetyFlag
+                      - createdAt
+                    additionalProperties: false
+                  - type: "null"
+              images:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    version:
+                      type: integer
+                      minimum: -9007199254740991
+                      maximum: 9007199254740991
+                    url:
+                      type: string
+                      format: uri
+                    createdAt:
+                      type: string
+                      format: date-time
+                  required:
+                    - version
+                    - url
+                    - createdAt
+                  additionalProperties: false
+              voiceOvers:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    lens:
+                      $ref: "#/components/schemas/Lens"
+                    url:
+                      type: string
+                      format: uri
+                    durationSec:
+                      type:
+                        - number
+                        - "null"
+                  required:
+                    - lens
+                    - url
+                    - durationSec
+                  additionalProperties: false
+            required:
+              - id
+              - createdAt
+              - recordedAt
+              - title
+              - text
+              - emotions
+              - recurrence
+              - someoneSpecific
+              - notes
+              - interpretation
+              - images
+              - voiceOvers
+            additionalProperties: false
+        aiUsage:
+          type: array
+          items:
+            type: object
+            properties:
+              kind:
+                type: string
+                enum:
+                  - interpret
+                  - image
+                  - tts
+                  - stt
+                  - library
+                  - eval
+              calls:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+            required:
+              - kind
+              - calls
+            additionalProperties: false
+      required:
+        - format
+        - exportedAt
+        - account
+        - profile
+        - subscription
+        - devices
+        - dreams
+        - aiUsage
+      additionalProperties: false
     DreamAudio:
       type: object
       properties:

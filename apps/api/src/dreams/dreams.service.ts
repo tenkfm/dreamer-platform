@@ -26,7 +26,8 @@ import {
 import { PaywallService } from '../subscriptions/paywall.service';
 import { ProfileService } from '../users/profile.service';
 import { DREAM_RELATIONS, toDreamDetail, toDreamListItem } from './dream.mapper';
-import { decodeCursor, encodeCursor, prefixQuery, reindexDream } from './dream-search';
+import { decodeCursor, encodeCursor, prefixQuery, reindexDream, snippetOf } from './dream-search';
+import { DreamTextCipher } from './dream-text';
 
 export const INTERPRET_JOB = 'interpret';
 export interface InterpretJob {
@@ -45,6 +46,7 @@ export class DreamsService {
     private readonly limits: AiLimitsService,
     private readonly paywall: PaywallService,
     private readonly insights: InsightsService,
+    private readonly cipher: DreamTextCipher,
     @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
   ) {}
 
@@ -76,7 +78,7 @@ export class DreamsService {
         data: {
           userId,
           clientId: input.clientId,
-          text: input.text,
+          text: this.cipher.seal(input.text),
           emotions: input.details?.emotions ?? [],
           recurrence: input.details?.recurrence ?? null,
           someoneSpecific: input.details?.someoneSpecific ?? null,
@@ -84,7 +86,7 @@ export class DreamsService {
         },
       });
       dreamId = dream.id;
-      await reindexDream(this.prisma, dreamId);
+      await reindexDream(this.prisma, dreamId, input.text);
       await this.insights.invalidate(userId);
     } catch (error) {
       // Two identical POSTs in flight: the other one created it.
@@ -129,13 +131,8 @@ export class DreamsService {
         ? [Prisma.sql`(d."createdAt", d."id") < (${after.createdAt}, ${after.id}::uuid)`]
         : []),
     ];
-    const snippet = tsquery
-      ? Prisma.sql`ts_headline('english', d."text", to_tsquery('english', ${tsquery}),
-          'MaxFragments=1, MaxWords=18, MinWords=6, StartSel=**, StopSel=**')`
-      : Prisma.sql`NULL`;
-    const rows = await this.prisma.$queryRaw<
-      Array<{ id: string; createdAt: Date; snippet: string | null }>
-    >`SELECT d."id", d."createdAt", ${snippet} AS "snippet"
+    const rows = await this.prisma.$queryRaw<Array<{ id: string; createdAt: Date }>>`
+      SELECT d."id", d."createdAt"
         FROM "dreams" d
        WHERE ${Prisma.join(conditions, ' AND ')}
        ORDER BY d."createdAt" DESC, d."id" DESC
@@ -152,9 +149,12 @@ export class DreamsService {
     const byId = new Map(dreams.map((d) => [d.id, d]));
     const timeZone = await this.profiles.timeZone(userId);
     const items = await Promise.all(
-      pageRows.map((r) =>
-        toDreamListItem(byId.get(r.id)!, timeZone, (key) => this.storage.url(key), r.snippet),
-      ),
+      pageRows.map((r) => {
+        const dream = byId.get(r.id)!;
+        // The snippet is cut here: the database only holds the encrypted text.
+        const snippet = query.q ? snippetOf(this.cipher.open(dream.text), query.q) : null;
+        return toDreamListItem(dream, timeZone, (key) => this.storage.url(key), snippet);
+      }),
     );
     const last = pageRows.at(-1);
     return {
@@ -169,8 +169,10 @@ export class DreamsService {
       include: DREAM_RELATIONS,
     });
     if (!dream) throw notFound('Dream');
-    return toDreamDetail(dream, await this.profiles.preferredLens(userId), (key) =>
-      this.storage.url(key),
+    return toDreamDetail(
+      { ...dream, text: this.cipher.open(dream.text), notes: this.cipher.open(dream.notes) },
+      await this.profiles.preferredLens(userId),
+      (key) => this.storage.url(key),
     );
   }
 
@@ -178,10 +180,19 @@ export class DreamsService {
   async update(userId: string, dreamId: string, patch: UpdateDream): Promise<DreamDetail> {
     const { count } = await this.prisma.dream.updateMany({
       where: { id: dreamId, userId },
-      data: patch,
+      data: {
+        ...(patch.title !== undefined ? { title: patch.title } : {}),
+        ...(patch.notes !== undefined ? { notes: this.cipher.seal(patch.notes) } : {}),
+      },
     });
     if (count === 0) throw notFound('Dream');
-    if (patch.title !== undefined) await reindexDream(this.prisma, dreamId);
+    if (patch.title !== undefined) {
+      const { text } = await this.prisma.dream.findUniqueOrThrow({
+        where: { id: dreamId },
+        select: { text: true },
+      });
+      await reindexDream(this.prisma, dreamId, this.cipher.open(text));
+    }
     return this.detail(userId, dreamId);
   }
 

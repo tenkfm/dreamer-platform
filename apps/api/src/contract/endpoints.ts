@@ -1,6 +1,7 @@
 import {
   ApiErrorBodySchema,
   RateLimitDetailsSchema,
+  DataExportSchema,
   RevenueCatWebhookResultSchema,
   RevenueCatWebhookSchema,
   KieCallbackSchema,
@@ -124,6 +125,7 @@ export const SCHEMAS = {
   Health: HealthSchema,
   ApiError: ApiErrorBodySchema,
   RateLimitDetails: RateLimitDetailsSchema,
+  DataExport: DataExportSchema,
   RevenueCatWebhook: RevenueCatWebhookSchema,
   RevenueCatWebhookResult: RevenueCatWebhookResultSchema,
   KieCallback: KieCallbackSchema,
@@ -309,10 +311,10 @@ export const ENDPOINTS: Endpoint[] = [
     operationId: 'exportData',
     tag: 'Profile',
     summary: 'Export all personal data (GDPR)',
+    description:
+      'One JSON file (Content-Disposition: attachment): account, profile, subscription, devices, every dream with its text, notes and interpretation, links to its image and voice-overs (valid 1 hour), and AI usage counts. At most 3 an hour.',
     auth: 'bearer',
-    responses: {
-      200: { description: 'A JSON document with the profile, dreams and interpretations' },
-    },
+    responses: { 200: ok('DataExport', examples.dataExport, 'The export') },
     errors: ['RATE_LIMITED'],
   },
 

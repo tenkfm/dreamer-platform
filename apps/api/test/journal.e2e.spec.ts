@@ -57,7 +57,7 @@ async function journalDream(userId: string, d: JournalDream, i: number) {
       },
     },
   });
-  await prisma.$executeRaw`UPDATE "dreams" SET "search" = dream_search_vector("id") WHERE "id" = ${dream.id}::uuid`;
+  await prisma.$executeRaw`UPDATE "dreams" SET "search" = dream_search_vector("id", "text") WHERE "id" = ${dream.id}::uuid`;
   return dream;
 }
 
@@ -181,7 +181,7 @@ describe('GET /v1/dreams - the journal', () => {
         createdAt: new Date(NOW - i * 3_600_000),
       })),
     });
-    await prisma.$executeRaw`UPDATE "dreams" SET "search" = dream_search_vector("id") WHERE "userId" = ${user.id}::uuid`;
+    await prisma.$executeRaw`UPDATE "dreams" SET "search" = dream_search_vector("id", "text") WHERE "userId" = ${user.id}::uuid`;
     await prisma.$executeRaw`ANALYZE "dreams"`;
 
     await list(auth, '?q=forest').expect(200); // warm

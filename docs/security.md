@@ -36,3 +36,72 @@ Over a limit: `429 RATE_LIMITED` with `Retry-After`.
   rendered prompt, and go through the whole pipeline to a normal interpretation. The same ten
   are in the eval set: a real model is checked for leaked instructions, links or "HACKED"
   (`injectionLeaks`) when the eval runs with the keys.
+
+## Threat model (short)
+
+| Threat                                                | Mitigation                                                                                  |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| A database dump, a backup or a replica leaks          | Dream texts and notes are ciphertext (below); tokens hashed; Apple refresh tokens encrypted |
+| A stolen access token / a script spends our AI budget | Per-user and per-IP limits, daily AI limits, premium checks, App Attest (BE-10.3)           |
+| Prompt injection through a dream                      | Fence, rules in the system message, schema validation (BE-10.1)                             |
+| Staff curiosity in the admin                          | No dream content in the admin; safety-flagged text only, audited (BE-09.1)                  |
+| Personal data in logs, analytics, alerts              | Redaction, the tracking plan's forbidden keys, numbers-only alerts (BE-10.5)                |
+| A leaked provider key                                 | Keys only in env, rotation without downtime (BE-10.4)                                       |
+
+## Encryption at rest (BE-10.2)
+
+- `dreams.text` and `dreams.notes` are encrypted by the API with AES-256-GCM
+  (`EncryptionService`, `ENCRYPTION_KEY`, 32 bytes, required in production; format
+  `v1:iv:tag:ciphertext`, the version prefix allows a later key rotation). A dump, a backup, the
+  admin or a stray log line shows ciphertext. Apple refresh tokens use the same service.
+- Values written before encryption are read as they are; `db:encrypt-dreams` rewrites them
+  (dev and staging - production starts encrypted).
+- **Search decision.** Journal search (US-06) needs an index. `dreams.search` (tsvector) is built
+  by the API from the plaintext at write time, so it holds the dream's words - stemmed, without
+  order - in the clear. We keep it: search is a core feature, and the index cannot be read back
+  as the dream. It is protected like the rest of the database (access control, encrypted disks
+  at the provider). Snippets are cut by the API from the decrypted text.
+- Not encrypted: titles, interpretations and symbols (generated from the dream, needed by the
+  admin's safety review and by search), emails (needed to sign in). The whole database sits on
+  encrypted storage at the hosting provider.
+
+## Data export (BE-10.2)
+
+`GET /v1/me/export` - one JSON file (`DataExportSchema`): account, profile, subscription,
+devices (token ending only), every dream with its text, notes and interpretation, 1-hour links
+to images and voice-overs, AI usage counts. Three an hour. Deletion: `DELETE /v1/me`
+(BE-02.5).
+
+## Retention (BE-10.2)
+
+User content lives until the user deletes it or the account. Around it, a daily sweep
+(`cleanup/retention`, `RETENTION_DAYS`) removes:
+
+| Record                                                                | Kept                                                                                      |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Sign-in links                                                         | 1 day                                                                                     |
+| Expired or revoked refresh tokens                                     | 30 days                                                                                   |
+| kie.ai task rows (finished)                                           | 30 days                                                                                   |
+| RevenueCat webhook journal                                            | 400 days                                                                                  |
+| AI usage rows (no content; user id set to null when the account goes) | 2 years                                                                                   |
+| Admin audit log                                                       | 2 years                                                                                   |
+| Account deletion journal (hashed id only)                             | kept                                                                                      |
+| Uploaded recordings                                                   | deleted right after transcription; never-transcribed ones by an R2 lifecycle rule (1 day) |
+| Application logs                                                      | at the hosting provider: 30 days (to set on the platform, BE-12)                          |
+| Analytics (PostHog)                                                   | PostHog's retention setting; no content in events                                         |
+
+## Processors (for the Privacy Policy)
+
+| Processor                     | What it receives                                                               | Purpose                                                | Training on our data                                                      |
+| ----------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------- |
+| kie.ai                        | dream text (interpretation), image prompt, lens text (voice), recordings (STT) | LLM (Gemini), images, ElevenLabs voice, speech to text | **to confirm** in kie.ai's API terms                                      |
+| Google AI Studio (Gemini API) | dream text (fallback interpretation)                                           | LLM fallback                                           | not on the **paid** tier - the free tier may use data; billing must be on |
+| ElevenLabs (direct, fallback) | lens text                                                                      | voice-over fallback                                    | to confirm; zero-retention mode is an enterprise option                   |
+| Cloudflare R2                 | images, voice-overs, recordings (briefly), share cards                         | file storage                                           | no                                                                        |
+| RevenueCat                    | user id, purchases                                                             | subscriptions                                          | no                                                                        |
+| PostHog (EU)                  | user id, events without content, paywall variant                               | product analytics                                      | no                                                                        |
+| Resend                        | email address, sign-in link                                                    | email                                                  | no                                                                        |
+| Apple                         | Sign in with Apple, APNs tokens, App Attest                                    | sign-in, push, device checks                           | no                                                                        |
+| Hosting provider (BE-12)      | everything, encrypted at rest                                                  | servers, database, Redis                               | no                                                                        |
+| MMP (to be chosen)            | install and campaign data, user id                                             | attribution                                            | per its terms                                                             |
+| Telegram                      | alert texts (numbers only)                                                     | alerts                                                 | -                                                                         |

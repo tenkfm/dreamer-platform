@@ -19,6 +19,7 @@ import { AppConfigService } from '../config/app-config.service';
 import { DreamEventsService } from '../dreams/dream-events.service';
 import { DreamsService } from '../dreams/dreams.service';
 import { reindexDream } from '../dreams/dream-search';
+import { DreamTextCipher } from '../dreams/dream-text';
 import { InsightsService } from '../insights/insights.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { QUEUE } from '../queue/queue.constants';
@@ -61,6 +62,7 @@ export class InterpretationService {
     private readonly analytics: AnalyticsService,
     private readonly config: AppConfigService,
     private readonly insights: InsightsService,
+    private readonly cipher: DreamTextCipher,
   ) {}
 
   private async setStep(dreamId: string, step: number): Promise<void> {
@@ -116,8 +118,10 @@ export class InterpretationService {
     }
     const timers: NodeJS.Timeout[] = [];
     try {
-      const dream = await this.prisma.dream.findUnique({ where: { id: dreamId } });
-      if (!dream || dream.status !== 'analyzing') return;
+      const stored = await this.prisma.dream.findUnique({ where: { id: dreamId } });
+      if (!stored || stored.status !== 'analyzing') return;
+      // Stored encrypted; the prompt needs what the person said.
+      const dream = { ...stored, text: this.cipher.open(stored.text) };
       const started = Date.now();
       const profile = await this.prisma.profile.findUnique({ where: { userId: dream.userId } });
       const mainLens: Lens = profile?.preferredLens ?? 'psychology';
@@ -211,7 +215,7 @@ export class InterpretationService {
           data: { title: content.title, status: 'ready', analysisStep: 4, errorCode: null },
         }),
         // Journal search now covers the title, symbols and interpretation too.
-        reindexDream(this.prisma, dreamId),
+        reindexDream(this.prisma, dreamId, dream.text),
       ]);
       timers.forEach(clearTimeout);
       await this.insights.invalidate(dream.userId);

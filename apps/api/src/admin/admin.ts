@@ -5,6 +5,7 @@ import type { NextFunction, Request, Response, Router } from 'express';
 import { Gate1ReportService } from '../acquisition/gate1-report.service';
 import { AiCostService } from '../ai/ai-cost.service';
 import { AppConfigService } from '../config/app-config.service';
+import { DreamTextCipher } from '../dreams/dream-text';
 import { safeEqual } from '../crypto/tokens';
 import { LibraryService } from '../library/library.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -142,6 +143,7 @@ export async function mountAdmin(app: NestExpressApplication): Promise<boolean> 
   const cost = app.get(AiCostService);
   const health = app.get(HealthMonitorService);
   const gate1 = app.get(Gate1ReportService);
+  const cipher = app.get(DreamTextCipher);
   const [{ default: AdminJS, Router: AdminRouter }, adapter, { default: AdminJSExpress }] =
     await Promise.all([
       esmImport<AdminJsModule>('adminjs'),
@@ -333,7 +335,7 @@ export async function mountAdmin(app: NestExpressApplication): Promise<boolean> 
       page(
         'Safety-flagged dream',
         `<p class="note">Dream ${escapeHtml(dream.id)} of user ${escapeHtml(dream.userId)}, ${escapeHtml(dream.createdAt.toISOString())}. This view was recorded in the audit log.</p>
-         <div class="text">${escapeHtml(dream.text)}</div>`,
+         <div class="text">${escapeHtml(cipher.open(dream.text))}</div>`,
       ),
     );
   });

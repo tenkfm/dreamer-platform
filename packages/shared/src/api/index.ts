@@ -6,6 +6,7 @@ export * from './interpretation';
 export * from './media';
 export * from './dreams';
 export * from './profile';
+export * from './data-export';
 export * from './auth';
 export * from './insights';
 export * from './calendar';
