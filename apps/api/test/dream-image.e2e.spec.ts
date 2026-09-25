@@ -167,7 +167,7 @@ describe('dream image', () => {
     });
     expect(queue.added.find((j) => j.name === 'regenerate')).toMatchObject({
       queue: 'dream-image',
-      options: { jobId: `image:${dreamId}:2` },
+      options: { jobId: `image.${dreamId}.2` },
     });
     // Only one generation at a time; the refused request does not use up the day.
     await regen(auth).expect(409);

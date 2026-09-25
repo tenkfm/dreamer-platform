@@ -4,8 +4,9 @@ import helmet from 'helmet';
 import { mountAdmin } from './admin/admin';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 
-/** Everything below `/v1`; health stays at the root, where probes expect it. */
-export const API_PREFIX = 'v1';
+import { API_PREFIX } from './common/api-prefix';
+
+export { API_PREFIX };
 
 /**
  * Wiring shared by main.ts and the e2e tests, so the app under test is the app

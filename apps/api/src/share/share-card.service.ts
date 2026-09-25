@@ -4,7 +4,7 @@ import type { ShareCard } from '@dreamer/shared';
 import { AppException } from '../common/errors/app-exception';
 import { DreamsService } from '../dreams/dreams.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { QUEUE } from '../queue/queue.constants';
+import { QUEUE, jobId } from '../queue/queue.constants';
 import { QueueService } from '../queue/queue.service';
 import { OBJECT_STORAGE, storageKeys, type ObjectStorage } from '../storage/object-storage';
 import { BrowserService } from './browser.service';
@@ -80,7 +80,7 @@ export class ShareCardService {
       QUEUE.SHARE_CARD,
       SHARE_CARD_JOB,
       { userId, dreamId },
-      { jobId: `share:${dreamId}:${plan.hash}` },
+      { jobId: jobId('share', dreamId, plan.hash) },
     );
     return null;
   }

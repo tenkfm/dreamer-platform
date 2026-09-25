@@ -14,7 +14,7 @@ import { AnalyticsService } from '../analytics/analytics.service';
 import { AppException, notFound } from '../common/errors/app-exception';
 import { InsightsService } from '../insights/insights.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { QUEUE } from '../queue/queue.constants';
+import { QUEUE, jobId } from '../queue/queue.constants';
 import { QueueService } from '../queue/queue.service';
 import {
   DELETE_PREFIX_JOB,
@@ -34,7 +34,7 @@ export interface InterpretJob {
   dreamId: string;
 }
 /** One job per run: a retry is a new run, so it gets a new id. */
-export const interpretJobId = (dreamId: string, run: number) => `interpret:${dreamId}:${run}`;
+export const interpretJobId = (dreamId: string, run: number) => jobId('interpret', dreamId, run);
 
 @Injectable()
 export class DreamsService {
@@ -208,7 +208,11 @@ export class DreamsService {
       QUEUE.CLEANUP,
       DELETE_PREFIX_JOB,
       { prefix: storageKeys.dreamPrefix(userId, dreamId) },
-      { jobId: `files:${dreamId}`, attempts: 5, backoff: { type: 'exponential', delay: 5000 } },
+      {
+        jobId: jobId('files', dreamId),
+        attempts: 5,
+        backoff: { type: 'exponential', delay: 5000 },
+      },
     );
   }
 

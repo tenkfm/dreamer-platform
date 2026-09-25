@@ -38,6 +38,9 @@ export const fakeQueue = () => {
   return {
     added,
     add: async (queue: string, name: string, data: unknown, options?: unknown) => {
+      // The rule BullMQ enforces only on a real queue - checked here so tests catch it.
+      const id = (options as { jobId?: string } | undefined)?.jobId;
+      if (id?.includes(':')) throw new Error(`Job id "${id}" contains ":" (BullMQ refuses it)`);
       added.push({ queue, name, data, options });
       return { id: `job-${added.length}` };
     },

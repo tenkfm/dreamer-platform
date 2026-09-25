@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { AiKind, KieTask } from '@prisma/client';
 import { AppConfigService } from '../../config/app-config.service';
 import { PrismaService } from '../../prisma/prisma.service';
-import { QUEUE, type QueueName } from '../../queue/queue.constants';
+import { QUEUE, type QueueName, jobId } from '../../queue/queue.constants';
 import { QueueService } from '../../queue/queue.service';
 import { RedisService } from '../../redis/redis.service';
 import { AiUsageService } from '../ai-usage.service';
@@ -94,7 +94,7 @@ export class KieTasksService {
       QUEUE_OF[kind],
       KIE_POLL_JOB,
       { taskId },
-      { jobId: `kie-poll:${taskId}:${n}`, delay, attempts: 1 },
+      { jobId: jobId('kie-poll', taskId, n), delay, attempts: 1 },
     );
   }
 

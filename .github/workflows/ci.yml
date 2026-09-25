@@ -138,6 +138,23 @@ jobs:
           done
           echo "The API did not answer /health in 30s."; kill $API_PID || true; exit 1
 
+      # One person's whole journey on the real stack: the API and the worker as
+      # two processes over Postgres and Redis, providers on their mocks
+      # (BE-11.2). Catches what in-process tests cannot - queue job ids, files
+      # served by URL, the worker picking jobs up.
+      - name: E2E journey (api + worker)
+        env:
+          PORT: '3100'
+          APP_URL: http://localhost:3100
+          REVENUECAT_WEBHOOK_AUTH: ci-webhook-auth
+        run: |
+          pnpm --filter @dreamer/api exec prisma migrate deploy
+          RUN_WORKERS=false node apps/api/dist/main.js > api.log 2>&1 &
+          RUN_WORKERS=true node apps/api/dist/worker.js > worker.log 2>&1 &
+          for _ in $(seq 1 30); do curl -fsS http://localhost:3100/health >/dev/null && break; sleep 1; done
+          E2E_BASE_URL=http://localhost:3100 E2E_OUTBOX="$PWD/.outbox" E2E_REVENUECAT_WEBHOOK_AUTH=ci-webhook-auth \
+            pnpm --filter @dreamer/api e2e:journey || { echo '--- api'; tail -50 api.log; echo '--- worker'; tail -50 worker.log; exit 1; }
+
   image:
     runs-on: ubuntu-latest
     timeout-minutes: 15

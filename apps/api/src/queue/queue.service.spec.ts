@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { realRedis } from '../../test/redis';
-import { QUEUE } from './queue.constants';
+import { QUEUE, jobId } from './queue.constants';
 import { jobContext } from '../logging/job-context';
 import { QueueService } from './queue.service';
 
@@ -56,6 +56,16 @@ describe('QueueService (real Redis)', () => {
     await service.schedule(QUEUE.MONITOR, 'monitor', 300_000);
     expect(await service.getQueue(QUEUE.MONITOR).getJobSchedulersCount()).toBe(1);
     await service.getQueue(QUEUE.MONITOR).removeJobScheduler('monitor-every-300000');
+  });
+
+  it('refuses a job id BullMQ would refuse, before it gets there', async () => {
+    const { service } = make();
+    await expect(service.add(QUEUE.CLEANUP, 'x', {}, { jobId: 'files:abc' })).rejects.toThrow(
+      /contains ":"/,
+    );
+    // What the jobId() parts produce goes through a real queue.
+    const job = await service.add(QUEUE.CLEANUP, 'x', {}, { jobId: jobId('files', 'a1b2-c3', 2) });
+    expect(job.id).toBe('files.a1b2-c3.2');
   });
 
   it('treats a repeated jobId as the same job', async () => {

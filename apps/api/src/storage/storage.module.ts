@@ -13,6 +13,7 @@ import {
   Res,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { API_PREFIX } from '../common/api-prefix';
 import { Public } from '../common/decorators/public.decorator';
 import { AppConfigService } from '../config/app-config.service';
 import { LocalStorage } from './local.storage';
@@ -87,7 +88,11 @@ export class DevMediaController {
           });
         }
         if (config.isProduction) new Logger('Storage').error('R2 is not configured in production');
-        return new LocalStorage(join(process.cwd(), '.storage'), config.get('APP_URL'));
+        // Served by DevMediaController, which lives under the API prefix like every route.
+        return new LocalStorage(
+          join(process.cwd(), '.storage'),
+          `${config.get('APP_URL')}/${API_PREFIX}`,
+        );
       },
     },
   ],

@@ -10,7 +10,7 @@ import { AppConfigService } from '../config/app-config.service';
 import { StoredContentSchema } from '../dreams/dream.mapper';
 import type { FollowUpJobs } from '../interpretation/interpretation.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { QUEUE } from '../queue/queue.constants';
+import { QUEUE, jobId } from '../queue/queue.constants';
 import { QueueService } from '../queue/queue.service';
 import { OBJECT_STORAGE, storageKeys, type ObjectStorage } from '../storage/object-storage';
 import { IMAGE_WIDTHS, imageInput } from './image-style';
@@ -108,7 +108,7 @@ export class DreamImageService implements KieTaskHandler, OnModuleInit {
       QUEUE.DREAM_IMAGE,
       IMAGE_REGENERATE_JOB,
       { imageId: image.id },
-      { jobId: `image:${dreamId}:${image.version}` },
+      { jobId: jobId('image', dreamId, image.version) },
     );
     return image;
   }
@@ -260,7 +260,7 @@ export class DreamImageService implements KieTaskHandler, OnModuleInit {
       QUEUE.PUSH,
       'image_ready',
       { userId: image.dream.userId, dreamId: image.dreamId, type: 'image_ready' },
-      { jobId: `push:image:${image.dreamId}:${image.version}` },
+      { jobId: jobId('push', 'image', image.dreamId, image.version) },
     );
   }
 

@@ -7,7 +7,7 @@ import { sha256 } from '../crypto/tokens';
 import { PostHogAdminClient } from '../integrations/posthog-admin.client';
 import { RevenueCatClient } from '../integrations/revenuecat.client';
 import { PrismaService } from '../prisma/prisma.service';
-import { QUEUE } from '../queue/queue.constants';
+import { QUEUE, jobId } from '../queue/queue.constants';
 import { QueueService } from '../queue/queue.service';
 import { OBJECT_STORAGE, storageKeys, type ObjectStorage } from '../storage/object-storage';
 
@@ -69,7 +69,7 @@ export class AccountDeletionService {
       },
       // Retried for a day: a provider being down must not leave data behind.
       {
-        jobId: `account-deletion:${deletion.id}`,
+        jobId: jobId('account-deletion', deletion.id),
         attempts: 10,
         backoff: { type: 'exponential', delay: 60_000 },
       },

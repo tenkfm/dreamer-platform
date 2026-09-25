@@ -22,6 +22,12 @@ export const QUEUE = {
 } as const;
 
 export type QueueName = (typeof QUEUE)[keyof typeof QUEUE];
+
+/**
+ * A job id from its parts: "interpret.<dream>.1". BullMQ refuses custom ids
+ * with ":" (its own separator in Redis keys) - QueueService.add checks it.
+ */
+export const jobId = (...parts: Array<string | number>) => parts.join('.');
 export const ALL_QUEUES = Object.values(QUEUE) as QueueName[];
 
 /**

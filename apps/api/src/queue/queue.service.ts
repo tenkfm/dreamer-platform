@@ -51,6 +51,11 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     data: T,
     options: Pick<JobsOptions, 'jobId' | 'delay' | 'attempts' | 'backoff' | 'priority'> = {},
   ): Promise<Job<T>> {
+    // BullMQ only says so when the job is added in production - fail here, early and in tests.
+    if (options.jobId?.includes(':'))
+      return Promise.reject(
+        new Error(`Job id "${options.jobId}" contains ":" - use jobId() parts`),
+      );
     return this.getQueue(name).add(jobName, data, options);
   }
 

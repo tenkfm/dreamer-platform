@@ -114,7 +114,7 @@ describe('LocalStorage', () => {
 
   it('keeps files on disk under their keys and serves them through the dev route', async () => {
     dir = mkdtempSync(join(tmpdir(), 'dreamer-storage-'));
-    const storage = new LocalStorage(dir, 'http://localhost:3100');
+    const storage = new LocalStorage(dir, 'http://localhost:3100/v1');
     const key = storageKeys.dreamImage('u1', 'd1', 1);
     await storage.put(key, Buffer.from('image'));
     await storage.put(storageKeys.imageVariant(key, 270), Buffer.from('thumb'));
@@ -123,8 +123,8 @@ describe('LocalStorage', () => {
     expect((await storage.list('users/u1/dreams/d1/')).sort()).toEqual(
       [key, storageKeys.imageVariant(key, 270)].sort(),
     );
-    expect(await storage.url(key)).toBe(`http://localhost:3100/dev/media/${key}`);
-    expect(await storage.presignGet(key)).toBe(`http://localhost:3100/dev/media/${key}`);
+    expect(await storage.url(key)).toBe(`http://localhost:3100/v1/dev/media/${key}`);
+    expect(await storage.presignGet(key)).toBe(`http://localhost:3100/v1/dev/media/${key}`);
     await storage.delete(key);
     expect(await storage.get(key)).toBeNull();
     expect(await storage.deletePrefix('users/u1/')).toBe(1);

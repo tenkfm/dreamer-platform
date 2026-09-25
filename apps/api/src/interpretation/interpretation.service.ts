@@ -22,7 +22,7 @@ import { reindexDream } from '../dreams/dream-search';
 import { DreamTextCipher } from '../dreams/dream-text';
 import { InsightsService } from '../insights/insights.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { QUEUE } from '../queue/queue.constants';
+import { QUEUE, jobId } from '../queue/queue.constants';
 import { QueueService } from '../queue/queue.service';
 import { RedisService } from '../redis/redis.service';
 
@@ -261,20 +261,20 @@ export class InterpretationService {
         QUEUE.DREAM_IMAGE,
         'generate',
         { dreamId },
-        { jobId: `image:${dreamId}:1` },
+        { jobId: jobId('image', dreamId, 1) },
       );
       await this.queue.add<FollowUpJobs['tts']>(
         QUEUE.TTS,
         'lens',
         { dreamId, lens: mainLens },
-        { jobId: `tts:${dreamId}:${mainLens}` },
+        { jobId: jobId('tts', dreamId, mainLens) },
       );
     }
     await this.queue.add<FollowUpJobs['push']>(
       QUEUE.PUSH,
       'interpretation_ready',
       { userId, dreamId, type: 'interpretation_ready' },
-      { jobId: `push:ready:${dreamId}` },
+      { jobId: jobId('push', 'ready', dreamId) },
     );
   }
 

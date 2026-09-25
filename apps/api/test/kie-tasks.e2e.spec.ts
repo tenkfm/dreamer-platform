@@ -65,7 +65,7 @@ describe('kie.ai tasks', () => {
     expect(polls()[0]).toMatchObject({
       queue: 'dream-image',
       data: { taskId },
-      options: { delay: 15_000, jobId: `kie-poll:${taskId}:0` },
+      options: { delay: 15_000, jobId: `kie-poll.${taskId}.0` },
     });
   });
 
@@ -81,7 +81,7 @@ describe('kie.ai tasks', () => {
     const taskId = await start();
     await tasks.poll(taskId);
     expect(polls().at(-1)).toMatchObject({
-      options: { delay: 5000, jobId: `kie-poll:${taskId}:1` },
+      options: { delay: 5000, jobId: `kie-poll.${taskId}.1` },
     });
     expect(finished).toHaveLength(0);
 

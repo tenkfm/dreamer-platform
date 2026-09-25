@@ -33,3 +33,28 @@ per-user cleanup (delete the users a test created; everything cascades).
 `subscriptions` and `interpretation`. CI prints the summary on the job page and keeps
 `coverage-summary.json` as an artifact. At BE-11.1: 97% of lines; the full API run takes
 about 100 s locally (target: under 3 minutes).
+
+## The E2E journey (BE-11.2)
+
+`apps/api/scripts/e2e-journey.ts` walks one person through the product against a running stack
+
+- the API and the worker as separate processes over Postgres and Redis:
+
+sign in (email link from the outbox) -> quiz -> subscription (a RevenueCat webhook) -> tell a
+dream -> Analysis until ready -> interpretation in the chosen lens -> image, and its file served
+-> voice-over with word timings -> journal and search -> week insight -> share card -> export ->
+delete the account, and its files gone.
+
+- **CI** (job `verify`): after the unit tests and the boot check, providers on their mocks.
+- **Locally**: build, start `dist/main.js` (RUN_WORKERS=false) and `dist/worker.js`
+  (RUN_WORKERS=true) from the repo root with `PORT`, `APP_URL` and `REVENUECAT_WEBHOOK_AUTH`,
+  then `E2E_BASE_URL=... E2E_OUTBOX=$PWD/.outbox E2E_REVENUECAT_WEBHOOK_AUTH=...
+pnpm --filter @dreamer/api e2e:journey`. About 5 s.
+- **Staging smoke** (by hand, real providers): `E2E_BASE_URL=https://staging-api.<domain>
+E2E_REFRESH_TOKEN=<test account> pnpm --filter @dreamer/api e2e:journey` - signs in with the
+  test account's refresh token, expects its sandbox purchase, and deletes the account only
+  with `E2E_DELETE_ACCOUNT=true`.
+
+Its first runs found what the in-process suites could not: job ids BullMQ refuses (":" in
+them - account deletion and the image push never queued), local media URLs missing the `/v1`
+prefix. `QueueService.add` and the test queue now refuse such ids.

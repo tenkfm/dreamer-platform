@@ -72,7 +72,7 @@ describe('dreams and the interpret queue', () => {
       expect.objectContaining({
         queue: 'interpret',
         data: { dreamId: first.body.id },
-        options: { jobId: `interpret:${first.body.id}:1` },
+        options: { jobId: `interpret.${first.body.id}.1` },
       }),
     ]);
   });
