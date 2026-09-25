@@ -17,6 +17,7 @@ import type {
   Transcript,
   WeekInsight,
 } from '@dreamer/shared';
+import { LIBRARY_CONTENT } from '@dreamer/shared';
 
 /*
   Example payloads of the contract, taken from the design (Dreamer-iOS-Handoff
@@ -27,6 +28,8 @@ import type {
 
 const USER_ID = '6f1d2c3b-4a5e-4f60-8a7b-9c0d1e2f3a4b';
 const DREAM_ID = '0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f';
+/** The library example is the real first entry, so the two never drift apart. */
+const TEETH = LIBRARY_CONTENT[0]!;
 const MEDIA = 'https://media.dreamer.app';
 
 export const EXAMPLE_TEXT =
@@ -251,16 +254,16 @@ export const examples = {
   } satisfies MonthInsight,
 
   librarySymbol: {
-    slug: 'teeth-falling-out',
-    title: 'Teeth falling out',
-    meaning: 'Control and self-image',
-    icon: 'person',
+    slug: TEETH.slug,
+    title: TEETH.title,
+    meaning: TEETH.meaning,
+    icon: TEETH.icon,
     imageUrl: `${MEDIA}/library/teeth-falling-out.webp`,
-    categories: ['popular', 'fear'],
-    description:
-      'One of the most common dreams there is. Teeth are how we bite into the world and how we smile at it, so losing them often shows up when you feel you are losing grip on a situation, or worry about how others see you.',
-    question: 'Where in your life do you feel less in control than you would like?',
-    related: ['falling', 'being-chased'],
+    categories: TEETH.categories,
+    description: TEETH.description,
+    question: TEETH.question,
+    lenses: TEETH.lenses,
+    related: TEETH.related,
   } satisfies LibrarySymbol,
 
   libraryList: {

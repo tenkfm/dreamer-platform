@@ -1,6 +1,7 @@
 import { INTERPRETATION_SCHEMA_VERSION } from '@dreamer/shared';
 import { PrismaClient } from '@prisma/client';
 import { SEED_DREAMS, SEED_USER } from './seed-data';
+import { seedLibrary } from './seed-library';
 
 /**
  * Development and staging data: Anna with a trialing yearly subscription and
@@ -19,6 +20,9 @@ function daysAgo(days: number, [hour, minute]: [number, number]): Date {
 
 async function main(): Promise<void> {
   if (process.env.NODE_ENV === 'production') throw new Error('The seed never runs in production.');
+
+  const library = await seedLibrary(prisma);
+  console.log(`Library: ${library.created} symbols created`);
 
   const user = await prisma.user.upsert({
     where: { email: SEED_USER.email },

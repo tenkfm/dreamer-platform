@@ -11,6 +11,7 @@ export * from './insights';
 export * from './calendar';
 export * from './insight-rules';
 export * from './library';
+export * from './library-content';
 export * from './subscription';
 export * from './revenuecat';
 export * from './kie';

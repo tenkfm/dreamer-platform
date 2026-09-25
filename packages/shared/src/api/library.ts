@@ -2,6 +2,14 @@ import { z } from 'zod';
 import { page } from './common';
 import { GlyphSchema, LibraryCategorySchema } from './enums';
 
+/** A library symbol in each lens - shorter than an interpretation's lenses. */
+export const LibraryLensesSchema = z.object({
+  psychology: z.string().min(1),
+  spiritual: z.string().min(1),
+  dreamBook: z.string().min(1),
+});
+export type LibraryLenses = z.infer<typeof LibraryLensesSchema>;
+
 /** A Library tile. */
 export const LibrarySymbolListItemSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/),
@@ -18,6 +26,9 @@ export const LibrarySymbolSchema = LibrarySymbolListItemSchema.extend({
   description: z.string(),
   /** A reflection prompt under the description. */
   question: z.string(),
+  /** The symbol read in each lens; the app opens on the user's main one. */
+  lenses: LibraryLensesSchema,
+  /** Slugs of related symbols, in the order to show them. */
   related: z.array(z.string()),
 });
 export type LibrarySymbol = z.infer<typeof LibrarySymbolSchema>;

@@ -7,7 +7,7 @@ import type { LlmPrompt } from '../llm/llm.types';
 /** apps/api/prompts, from src/ai/prompts (dev) and dist/ai/prompts (build) alike. */
 export const PROMPTS_DIR = resolve(__dirname, '../../../prompts');
 
-export type PromptName = 'interpret' | 'interpret-main-lens';
+export type PromptName = 'interpret' | 'interpret-main-lens' | 'library-symbol';
 
 export interface RenderedPrompt extends LlmPrompt {
   /** "interpret/v1" - written into every interpretation. */

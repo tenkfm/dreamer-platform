@@ -2564,9 +2564,14 @@ paths:
                   - fear
                 description: One of the most common dreams there is. Teeth are how we bite into the world and how we smile at it, so losing them often shows up when you feel you are losing grip on a situation, or worry about how others see you.
                 question: Where in your life do you feel less in control than you would like?
+                lenses:
+                  psychology: "Losing teeth tends to appear in periods of pressure about control or appearance: a new job, a conflict, a moment of being watched. The anxiety is real, but it is about confidence, not about your health."
+                  spiritual: Teeth falling away can mark the end of an old way of holding on. Something you gripped tightly is ready to be released, making room for a softer, more honest way of meeting the world.
+                  dreamBook: "Teeth falling out: worry that will pass. One tooth: news from a relative. Teeth growing back: recovery after a loss. Painless loss: a change you will be glad of later."
                 related:
                   - falling
-                  - being-chased
+                  - naked-in-public
+                  - hair
         "400":
           description: "Error: VALIDATION_FAILED"
           content:
@@ -3622,6 +3627,23 @@ components:
           type: string
         question:
           type: string
+        lenses:
+          type: object
+          properties:
+            psychology:
+              type: string
+              minLength: 1
+            spiritual:
+              type: string
+              minLength: 1
+            dreamBook:
+              type: string
+              minLength: 1
+          required:
+            - psychology
+            - spiritual
+            - dreamBook
+          additionalProperties: false
         related:
           type: array
           items:
@@ -3635,6 +3657,7 @@ components:
         - categories
         - description
         - question
+        - lenses
         - related
       additionalProperties: false
     LibrarySymbolList:

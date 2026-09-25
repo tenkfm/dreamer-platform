@@ -24,7 +24,9 @@
     "measure:stream": "dotenv -e ../../.env -- node -r @swc-node/register scripts/measure-stream.ts",
     "eval": "dotenv -e ../../.env -- node -r @swc-node/register scripts/eval.ts",
     "ai:cost": "dotenv -e ../../.env -- node -r @swc-node/register scripts/ai-cost.ts",
-    "measure:tts": "dotenv -e ../../.env -- node -r @swc-node/register scripts/measure-tts.ts"
+    "measure:tts": "dotenv -e ../../.env -- node -r @swc-node/register scripts/measure-tts.ts",
+    "db:seed-library": "dotenv -e ../../.env -- tsx prisma/seed-library.ts",
+    "library:drafts": "dotenv -e ../../.env -- node -r @swc-node/register scripts/library-drafts.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1140.0",
