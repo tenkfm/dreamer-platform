@@ -67,7 +67,7 @@ export class AudioController {
     const alternative = lens !== dream.mainLens;
     if (alternative) await this.limits.consume(user.id, 'tts_alt_per_day');
     try {
-      const row = await this.audio.prepare(id, lens);
+      const row = await this.audio.request(id, lens);
       res.status(row.status === 'ready' ? 200 : 202);
       if (row.status === 'failed') throw this.unavailable();
       return this.audio.toDto(row);

@@ -28,7 +28,7 @@ never properties (`FORBIDDEN_PROPERTY_KEYS`, enforced by `analyticsProperties()`
 | `interpretation_failed` | server | posthog | `errorCode`, `provider`, `attempts` | The interpretation failed after its retries. |
 | `image_ready` | server | posthog | `latencyMs`, `model`, `costUsd`, `regeneration` | The dream image was generated. |
 | `image_failed` | server | posthog | `model`, `reason` | The dream image failed. |
-| `audio_ready` | server | posthog | `lens`, `latencyMs`, `costUsd`, `usedFallback` | A lens voice-over was generated. |
+| `audio_ready` | server | posthog | `lens`, `latencyMs`, `costUsd` | A lens voice-over was generated (ElevenLabs). |
 | `audio_failed` | server | posthog | `lens`, `reason` | A lens voice-over failed on both providers; the app reads it with the system voice. |
 | `interpretation_viewed` | client | posthog | `lens` | The interpretation screen was opened. |
 | `lens_promoted` | client | posthog | `from`, `to` | An alternative lens was made the main one. |

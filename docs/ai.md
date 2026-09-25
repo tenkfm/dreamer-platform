@@ -5,14 +5,14 @@ safety net, the delivery to the app and how the quality and the cost are checked
 
 ## At a glance
 
-| Role                     | Model (env)                                                                    | Chosen                               |
-| ------------------------ | ------------------------------------------------------------------------------ | ------------------------------------ |
-| Interpretation, primary  | `KIE_LLM_MODEL` on `KIE_LLM_BASE_URL`                                          | pending the eval with keys (BE-03.5) |
-| Interpretation, fallback | `GEMINI_FALLBACK_MODEL` on Google AI Studio                                    | pending                              |
-| Dream image              | `KIE_IMAGE_MODEL` (kie.ai task)                                                | pending (BE-04)                      |
-| Voice-over               | `KIE_TTS_MODEL` + `ELEVENLABS_VOICE_ID`; direct `ELEVENLABS_MODEL` as fallback | voice pending (BE-15)                |
-| Speech-to-text (server)  | `STT_MODEL` (kie.ai task)                                                      | pending (BE-05.5)                    |
-| Library drafts (offline) | the interpretation LLM, prompt `library-symbol`                                | -                                    |
+| Role                     | Model (env)                                                                  | Chosen                               |
+| ------------------------ | ---------------------------------------------------------------------------- | ------------------------------------ |
+| Interpretation, primary  | `KIE_LLM_MODEL` on `KIE_LLM_BASE_URL`                                        | pending the eval with keys (BE-03.5) |
+| Interpretation, fallback | `GEMINI_FALLBACK_MODEL` on Google AI Studio                                  | pending                              |
+| Dream image              | `KIE_IMAGE_MODEL` (kie.ai task)                                              | pending (BE-04)                      |
+| Voice-over               | ElevenLabs directly - not kie.ai: `ELEVENLABS_MODEL` + `ELEVENLABS_VOICE_ID` | Sarah on staging                     |
+| Speech-to-text (server)  | `STT_MODEL` (kie.ai task)                                                    | pending (BE-05.5)                    |
+| Library drafts (offline) | the interpretation LLM, prompt `library-symbol`                              | -                                    |
 
 Prompts (`apps/api/prompts/<name>/<version>.md`):
 
@@ -223,11 +223,11 @@ Over a limit: `429 RATE_LIMITED`, a `Retry-After` header and
 (`rl:ai:<limit>:<userId>:<local day>`) and expire at the local midnight. A replayed
 `POST /v1/dreams` (same `clientId`) and a retry of a failed interpretation never count.
 
-## kie.ai tasks: images and voice (BE-04.1)
+## kie.ai tasks: images (BE-04.1)
 
-Images and voice-overs are asynchronous kie.ai jobs, all through one client
+Images (and server speech-to-text) are asynchronous kie.ai jobs, all through one client
 (`src/ai/kie`): `POST /api/v1/jobs/createTask` with the model from env (`KIE_IMAGE_MODEL`,
-`KIE_TTS_MODEL`), then `GET /api/v1/jobs/recordInfo` for the state (`waiting` / `queuing` /
+`STT_MODEL`), then `GET /api/v1/jobs/recordInfo` for the state (`waiting` / `queuing` /
 `generating` -> pending, `success`, `fail`) and `resultJson.resultUrls`.
 
 Every task is a row in `kie_tasks` and finishes exactly once, by whichever comes first:

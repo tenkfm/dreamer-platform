@@ -90,7 +90,6 @@ export const envSchema = z
     KIE_LLM_BASE_URL: optional,
     KIE_LLM_MODEL: optional,
     KIE_IMAGE_MODEL: optional,
-    KIE_TTS_MODEL: z.string().default('elevenlabs/text-to-speech-multilingual-v2'),
     KIE_VIDEO_MODEL: optional,
     KIE_CALLBACK_URL: optional,
     KIE_CALLBACK_SECRET: optional,

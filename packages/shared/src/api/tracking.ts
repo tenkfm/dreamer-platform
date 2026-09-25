@@ -193,12 +193,11 @@ export const TRACKING_PLAN = {
   audio_ready: event(
     'server',
     ['posthog'],
-    'A lens voice-over was generated.',
+    'A lens voice-over was generated (ElevenLabs).',
     z.object({
       lens: LensSchema,
       latencyMs: z.number().int().min(0),
       costUsd: z.number().min(0),
-      usedFallback: z.boolean(),
     }),
   ),
   audio_failed: event(

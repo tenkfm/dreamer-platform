@@ -24,8 +24,7 @@
     "measure:stream": "dotenv -e ../../.env -- node -r @swc-node/register scripts/measure-stream.ts",
     "eval": "dotenv -e ../../.env -- node -r @swc-node/register scripts/eval.ts",
     "ai:cost": "dotenv -e ../../.env -- node -r @swc-node/register scripts/ai-cost.ts",
-    "measure:tts": "dotenv -e ../../.env -- node -r @swc-node/register scripts/measure-tts.ts",
-    "db:seed-library": "dotenv -e ../../.env -- tsx prisma/seed-library.ts",
+    "db:seed-library": "dotenv -e ../../.env -- tsx src/cli/seed-library.ts",
     "library:drafts": "dotenv -e ../../.env -- node -r @swc-node/register scripts/library-drafts.ts",
     "ad-spend:import": "dotenv -e ../../.env -- node -r @swc-node/register scripts/import-ad-spend.ts",
     "posthog:dashboard": "dotenv -e ../../.env -- tsx scripts/posthog-dashboard.ts",
@@ -34,6 +33,7 @@
     "test:coverage": "vitest run --coverage --coverage.reporter=text-summary --coverage.reporter=json-summary",
     "e2e:journey": "dotenv -e ../../.env -- tsx scripts/e2e-journey.ts",
     "smoke:edge": "tsx scripts/smoke-edge.ts",
+    "staging:grant-premium": "tsx scripts/grant-test-premium.ts",
     "load:users": "dotenv -e ../../.env -- node -r @swc-node/register scripts/load-users.ts"
   },
   "dependencies": {

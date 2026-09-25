@@ -6,9 +6,9 @@ import { isAlignment, type CharacterAlignment } from './timings';
 export const VOICE_SETTINGS = { stability: 0.55, similarity_boost: 0.75, speed: 0.95 } as const;
 
 /**
- * ElevenLabs' own API - the fallback when kie.ai cannot voice a lens, with the
- * same voice. Synchronous: `/with-timestamps` answers the audio and its
- * character alignment in one response.
+ * ElevenLabs' own API - the only voice (kie.ai is not used for speech).
+ * Synchronous: `/with-timestamps` answers the audio and its character
+ * alignment in one response.
  */
 @Injectable()
 export class ElevenLabsClient {

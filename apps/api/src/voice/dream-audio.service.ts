@@ -1,15 +1,16 @@
 import { createHash } from 'node:crypto';
-import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import type { DreamAudio as AudioRow, KieTask, Lens } from '@prisma/client';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import type { DreamAudio as AudioRow, Lens } from '@prisma/client';
 import { WordTimingSchema, type DreamAudio } from '@dreamer/shared';
 import { z } from 'zod';
-import type { KieTaskInfo } from '../ai/kie/kie.client';
-import { KieTasksService, type KieTaskHandler } from '../ai/kie/kie-tasks.service';
 import { AiUsageService } from '../ai/ai-usage.service';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { AppException } from '../common/errors/app-exception';
 import { StoredContentSchema } from '../dreams/dream.mapper';
+import type { FollowUpJobs } from '../interpretation/interpretation.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { QUEUE, jobId } from '../queue/queue.constants';
+import { QueueService } from '../queue/queue.service';
 import { OBJECT_STORAGE, storageKeys, type ObjectStorage } from '../storage/object-storage';
 import { TtsService, type Voiced } from './tts.service';
 
@@ -22,24 +23,21 @@ const Timings = z.array(WordTimingSchema);
  * right after the interpretation (so "Listen" plays at once), the others on
  * request. A row per (dream, lens); its `textHash` covers the text, voice and
  * model, so the same text is never voiced twice and a changed one never plays
- * stale audio.
+ * stale audio. HTTP only marks a row pending and queues it; the `tts` queue
+ * does the synthesis (ElevenLabs, a few seconds).
  */
 @Injectable()
-export class DreamAudioService implements KieTaskHandler, OnModuleInit {
+export class DreamAudioService {
   private readonly logger = new Logger(DreamAudioService.name);
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly kie: KieTasksService,
     private readonly tts: TtsService,
+    private readonly queue: QueueService,
     private readonly usage: AiUsageService,
     private readonly analytics: AnalyticsService,
     @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
   ) {}
-
-  onModuleInit(): void {
-    this.kie.register('tts', this);
-  }
 
   private async lensText(dreamId: string, lens: Lens) {
     const dream = await this.prisma.dream.findUnique({
@@ -72,21 +70,10 @@ export class DreamAudioService implements KieTaskHandler, OnModuleInit {
     return row.textHash === hash ? row : null;
   }
 
-  /**
-   * Makes sure the lens is voiced: returns the cached row, or starts the
-   * synthesis (kie.ai; ElevenLabs directly when kie.ai cannot start). On the
-   * last attempt a failure fails the row instead of leaving it pending.
-   */
-  async prepare(dreamId: string, lens: Lens, finalAttempt = true): Promise<AudioRow> {
-    const { userId, text, hash } = await this.lensText(dreamId, lens);
-    const existing = await this.row(dreamId, lens);
-    if (existing && existing.textHash === hash && existing.status !== 'failed') {
-      // A pending row whose task never started (a crash between the two writes) starts now.
-      if (existing.status === 'ready' || existing.providerTaskId) return existing;
-    }
+  private async markPending(dreamId: string, lens: Lens, hash: string): Promise<AudioRow> {
     const pending = {
       status: 'pending' as const,
-      provider: this.kie.client.mock ? 'mock' : 'kie',
+      provider: this.tts.model === 'mock-voice' ? 'mock' : 'elevenlabs',
       voiceId: this.tts.voice,
       textHash: hash,
       providerTaskId: null,
@@ -94,57 +81,55 @@ export class DreamAudioService implements KieTaskHandler, OnModuleInit {
       createdAt: new Date(),
       completedAt: null,
     };
-    const row = await this.prisma.dreamAudio.upsert({
+    return this.prisma.dreamAudio.upsert({
       where: { dreamId_lens: { dreamId, lens } },
       create: { dreamId, lens, ...pending },
       update: pending,
     });
+  }
+
+  /**
+   * POST /v1/dreams/:id/audio: the cached row, or a pending one with its job
+   * queued. A pending row is answered as it is, so asking twice never voices twice.
+   */
+  async request(dreamId: string, lens: Lens): Promise<AudioRow> {
+    const cached = await this.cached(dreamId, lens);
+    if (cached) return cached;
+    const { hash } = await this.lensText(dreamId, lens);
+    const row = await this.markPending(dreamId, lens, hash);
+    await this.queue.add<FollowUpJobs['tts']>(
+      QUEUE.TTS,
+      TTS_LENS_JOB,
+      { dreamId, lens },
+      // A failed attempt stays in the queue's history; a new request is a new job.
+      { jobId: jobId('tts', dreamId, lens, Date.now()) },
+    );
+    return row;
+  }
+
+  /**
+   * The `tts` job: voices the lens unless its current text already is. A
+   * failure is retried by the queue; on the last attempt the row is failed, so
+   * the app reads the lens with the system voice.
+   */
+  async prepare(dreamId: string, lens: Lens, finalAttempt = true): Promise<AudioRow> {
+    const { userId, text, hash } = await this.lensText(dreamId, lens);
+    const existing = await this.row(dreamId, lens);
+    if (existing?.status === 'ready' && existing.textHash === hash) return existing;
+    const row =
+      existing?.status === 'pending' && existing.textHash === hash
+        ? existing
+        : await this.markPending(dreamId, lens, hash);
     try {
-      const taskId = await this.tts.start(text, { userId, dreamId });
-      return await this.prisma.dreamAudio.update({
-        where: { id: row.id },
-        data: { providerTaskId: taskId },
-      });
+      return await this.store(row, userId, await this.tts.synthesize(text, { userId, dreamId }));
     } catch (error) {
-      this.logger.warn(`kie.ai voice-over could not start: ${(error as Error).message}`);
-      if (this.tts.fallbackAvailable) return this.viaDirect(row, userId, text);
-      if (finalAttempt) await this.fail(row, userId, 'start_failed');
+      this.logger.warn(`Voice-over failed: ${(error as Error).message}`);
+      if (finalAttempt) await this.fail(row, userId, 'synthesis_failed');
       throw error;
     }
   }
 
-  /** kie.ai finished: store the audio, or fall back to ElevenLabs directly. */
-  async finished(task: KieTask, info: KieTaskInfo): Promise<void> {
-    const row = await this.prisma.dreamAudio.findUnique({ where: { providerTaskId: task.id } });
-    if (!row || row.status !== 'pending') return;
-    const { userId, text, hash } = await this.lensText(row.dreamId, row.lens);
-    if (hash !== row.textHash) return; // the text changed meanwhile; its own task is running
-
-    if (info.state === 'success' && info.resultUrls[0]) {
-      await this.store(row, userId, await this.tts.fromTask(text, info), false);
-      return;
-    }
-    this.logger.warn(`kie.ai voice-over failed (${info.failCode ?? 'no result'})`);
-    if (this.tts.fallbackAvailable) await this.viaDirect(row, userId, text);
-    else await this.fail(row, userId, info.failCode ?? 'no_result');
-  }
-
-  private async viaDirect(row: AudioRow, userId: string, text: string): Promise<AudioRow> {
-    try {
-      const voiced = await this.tts.direct(text, { userId, dreamId: row.dreamId });
-      return await this.store(row, userId, voiced, true);
-    } catch (error) {
-      this.logger.warn(`ElevenLabs fallback failed: ${(error as Error).message}`);
-      return this.fail(row, userId, 'fallback_failed');
-    }
-  }
-
-  private async store(
-    row: AudioRow,
-    userId: string,
-    voiced: Voiced,
-    usedFallback: boolean,
-  ): Promise<AudioRow> {
+  private async store(row: AudioRow, userId: string, voiced: Voiced): Promise<AudioRow> {
     const key = storageKeys.dreamAudio(userId, row.dreamId, row.lens, row.textHash);
     await this.storage.put(key, voiced.audio, 'audio/mpeg');
     if (row.r2Key && row.r2Key !== key) await this.storage.delete(row.r2Key);
@@ -162,12 +147,11 @@ export class DreamAudioService implements KieTaskHandler, OnModuleInit {
     this.analytics.capture(userId, 'audio_ready', {
       lens: row.lens,
       latencyMs: Date.now() - row.createdAt.getTime(),
-      costUsd: this.usage.cost(usedFallback ? this.tts.directModel : this.tts.model, {
+      costUsd: this.usage.cost(this.tts.model, {
         inputTokens: null,
         outputTokens: null,
         credits: null,
       }),
-      usedFallback,
     });
     return ready;
   }

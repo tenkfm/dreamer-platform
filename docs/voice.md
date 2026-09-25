@@ -8,13 +8,11 @@ synthesis is billed in `ai_usage`.
 
 `src/voice/tts.service.ts`:
 
-- **Primary: ElevenLabs through kie.ai** - an asynchronous kie.ai task like the images
-  (`KIE_TTS_MODEL`, default `elevenlabs/text-to-speech-multilingual-v2`) with
-  `{ text, voice, stability, similarity_boost, speed, timestamps: true }`, finished by the
-  callback or by polling (docs/ai.md, "kie.ai tasks"), billed with its task.
-- **Fallback: ElevenLabs directly** - `POST {ELEVENLABS_BASE_URL}/text-to-speech/{voice}/with-timestamps`
-  (`ELEVENLABS_API_KEY`, `ELEVENLABS_MODEL`), synchronous, the same voice, billed as `tts` /
-  `elevenlabs`. Used when kie.ai cannot start or finishes with a failure.
+- **ElevenLabs directly, always** (a product decision, 2026-09-25: speech does not go through
+  kie.ai - its ElevenLabs model failed every request on staging) -
+  `POST {ELEVENLABS_BASE_URL}/text-to-speech/{voice}/with-timestamps` (`ELEVENLABS_API_KEY`,
+  `ELEVENLABS_MODEL`), synchronous (about 6 s for a lens), billed as `tts` / `elevenlabs`.
+  Called only from the `tts` queue - an HTTP request marks the lens pending and returns.
 - **One brand voice**: `ELEVENLABS_VOICE_ID`, calm en-US, settings in `VOICE_SETTINGS`
   (stability 0.55, similarity 0.75, speed 0.95).
 - **Timings**: ElevenLabs' character alignment (`alignment` / `normalized_alignment`) is folded
@@ -24,9 +22,9 @@ synthesis is billed in `ai_usage`.
 - Without keys a mock voice (silent MP3 at a reading pace, even timestamps) keeps the flow
   running locally.
 
-Latency, kie.ai vs direct: `pnpm --filter @dreamer/api measure:tts --limit=5` - to be run
-once the keys are there (PROGRESS.md, blockers); the numbers decide whether the direct API
-should become primary.
+A failed synthesis is retried by the queue (3 attempts); after the last one the row is
+`failed` and the app reads the lens with the system voice. Voice on staging: Sarah
+(`EXAVITQu4vr4xnSDxMaL`, calm en-US premade).
 
 ## Queue, cache and endpoints (BE-15.2)
 

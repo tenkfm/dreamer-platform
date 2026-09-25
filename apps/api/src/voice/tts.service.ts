@@ -1,14 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import type { WordTiming } from '@dreamer/shared';
-import type { KieTaskInfo } from '../ai/kie/kie.client';
-import { KieTasksService } from '../ai/kie/kie-tasks.service';
 import { AiUsageService } from '../ai/ai-usage.service';
 import { AppConfigService } from '../config/app-config.service';
-import { ElevenLabsClient, VOICE_SETTINGS } from './elevenlabs.client';
+import { ElevenLabsClient } from './elevenlabs.client';
 import {
   estimateWordTimings,
-  findAlignment,
+  evenAlignment,
   mp3DurationSec,
+  silentMp3,
   wordTimingsFromAlignment,
   type CharacterAlignment,
 } from './timings';
@@ -18,73 +17,48 @@ export interface Voiced {
   audio: Buffer;
   durationSec: number;
   wordTimings: WordTiming[];
-  provider: 'kie' | 'elevenlabs' | 'mock';
+  provider: 'elevenlabs' | 'mock';
 }
 
 /**
- * Speech for the interpretations: ElevenLabs through kie.ai (an asynchronous
- * task, like the images), and ElevenLabs' own API as the fallback with the
- * same voice. Turns either answer into audio + duration + word timings.
+ * Speech for the interpretations: ElevenLabs' own API, always - a product
+ * decision (2026-09-25): the voice does not go through kie.ai. Synchronous and
+ * called from the `tts` queue only, never from an HTTP request. Without a key
+ * outside production a local stand-in speaks (silence with even timings), so
+ * development and tests run the whole flow.
  */
 @Injectable()
 export class TtsService {
   constructor(
-    private readonly kie: KieTasksService,
     private readonly elevenLabs: ElevenLabsClient,
     private readonly usage: AiUsageService,
     private readonly config: AppConfigService,
   ) {}
 
+  private get mock(): boolean {
+    return !this.elevenLabs.configured && !this.config.isProduction;
+  }
+
   get model(): string {
-    return this.config.get('KIE_TTS_MODEL');
+    return this.mock ? 'mock-voice' : this.elevenLabs.model;
   }
 
   /** The voice everything is read in - one brand voice (ELEVENLABS_VOICE_ID). */
-  get voice(): string | null {
-    return this.config.get('ELEVENLABS_VOICE_ID') || (this.kie.client.mock ? 'mock-voice' : null);
+  get voice(): string {
+    return this.mock ? 'mock-voice' : this.config.get('ELEVENLABS_VOICE_ID');
   }
 
-  /** Some voice is available: kie.ai (or its mock) with a voice, or the direct API. */
+  /** A voice exists: ElevenLabs configured, or the local stand-in. */
   get available(): boolean {
-    if (!this.config.get('TTS_ENABLED')) return false;
-    return (
-      (!!this.voice && (this.kie.client.mock || !!this.config.get('KIE_API_KEY'))) ||
-      this.elevenLabs.configured
-    );
+    return this.config.get('TTS_ENABLED') && (this.elevenLabs.configured || this.mock);
   }
 
-  /** The model of the direct fallback (for its price). */
-  get directModel(): string {
-    return this.elevenLabs.model;
-  }
-
-  get fallbackAvailable(): boolean {
-    return this.elevenLabs.configured;
-  }
-
-  /** Starts the kie.ai task; the result comes to the `tts` handler. */
-  start(text: string, owner: { userId: string; dreamId: string }): Promise<string> {
-    return this.kie.start({
-      kind: 'tts',
-      model: this.model,
-      input: { text, voice: this.voice, ...VOICE_SETTINGS, timestamps: true },
-      ...owner,
-    });
-  }
-
-  /** The finished kie.ai task as audio: the file, and timings from its alignment when it has one. */
-  async fromTask(text: string, info: KieTaskInfo): Promise<Voiced> {
-    const { body } = await this.kie.client.download(info.resultUrls[0]!);
-    return this.voiced(
-      text,
-      body,
-      findAlignment(info.result),
-      this.kie.client.mock ? 'mock' : 'kie',
-    );
-  }
-
-  /** The direct ElevenLabs call, billed here (the kie.ai path is billed with its task). */
-  async direct(text: string, owner: { userId: string; dreamId: string }): Promise<Voiced> {
+  /** Voices `text`, billing the call (failed ones too) to the owner in `ai_usage`. */
+  async synthesize(text: string, owner: { userId: string; dreamId: string }): Promise<Voiced> {
+    if (this.mock) {
+      const seconds = Math.max(2, text.split(/\s+/).length / 2.6);
+      return this.voiced(text, silentMp3(seconds), evenAlignment(text, seconds), 'mock');
+    }
     const started = Date.now();
     try {
       const { audio, alignment } = await this.elevenLabs.synthesize(text);

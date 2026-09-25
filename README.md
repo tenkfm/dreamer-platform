@@ -72,7 +72,7 @@ real keys (does nothing useful without them).
 | `pnpm --filter @dreamer/api smoke:edge`     | Read-only checks of a deployed stage from outside                | free           |
 | `k6 run apps/api/load/*.js`                 | Load tests (docs/deployment.md)                                  | slow           |
 | `pnpm eval --models=...`                    | Interpretation eval on reference dreams, CSV report              | **paid**, slow |
-| `pnpm measure:stream` / `measure:tts`       | Latency of the LLM stream / voice-over                           | **paid**       |
+| `pnpm measure:stream`                       | Latency of the LLM stream                                        | **paid**       |
 | `pnpm --filter @dreamer/api library:drafts` | LLM drafts of library texts                                      | **paid**       |
 | `pnpm ai:cost`                              | AI spend per user and day from `ai_usage`                        | free           |
 | `pnpm scan:secrets`                         | gitleaks over history and tree                                   | free           |
