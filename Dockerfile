@@ -3,7 +3,7 @@
 # runs `prisma migrate deploy` once and exits (docker-compose.prod.yml).
 
 # ---------- build: everything the API needs to compile ----------
-FROM node:22-bookworm-slim AS build
+FROM node:25-bookworm-slim AS build
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true
 RUN apt-get update \
   && apt-get install -y --no-install-recommends openssl ca-certificates \
@@ -30,7 +30,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store rm -rf node_modules apps/api/n
   && pnpm --filter @dreamer/api exec prisma generate
 
 # ---------- runtime ----------
-FROM node:22-bookworm-slim AS runtime
+FROM node:25-bookworm-slim AS runtime
 # openssl for Prisma's engine; Chromium (with its fonts) renders the share card in the worker.
 RUN apt-get update \
   && apt-get install -y --no-install-recommends openssl ca-certificates chromium fonts-liberation \
