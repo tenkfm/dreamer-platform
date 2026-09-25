@@ -17,7 +17,7 @@ const prisma = testPrisma();
 
 /** A user who has used every part of the product. */
 async function populate(app: INestApplication, email: string, storage: MemoryStorage) {
-  const session = await signedInUser(app, { email, name: 'Someone' });
+  const session = await signedInUser(app, { email, name: 'Someone', premium: false });
   const userId = session.user.id;
   await prisma.authIdentity.create({
     data: {

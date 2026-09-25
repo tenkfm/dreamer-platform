@@ -15,6 +15,7 @@ import { EmailModule } from './email/email.module';
 import { InterpretationModule } from './interpretation/interpretation.module';
 import { IntegrationsModule } from './integrations/integrations.module';
 import { StorageModule } from './storage/storage.module';
+import { PremiumGuard } from './subscriptions/requires-premium';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
 import { HealthModule } from './health/health.module';
 import { LoggingModule } from './logging/logging.module';
@@ -50,6 +51,8 @@ import { UsersModule } from './users/users.module';
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
+    // After the JWT guard: it needs the user. Acts only on @RequiresPremium() routes.
+    { provide: APP_GUARD, useClass: PremiumGuard },
   ],
 })
 export class AppModule {}

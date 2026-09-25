@@ -13,6 +13,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { QUEUE } from '../queue/queue.constants';
 import { QueueService } from '../queue/queue.service';
 import { OBJECT_STORAGE, type ObjectStorage } from '../storage/object-storage';
+import { PremiumService } from '../subscriptions/premium.service';
 import { ProfileService } from '../users/profile.service';
 import { DREAM_RELATIONS, toDreamDetail } from './dream.mapper';
 
@@ -31,6 +32,7 @@ export class DreamsService {
     private readonly profiles: ProfileService,
     private readonly analytics: AnalyticsService,
     private readonly limits: AiLimitsService,
+    private readonly premium: PremiumService,
     @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
   ) {}
 
@@ -48,6 +50,8 @@ export class DreamsService {
     });
     if (existing) return { dream: await this.detail(userId, existing.id), created: false };
 
+    if (!(await this.premium.isPremium(userId)))
+      throw new AppException('PREMIUM_REQUIRED', 'A subscription is required');
     // Counted only for a new dream: a replayed POST costs nothing and must not use up the day.
     await this.limits.consume(userId, 'interpretations_per_day');
     let dreamId: string;

@@ -600,6 +600,8 @@ export const ENDPOINTS: Endpoint[] = [
     operationId: 'getSubscription',
     tag: 'Subscription',
     summary: 'Premium status (RevenueCat is the source of truth)',
+    description:
+      'Call it after a purchase and on launch. When the server has not had the webhook yet it asks RevenueCat itself (answer cached 60 s), so a fresh purchase unlocks at once. Premium-only endpoints answer 402 PREMIUM_REQUIRED otherwise.',
     auth: 'bearer',
     responses: { 200: ok('Subscription', examples.subscription) },
   },

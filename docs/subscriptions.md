@@ -50,3 +50,23 @@ retry for days. The body (`{ outcome }`) is for debugging.
 
 Premium (`isPremiumStatus` in `@dreamer/shared`): `trialing`, `active`, `gracePeriod`, and
 `cancelled` until `expiresAt`. `billingIssue` and `expired` are not premium.
+
+## Premium check (BE-06.2)
+
+`PremiumService.isPremium(userId)`:
+
+1. The `subscriptions` row (kept by the webhooks). Premium -> done, no network.
+2. Otherwise RevenueCat's REST API (`GET /v1/subscribers/:id`, `REVENUECAT_SECRET_API_KEY`):
+   right after a purchase the app is faster than the webhook. A premium answer is written to
+   the table without `lastEventAt`, so the webhooks that follow still apply in order.
+3. Every REST answer - yes or no - is cached in Redis for 60 s (`rc:subscriber:<userId>`), so a
+   free user's requests do not each call RevenueCat. A webhook that changes the user drops the
+   cache. RevenueCat down: the table decides, nothing is cached.
+
+Without the secret key the table alone decides (development, tests).
+
+- `@RequiresPremium()` on a route: `PremiumGuard` (global, after the JWT guard) answers
+  `402 PREMIUM_REQUIRED`.
+- `POST /v1/dreams` checks it in the service, next to the free tier (BE-06.3).
+- `GET /v1/subscription` - status, plan, store, expiry, auto-renew and the free
+  interpretations left; the app calls it after a purchase and on launch.

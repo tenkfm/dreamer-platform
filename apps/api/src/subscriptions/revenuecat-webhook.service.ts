@@ -1,28 +1,14 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Prisma, type Subscription } from '@prisma/client';
-import type { RevenueCatEvent, RevenueCatWebhookResult, SubscriptionStatus } from '@dreamer/shared';
+import { Prisma } from '@prisma/client';
+import type { RevenueCatEvent, RevenueCatWebhookResult } from '@dreamer/shared';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { applyEvent, NO_SUBSCRIPTION, type SubscriptionState } from './subscription-state';
+import { PremiumService } from './premium.service';
+import { applyEvent, NO_SUBSCRIPTION, toState, type SubscriptionState } from './subscription-state';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type Tx = Prisma.TransactionClient;
-
-export function toState(row: Subscription | null): SubscriptionState | null {
-  if (!row) return null;
-  return {
-    status: row.status as SubscriptionStatus,
-    plan: row.plan,
-    productId: row.productId,
-    store: row.store,
-    periodType: row.periodType,
-    expiresAt: row.expiresAt,
-    willRenew: row.willRenew,
-    environment: row.environment,
-    lastEventAt: row.lastEventAt,
-  };
-}
 
 /**
  * Applies RevenueCat webhooks to the subscriptions table.
@@ -39,6 +25,7 @@ export class RevenueCatWebhookService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly analytics: AnalyticsService,
+    private readonly premium: PremiumService,
   ) {}
 
   async handle(event: RevenueCatEvent): Promise<RevenueCatWebhookResult> {
@@ -73,7 +60,11 @@ export class RevenueCatWebhookService {
           );
         return result;
       });
-      for (const { userId, state } of changes) this.track(userId, state, event);
+      for (const { userId, state } of changes) {
+        // The premium check's cached RevenueCat answer is older than this.
+        await this.premium.forget(userId);
+        this.track(userId, state, event);
+      }
       return { outcome };
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')

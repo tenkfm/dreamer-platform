@@ -6,6 +6,7 @@ import {
   type Store,
   type SubscriptionStatus,
 } from '@dreamer/shared';
+import type { Subscription } from '@prisma/client';
 
 /** What the subscriptions table holds for one user. */
 export interface SubscriptionState {
@@ -23,6 +24,21 @@ export interface SubscriptionState {
 export type EventOutcome =
   | { outcome: 'applied'; next: SubscriptionState }
   | { outcome: 'stale' | 'ignored'; reason: string };
+
+export function toState(row: Subscription | null): SubscriptionState | null {
+  if (!row) return null;
+  return {
+    status: row.status,
+    plan: row.plan,
+    productId: row.productId,
+    store: row.store,
+    periodType: row.periodType,
+    expiresAt: row.expiresAt,
+    willRenew: row.willRenew,
+    environment: row.environment,
+    lastEventAt: row.lastEventAt,
+  };
+}
 
 export const NO_SUBSCRIPTION: SubscriptionState = {
   status: 'none',
