@@ -20,3 +20,15 @@ symbol's page) and, in phase 2, the web's SEO pages.
   file. It holds no personal data, so it may run in production - on Tony's go-ahead. The demo
   seed (`db:seed`) runs it too.
 - Tile images: `imageKey` (`library/<slug>.webp` in R2), empty until images are made.
+
+## API (BE-07.2)
+
+- `GET /v1/library/symbols?q&category&cursor&limit` - tiles, most popular first. `category` is
+  a shelf; `q` is a case-insensitive search over titles, meanings and synonyms, across every
+  shelf (someone typing looks for one symbol - the web demo's rule too). `%` and `_` in `q` are
+  plain text.
+- `GET /v1/library/symbols/:slug` - the page: description, question, the three lenses and the
+  related symbols that are published, in their order. Unpublished or unknown: 404.
+- Same content for everyone, so answers are cached in Redis by query under a library version
+  (`library:version`); an admin edit (BE-09) and `db:seed-library` bump it, and entries expire
+  after 10 minutes anyway. A cached answer takes a few milliseconds.

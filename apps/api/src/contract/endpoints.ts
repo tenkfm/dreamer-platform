@@ -598,6 +598,8 @@ export const ENDPOINTS: Endpoint[] = [
     operationId: 'listLibrarySymbols',
     tag: 'Library',
     summary: 'Library: search and categories',
+    description:
+      'Most popular first (the Popular shelf opens on the design’s eight). `category` picks a shelf; `q` searches titles, meanings and synonyms ("staircase" finds Stairs) across all shelves - with `q` the category is ignored. Pages of `limit` with `nextCursor`.',
     auth: 'bearer',
     query: LibraryQuerySchema,
     responses: { 200: ok('LibrarySymbolList', examples.libraryList) },

@@ -21,6 +21,7 @@ import { StorageModule } from './storage/storage.module';
 import { PremiumGuard } from './subscriptions/requires-premium';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
 import { HealthModule } from './health/health.module';
+import { LibraryModule } from './library/library.module';
 import { LoggingModule } from './logging/logging.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { QueueModule } from './queue/queue.module';
@@ -55,6 +56,7 @@ import { VoiceModule } from './voice/voice.module';
     ShareModule,
     VoiceModule,
     RecordingsModule,
+    LibraryModule,
     HealthModule,
   ],
   // Order matters: throttle first (cheap, and it protects the guard's own DB lookup).
