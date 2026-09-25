@@ -28,7 +28,9 @@
     "db:generate": "pnpm --filter @dreamer/api db:generate",
     "db:migrate": "pnpm --filter @dreamer/api db:migrate",
     "db:seed": "pnpm build:shared && pnpm --filter @dreamer/api db:seed",
-    "db:studio": "pnpm --filter @dreamer/api db:studio"
+    "db:studio": "pnpm --filter @dreamer/api db:studio",
+    "eval": "pnpm --filter @dreamer/api eval",
+    "measure:stream": "pnpm --filter @dreamer/api measure:stream"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

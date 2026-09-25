@@ -3,7 +3,8 @@ import { InterpretationContentSchema, type Lens } from '@dreamer/shared';
 import { LlmService } from '../src/ai/llm/llm.service';
 import { promptVariables } from '../src/ai/prompts/interpretation-context';
 import { PromptService } from '../src/ai/prompts/prompt.service';
-import { arg, bootContext, loadDreams, percentile, stamp, writeReport } from './eval/common';
+import { percentile } from '../src/ai/eval/eval-report';
+import { arg, bootContext, loadDreams, stamp, writeReport } from './eval/common';
 
 /**
  * BE-03.4: which streaming scheme gets the first words on screen sooner.

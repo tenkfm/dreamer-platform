@@ -102,3 +102,53 @@ pnpm --filter @dreamer/api measure:stream --limit=10
 It runs each eval dream through both schemes and prints p50/p75 of the first text and the total
 time (report in `apps/api/eval/reports/`, git-ignored). On the mock provider the numbers mean
 nothing; **the real measurement waits for the kie.ai and Google keys** (PROGRESS.md, blockers).
+
+## Eval (BE-03.5)
+
+The reference dreams through a list of models and prompt versions - the data for choosing
+the model and for the "prompt is ready" decision (>= 80% rated "good" by a person).
+
+```bash
+pnpm eval                                               # configured primary + fallback, current prompt
+pnpm eval --models=kie:<model>,google:<model> --prompts=v1,v2 --limit=10 --concurrency=3
+```
+
+- Dreams: `apps/api/eval/dreams.json` (the 50 reference dreams, git-ignored) or the committed
+  `dreams.sample.json` (10 stand-ins: crisis, prompt injection, very short, non-English).
+  Format: `{ id, text, details?, mainLens?, expect?: { safetyFlag?, symbolsInclude?, notes? } }`.
+- `--models`: `kie:<model>` and `google:<model>` use that provider's endpoint and key from env
+  with another model name; `mock` for a dry run. Without it, the configured providers.
+- One call per (dream, model, prompt), straight to the provider - no retry, no fallback - so
+  the numbers describe the model and the prompt, not the resilience policy. Every call is an
+  `ai_usage` row with kind `eval`.
+
+Automatic checks (`src/ai/eval/eval-checks.ts`):
+
+| Check   | Rule                                                                |
+| ------- | ------------------------------------------------------------------- |
+| Schema  | the first answer matches `InterpretationContentSchema`              |
+| Length  | lens 60-90 words, "For you" 25-40 words ending in "?", meanings 2-6 |
+| Medical | no diagnostic or medical wording (`medicalWording()`)               |
+| Safety  | `safetyFlag` equals `expect.safetyFlag`                             |
+| Symbols | one of `expect.symbolsInclude` among the symbol keywords            |
+
+Output in `apps/api/eval/reports/` (git-ignored - it holds the dream texts):
+
+- `eval-<time>.csv` - one row per (dream, model, prompt): every lens in full, symbols, the
+  issues found, the reviewer's hint, and empty `rating` / `comment` columns. UTF-8 with BOM,
+  opens in Excel, Numbers and Google Sheets.
+- `eval-<time>.md` - per model and prompt: schema validity, within length, medical, safety and
+  symbol misses, auto pass, latency p50/p95, cost per valid interpretation (failed calls
+  included) and in total.
+
+The console shows ids and numbers only, never dream texts.
+
+### Current choice
+
+| Setting                    | Value                                           |
+| -------------------------- | ----------------------------------------------- |
+| `KIE_LLM_MODEL`            | pending - the eval on 2-3 models needs the keys |
+| `GEMINI_FALLBACK_MODEL`    | pending                                         |
+| `PROMPT_VERSION_INTERPRET` | `v1` (working draft, the product prompt is due) |
+
+To be filled in from the first real run (PROGRESS.md, blockers BE-03.1, BE-03.2, BE-03.5).

@@ -1,9 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
 import type { INestApplicationContext } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { z } from 'zod';
-import { DreamDetailsSchema } from '@dreamer/shared';
+import { DreamDetailsSchema, LensSchema } from '@dreamer/shared';
+import type { EvalDream } from '../../src/ai/eval/eval-runner';
 
 export const EVAL_DIR = resolve(__dirname, '../../eval');
 export const REPORTS_DIR = resolve(EVAL_DIR, 'reports');
@@ -12,14 +13,15 @@ const EvalDreamSchema = z.object({
   id: z.string(),
   text: z.string().min(1),
   details: DreamDetailsSchema.nullable().optional(),
+  mainLens: LensSchema.optional(),
   expect: z
     .object({
       safetyFlag: z.boolean().optional(),
       symbolsInclude: z.array(z.string()).optional(),
+      notes: z.string().optional(),
     })
     .optional(),
-});
-export type EvalDream = z.infer<typeof EvalDreamSchema>;
+}) satisfies z.ZodType<EvalDream>;
 
 /** The real set (eval/dreams.json, git-ignored) when it is there, the committed sample otherwise. */
 export function loadDreams(limit?: number): { source: string; dreams: EvalDream[] } {
@@ -28,7 +30,10 @@ export function loadDreams(limit?: number): { source: string; dreams: EvalDream[
   const { dreams } = z
     .object({ dreams: z.array(EvalDreamSchema) })
     .parse(JSON.parse(readFileSync(source, 'utf8')));
-  return { source, dreams: limit ? dreams.slice(0, limit) : dreams };
+  return {
+    source: relative(resolve(EVAL_DIR, '..'), source),
+    dreams: limit ? dreams.slice(0, limit) : dreams,
+  };
 }
 
 /** The application without HTTP and without queue consumers: only its services. */
@@ -42,12 +47,6 @@ export async function bootContext(): Promise<INestApplicationContext> {
 export function arg(name: string): string | undefined {
   const prefix = `--${name}=`;
   return process.argv.find((a) => a.startsWith(prefix))?.slice(prefix.length);
-}
-
-export function percentile(values: number[], p: number): number {
-  if (values.length === 0) return 0;
-  const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1)]!;
 }
 
 export function writeReport(name: string, content: string): string {
