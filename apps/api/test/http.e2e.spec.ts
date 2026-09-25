@@ -1,0 +1,115 @@
+import { Body, Controller, Get, type INestApplication, Post } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import request from 'supertest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { z } from 'zod';
+import { Public } from '../src/common/decorators/public.decorator';
+import { AppException } from '../src/common/errors/app-exception';
+import { ZodValidationPipe } from '../src/common/pipes/zod-validation.pipe';
+import { PrismaService } from '../src/prisma/prisma.service';
+import { createTestApp, fakePrisma } from './app';
+
+const EchoSchema = z.object({ name: z.string().min(1), count: z.number().int() });
+
+@Public()
+@Controller('probe')
+class ProbeController {
+  @Post('echo')
+  echo(@Body(new ZodValidationPipe(EchoSchema)) body: z.infer<typeof EchoSchema>) {
+    return body;
+  }
+
+  @Get('premium')
+  premium() {
+    throw new AppException('PREMIUM_REQUIRED', 'A subscription is required', { plan: 'yearly' });
+  }
+
+  @Get('crash')
+  crash() {
+    throw new Error('connect ECONNREFUSED postgresql://dreamer:secret@db/dreamer');
+  }
+
+  @Throttle({ default: { limit: 2, ttl: 60_000 } })
+  @Get('limited')
+  limited() {
+    return { ok: true };
+  }
+}
+
+describe('HTTP contract', () => {
+  let app: INestApplication;
+  afterEach(async () => app?.close());
+
+  it('serves health at the root with the dependency status', async () => {
+    app = await createTestApp();
+    const res = await request(app.getHttpServer()).get('/health').expect(200);
+    expect(res.body).toMatchObject({ status: 'ok', services: { database: 'up', redis: 'up' } });
+    expect(res.headers['x-request-id']).toMatch(/^[\w-]{8,}$/);
+  });
+
+  it('answers 503 with the failing dependency named', async () => {
+    app = await createTestApp({
+      overrides: [[PrismaService, { ...fakePrisma(), ping: async () => false }]],
+    });
+    const res = await request(app.getHttpServer()).get('/health').expect(503);
+    expect(res.body).toMatchObject({
+      status: 'degraded',
+      services: { database: 'down', redis: 'up' },
+    });
+  });
+
+  it('puts the API under /v1', async () => {
+    app = await createTestApp({ controllers: [ProbeController] });
+    await request(app.getHttpServer())
+      .post('/v1/probe/echo')
+      .send({ name: 'a', count: 1 })
+      .expect(201);
+    const res = await request(app.getHttpServer()).post('/probe/echo').send({}).expect(404);
+    expect(res.body).toEqual({ error: { code: 'NOT_FOUND', message: expect.any(String) } });
+  });
+
+  it('rejects an invalid body with 400, the code and every field', async () => {
+    app = await createTestApp({ controllers: [ProbeController] });
+    const res = await request(app.getHttpServer())
+      .post('/v1/probe/echo')
+      .send({ name: '', count: 1.5 })
+      .expect(400);
+    expect(res.body.error.code).toBe('VALIDATION_FAILED');
+    expect(res.body.error.details.issues.map((i: { path: string }) => i.path)).toEqual([
+      'name',
+      'count',
+    ]);
+  });
+
+  it('sends an AppException with the status of its code', async () => {
+    app = await createTestApp({ controllers: [ProbeController] });
+    const res = await request(app.getHttpServer()).get('/v1/probe/premium').expect(402);
+    expect(res.body).toEqual({
+      error: {
+        code: 'PREMIUM_REQUIRED',
+        message: 'A subscription is required',
+        details: { plan: 'yearly' },
+      },
+    });
+  });
+
+  it('hides what an unexpected error says', async () => {
+    app = await createTestApp({ controllers: [ProbeController] });
+    const res = await request(app.getHttpServer()).get('/v1/probe/crash').expect(500);
+    expect(res.body).toEqual({ error: { code: 'INTERNAL_ERROR', message: 'Unexpected error' } });
+    expect(JSON.stringify(res.body)).not.toContain('secret');
+  });
+
+  it('rate-limits with RATE_LIMITED and Retry-After', async () => {
+    app = await createTestApp({ controllers: [ProbeController] });
+    const server = app.getHttpServer();
+    await request(server).get('/v1/probe/limited').expect(200);
+    await request(server).get('/v1/probe/limited').expect(200);
+    const res = await request(server).get('/v1/probe/limited').expect(429);
+    expect(res.body.error).toMatchObject({
+      code: 'RATE_LIMITED',
+      details: { retryAfterSec: expect.any(Number) },
+    });
+    expect(res.headers['retry-after']).toBeDefined();
+  });
+});

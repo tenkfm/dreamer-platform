@@ -1,0 +1,136 @@
+import { z } from 'zod';
+
+/*
+  Single source of truth for runtime configuration (names: docs/01-decisions).
+
+  Third-party credentials are optional so the stack boots locally without them:
+  the client that needs a missing key stays dormant - mocked - and says so once
+  (`AppConfigService.warnIfMissing`). What must never be missing in production
+  is checked below, so a misconfigured deploy refuses to start instead of
+  running half-armed.
+*/
+
+const flag = z
+  .enum(['true', 'false'])
+  .default('true')
+  .transform((value) => value === 'true');
+
+/** Blank means "not set" - an empty line in .env must not count as a value. */
+const optional = z.string().trim().default('');
+
+const positiveInt = (fallback: number) => z.coerce.number().int().positive().default(fallback);
+
+/** "15m", "60d", "3600s" - the JWT TTL format. */
+const duration = z.string().regex(/^\d+[smhd]$/, 'Use a number with s, m, h or d, e.g. 15m');
+
+export const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: positiveInt(3100),
+    APP_URL: z.string().url().default('http://localhost:3100'),
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .default('info'),
+    /**
+     * Whether this process also consumes the queues. True locally and in tests;
+     * production runs the same image twice - api (false) and one worker (true) -
+     * because a second consumer would run every repeatable job twice.
+     */
+    RUN_WORKERS: flag,
+
+    DATABASE_URL: z.string().min(1),
+    DIRECT_URL: optional,
+    REDIS_URL: z.string().min(1).default('redis://localhost:57379'),
+    QUEUE_PREFIX: z.string().min(1).default('dreamer'),
+
+    JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
+    JWT_ACCESS_TTL: duration.default('15m'),
+    JWT_REFRESH_TTL: duration.default('60d'),
+    APPLE_TEAM_ID: optional,
+    APPLE_BUNDLE_ID: z.string().default('com.braincode.dreamer'),
+    APPLE_SIWA_KEY_ID: optional,
+    APPLE_SIWA_PRIVATE_KEY: optional,
+
+    APNS_KEY_ID: optional,
+    APNS_PRIVATE_KEY: optional,
+    APNS_ENV: z.enum(['sandbox', 'production']).default('sandbox'),
+
+    RESEND_API_KEY: optional,
+    RESEND_FROM_EMAIL: optional,
+
+    R2_ACCOUNT_ID: optional,
+    R2_ACCESS_KEY_ID: optional,
+    R2_SECRET_ACCESS_KEY: optional,
+    R2_BUCKET: z.string().default('dreamer-media-dev'),
+    R2_ENDPOINT: optional,
+    R2_PUBLIC_BASE_URL: optional,
+    R2_SIGNED_URL_TTL_SECONDS: positiveInt(3600),
+
+    KIE_API_KEY: optional,
+    KIE_BASE_URL: z.string().default('https://api.kie.ai'),
+    KIE_LLM_BASE_URL: optional,
+    KIE_LLM_MODEL: optional,
+    KIE_IMAGE_MODEL: optional,
+    KIE_TTS_MODEL: z.string().default('elevenlabs/text-to-speech-multilingual-v2'),
+    KIE_VIDEO_MODEL: optional,
+    KIE_CALLBACK_URL: optional,
+    KIE_CALLBACK_SECRET: optional,
+    GOOGLE_AI_STUDIO_API_KEY: optional,
+    GEMINI_FALLBACK_MODEL: optional,
+    ELEVENLABS_API_KEY: optional,
+    ELEVENLABS_VOICE_ID: optional,
+    STT_MODEL: optional,
+
+    REVENUECAT_SECRET_API_KEY: optional,
+    REVENUECAT_WEBHOOK_AUTH: optional,
+
+    POSTHOG_KEY: optional,
+    POSTHOG_HOST: z.string().default('https://eu.i.posthog.com'),
+
+    /** 32 bytes, base64 - AES-256-GCM key for dream texts and notes at rest. */
+    ENCRYPTION_KEY: optional,
+
+    ADMIN_SESSION_SECRET: optional,
+    ADMIN_BASIC_AUTH_USER: optional,
+    ADMIN_BASIC_AUTH_PASSWORD: optional,
+
+    ALERTS_TELEGRAM_BOT_TOKEN: optional,
+    ALERTS_TELEGRAM_CHAT_ID: optional,
+
+    AI_LIMIT_INTERPRETATIONS_PER_DAY: positiveInt(10),
+    AI_LIMIT_IMAGE_REGEN_PER_DAY: positiveInt(3),
+    AI_LIMIT_TTS_ALT_PER_DAY: positiveInt(10),
+  })
+  .superRefine((env, ctx) => {
+    if (env.NODE_ENV !== 'production') return;
+    // Secrets without which production would be insecure rather than merely degraded.
+    const required = [
+      'DIRECT_URL',
+      'ENCRYPTION_KEY',
+      'KIE_CALLBACK_SECRET',
+      'REVENUECAT_WEBHOOK_AUTH',
+      'ADMIN_SESSION_SECRET',
+    ] as const;
+    for (const key of required) {
+      if (!env[key]) {
+        ctx.addIssue({ code: 'custom', path: [key], message: `${key} is required in production` });
+      }
+    }
+  });
+
+export type Env = z.infer<typeof envSchema>;
+
+/**
+ * Nest's `validate` hook: returns the parsed env or throws with every problem
+ * at once. Values are never echoed - only which variable is wrong and why.
+ */
+export function validateEnv(raw: Record<string, unknown>): Env {
+  const result = envSchema.safeParse(raw);
+  if (!result.success) {
+    const problems = result.error.issues
+      .map((issue) => `  - ${issue.path.join('.') || '(root)'}: ${issue.message}`)
+      .join('\n');
+    throw new Error(`Invalid environment configuration:\n${problems}`);
+  }
+  return result.data;
+}

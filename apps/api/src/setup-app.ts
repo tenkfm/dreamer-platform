@@ -1,0 +1,22 @@
+import { RequestMethod } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import helmet from 'helmet';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+
+/** Everything below `/v1`; health stays at the root, where probes expect it. */
+export const API_PREFIX = 'v1';
+
+/**
+ * Wiring shared by main.ts and the e2e tests, so the app under test is the app
+ * that ships: prefix, error shape, security headers, proxy trust.
+ */
+export function setupApp(app: NestExpressApplication): void {
+  app.setGlobalPrefix(API_PREFIX, { exclude: [{ path: 'health', method: RequestMethod.GET }] });
+  app.useGlobalFilters(new AllExceptionsFilter());
+  app.use(helmet());
+  // One hop: the edge nginx. Without it every request looks like it came from
+  // the proxy, and per-IP rate limits would throttle all users as one.
+  app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+  app.enableShutdownHooks();
+}

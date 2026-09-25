@@ -1,0 +1,60 @@
+import { Controller, type INestApplication, type Provider, type Type } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Test } from '@nestjs/testing';
+import { AppModule } from '../src/app.module';
+import { PrismaService } from '../src/prisma/prisma.service';
+import { RedisService } from '../src/redis/redis.service';
+import { setupApp } from '../src/setup-app';
+
+export interface TestAppOptions {
+  /** Extra controllers mounted for the test (e.g. a probe that throws). */
+  controllers?: Type[];
+  /** Provider overrides: `[[PrismaService, fake]]`. */
+  overrides?: Array<[unknown, unknown]>;
+  providers?: Provider[];
+  /** Keep the real Prisma and Redis (integration tests against the dev stack). */
+  real?: boolean;
+}
+
+/** Stand-ins for the two connections, so an HTTP-level test needs no infrastructure. */
+export const fakePrisma = () => ({
+  ping: async () => true,
+  $connect: async () => undefined,
+  $disconnect: async () => undefined,
+});
+export const fakeRedis = () => ({
+  ping: async () => true,
+  createConnection: () => ({}),
+  client: {},
+  onModuleDestroy: async () => undefined,
+});
+
+/**
+ * The real AppModule, wired exactly like main.ts (`setupApp`), with the
+ * infrastructure swapped for fakes unless asked otherwise.
+ */
+export async function createTestApp(options: TestAppOptions = {}): Promise<INestApplication> {
+  @Controller()
+  class NoopController {}
+
+  let builder = Test.createTestingModule({
+    imports: [AppModule],
+    controllers: options.controllers ?? [NoopController],
+    providers: options.providers ?? [],
+  });
+  if (!options.real) {
+    builder = builder
+      .overrideProvider(PrismaService)
+      .useValue(fakePrisma())
+      .overrideProvider(RedisService)
+      .useValue(fakeRedis());
+  }
+  for (const [token, value] of options.overrides ?? []) {
+    builder = builder.overrideProvider(token).useValue(value);
+  }
+  const module = await builder.compile();
+  const app = module.createNestApplication<NestExpressApplication>({ logger: false });
+  setupApp(app);
+  await app.init();
+  return app;
+}

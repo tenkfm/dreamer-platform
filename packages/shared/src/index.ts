@@ -6,3 +6,4 @@ export * from './access';
 export * from './lens';
 export * from './insights';
 export * from './library';
+export * from './api';
