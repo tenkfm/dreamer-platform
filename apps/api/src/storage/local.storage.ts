@@ -62,4 +62,7 @@ export class LocalStorage implements ObjectStorage {
   async presignPut(key: string) {
     return `${this.publicBase}/dev/media/${key}`;
   }
+  async presignGet(key: string) {
+    return `${this.publicBase}/dev/media/${key}`;
+  }
 }

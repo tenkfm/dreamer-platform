@@ -11,8 +11,13 @@ export interface ObjectStorage {
   list(prefix: string): Promise<string[]>;
   /** A URL the app can GET (public base URL, or a signed one). */
   url(key: string): Promise<string>;
-  /** A URL the app can PUT an upload to, valid `ttlSec`. */
-  presignPut(key: string, contentType: string, ttlSec: number): Promise<string>;
+  /**
+   * A URL the app can PUT an upload to, valid `ttlSec`. With `sizeBytes` the
+   * length is part of the signature: a bigger file is refused by the store.
+   */
+  presignPut(key: string, contentType: string, ttlSec: number, sizeBytes?: number): Promise<string>;
+  /** A short-lived signed GET, even when the bucket has a public domain (private files). */
+  presignGet(key: string, ttlSec: number): Promise<string>;
 }
 
 export const OBJECT_STORAGE = Symbol('OBJECT_STORAGE');

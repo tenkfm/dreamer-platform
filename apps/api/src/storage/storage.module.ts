@@ -8,9 +8,11 @@ import {
   Module,
   NotFoundException,
   Param,
+  Put,
+  Req,
   Res,
 } from '@nestjs/common';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { Public } from '../common/decorators/public.decorator';
 import { AppConfigService } from '../config/app-config.service';
 import { LocalStorage } from './local.storage';
@@ -25,6 +27,21 @@ import { R2Storage } from './r2.storage';
 @Controller('dev/media')
 export class DevMediaController {
   constructor(@Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage) {}
+
+  /** The local stand-in of a presigned PUT (recordings uploaded by the app in development). */
+  @Put('*path')
+  async upload(
+    @Param('path') path: string[] | string,
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<void> {
+    if (!(this.storage instanceof LocalStorage)) throw new NotFoundException();
+    const chunks: Buffer[] = [];
+    for await (const chunk of req) chunks.push(chunk as Buffer);
+    const key = Array.isArray(path) ? path.join('/') : path;
+    await this.storage.put(key, Buffer.concat(chunks));
+    res.status(200).end();
+  }
 
   @Get('*path')
   async file(@Param('path') path: string[] | string, @Res() res: Response): Promise<void> {

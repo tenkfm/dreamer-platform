@@ -139,6 +139,10 @@ export class HttpKieClient implements KieClient {
   }
 }
 
+/** What the mock hears in any recording. */
+export const MOCK_TRANSCRIPT =
+  'I was walking through a quiet forest at night and every tree was glowing softly.';
+
 /** A calm reading pace: about 2.6 words a second. */
 const secondsOf = (text: string) => Math.max(1, text.split(/\s+/).length / 2.6);
 
@@ -164,6 +168,15 @@ export class MockKieClient implements KieClient {
   }
 
   async getTask(taskId: string): Promise<KieTaskInfo> {
+    if (typeof this.tasks.get(taskId)?.input.audio_url === 'string')
+      return {
+        taskId,
+        state: 'success',
+        resultUrls: [],
+        result: { text: MOCK_TRANSCRIPT },
+        failCode: null,
+        failMsg: null,
+      };
     const text = this.voiceText(taskId);
     return {
       taskId,

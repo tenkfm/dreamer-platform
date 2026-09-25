@@ -537,6 +537,8 @@ export const ENDPOINTS: Endpoint[] = [
     operationId: 'recordingUploadUrl',
     tag: 'Recordings',
     summary: 'Presigned URL to upload the audio of a dream',
+    description:
+      'Only when on-device recognition gave no text. PUT the file to `uploadUrl` within 10 minutes with the same Content-Type and exactly `sizeBytes` bytes (the length is signed), then call transcribe.',
     auth: 'bearer',
     attested: true,
     body: 'RecordingUploadRequest',
@@ -550,11 +552,13 @@ export const ENDPOINTS: Endpoint[] = [
     operationId: 'transcribeRecording',
     tag: 'Recordings',
     summary: 'Transcribe an uploaded recording (the audio is deleted right after)',
+    description:
+      'Waits for the text (usually a few seconds, at most ~25). The audio is deleted as soon as it is heard, whatever the outcome - a second call is 404. PROVIDER_UNAVAILABLE: let the user type the dream. At most 20 a day per user (429).',
     auth: 'bearer',
     attested: true,
     params: IdParams,
     responses: { 200: ok('Transcript', examples.transcript) },
-    errors: ['NOT_FOUND', 'PROVIDER_UNAVAILABLE', 'LIMIT_REACHED'],
+    errors: ['NOT_FOUND', 'PROVIDER_UNAVAILABLE'],
   },
 
   // ---------- Insights ----------

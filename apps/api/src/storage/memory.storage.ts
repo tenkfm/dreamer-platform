@@ -29,4 +29,7 @@ export class MemoryStorage implements ObjectStorage {
   async presignPut(key: string) {
     return `${this.baseUrl}/upload/${key}?signature=test`;
   }
+  async presignGet(key: string) {
+    return `${this.baseUrl}/${key}?signature=test`;
+  }
 }

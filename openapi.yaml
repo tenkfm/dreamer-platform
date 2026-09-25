@@ -2034,6 +2034,7 @@ paths:
       tags:
         - Recordings
       summary: Presigned URL to upload the audio of a dream
+      description: Only when on-device recognition gave no text. PUT the file to `uploadUrl` within 10 minutes with the same Content-Type and exactly `sizeBytes` bytes (the length is signed), then call transcribe.
       security:
         - bearer: []
       parameters:
@@ -2109,6 +2110,7 @@ paths:
       tags:
         - Recordings
       summary: Transcribe an uploaded recording (the audio is deleted right after)
+      description: "Waits for the text (usually a few seconds, at most ~25). The audio is deleted as soon as it is heard, whatever the outcome - a second call is 404. PROVIDER_UNAVAILABLE: let the user type the dream. At most 20 a day per user (429)."
       security:
         - bearer: []
       parameters:
@@ -2165,7 +2167,7 @@ paths:
                   code: NOT_FOUND
                   message: See the code
         "429":
-          description: "Error: RATE_LIMITED, LIMIT_REACHED"
+          description: "Error: RATE_LIMITED"
           content:
             application/json:
               schema:

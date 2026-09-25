@@ -98,13 +98,22 @@ export class R2Storage implements ObjectStorage {
     });
   }
 
-  async presignPut(key: string, contentType: string, ttlSec: number) {
+  async presignPut(key: string, contentType: string, ttlSec: number, sizeBytes?: number) {
     return getSignedUrl(
       this.s3,
-      new PutObjectCommand({ Bucket: this.options.bucket, Key: key, ContentType: contentType }),
-      {
-        expiresIn: ttlSec,
-      },
+      new PutObjectCommand({
+        Bucket: this.options.bucket,
+        Key: key,
+        ContentType: contentType,
+        ...(sizeBytes ? { ContentLength: sizeBytes } : {}),
+      }),
+      { expiresIn: ttlSec },
     );
+  }
+
+  async presignGet(key: string, ttlSec: number) {
+    return getSignedUrl(this.s3, new GetObjectCommand({ Bucket: this.options.bucket, Key: key }), {
+      expiresIn: ttlSec,
+    });
   }
 }
