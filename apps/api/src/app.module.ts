@@ -10,7 +10,9 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RateLimitModule } from './common/rate-limit/rate-limit.module';
 import { AppConfigModule } from './config/app-config.module';
 import { CryptoModule } from './crypto/crypto.module';
+import { DreamsModule } from './dreams/dreams.module';
 import { EmailModule } from './email/email.module';
+import { InterpretationModule } from './interpretation/interpretation.module';
 import { IntegrationsModule } from './integrations/integrations.module';
 import { StorageModule } from './storage/storage.module';
 import { HealthModule } from './health/health.module';
@@ -38,6 +40,8 @@ import { UsersModule } from './users/users.module';
     AuthModule,
     UsersModule,
     AccountModule,
+    DreamsModule,
+    InterpretationModule,
     HealthModule,
   ],
   // Order matters: throttle first (cheap, and it protects the guard's own DB lookup).

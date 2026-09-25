@@ -135,8 +135,17 @@ export type DreamStatusResponse = z.infer<typeof DreamStatusResponseSchema>;
 export const DreamEventSchema = z.discriminatedUnion('type', [
   /** A step of the Analysis screen completed. */
   z.object({ type: z.literal('step'), analysisStep: AnalysisStepSchema }),
-  /** Text of the main lens as it is written (first text in <= 8 s). */
-  z.object({ type: z.literal('text'), lens: LensSchema, delta: z.string() }),
+  /**
+   * Text of the main lens as it is written (first text in <= 8 s). Append each
+   * delta; `reset: true` means "discard what you have" (the writer switched to
+   * the fallback provider midway) and comes with an empty delta.
+   */
+  z.object({
+    type: z.literal('text'),
+    lens: LensSchema,
+    delta: z.string(),
+    reset: z.boolean().optional(),
+  }),
   /** Done: the full dream. */
   z.object({ type: z.literal('ready'), dream: DreamDetailSchema }),
   z.object({ type: z.literal('error'), code: ApiErrorCodeSchema, message: z.string() }),

@@ -105,6 +105,15 @@ export const envSchema = z
     LLM_REASONING_EFFORT: z.enum(['none', 'minimal', 'low', 'medium', 'high']).default('low'),
     /** One LLM call; past it the call counts as failed and the fallback takes over. */
     LLM_TIMEOUT_MS: positiveInt(25_000),
+    /**
+     * Stream the main lens with a separate call while the full interpretation
+     * is written (first text on screen in seconds). Off: one call, no text
+     * events before `ready`. docs/ai.md records which was measured faster.
+     */
+    LLM_STREAM_MAIN_LENS: z
+      .enum(['true', 'false'])
+      .default('true')
+      .transform((value) => value === 'true'),
     /** Prompt files in apps/api/prompts/<name>/<version>.md - a new version needs no code change. */
     PROMPT_VERSION_INTERPRET: z
       .string()

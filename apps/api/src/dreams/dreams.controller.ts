@@ -1,0 +1,56 @@
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Res } from '@nestjs/common';
+import {
+  CreateDreamSchema,
+  type CreateDream,
+  type DreamDetail,
+  type DreamStatusResponse,
+} from '@dreamer/shared';
+import type { Response } from 'express';
+import { CurrentUser, type AuthUser } from '../common/decorators/current-user.decorator';
+import { AppException } from '../common/errors/app-exception';
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+import { DreamsService } from './dreams.service';
+
+/** A malformed id is a 404 for the app, not a validation error it could act on. */
+export const DreamId = new ParseUUIDPipe({
+  exceptionFactory: () => new AppException('NOT_FOUND', 'Dream not found'),
+});
+
+@Controller('dreams')
+export class DreamsController {
+  constructor(private readonly dreams: DreamsService) {}
+
+  /** 201 when created, 200 when this clientId was already sent. */
+  @Post()
+  async create(
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodValidationPipe(CreateDreamSchema)) body: CreateDream,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<DreamDetail> {
+    const { dream, created } = await this.dreams.create(user.id, body);
+    res.status(created ? 201 : 200);
+    return dream;
+  }
+
+  @Get(':id')
+  get(@CurrentUser() user: AuthUser, @Param('id', DreamId) id: string): Promise<DreamDetail> {
+    return this.dreams.detail(user.id, id);
+  }
+
+  @Get(':id/status')
+  status(
+    @CurrentUser() user: AuthUser,
+    @Param('id', DreamId) id: string,
+  ): Promise<DreamStatusResponse> {
+    return this.dreams.status(user.id, id);
+  }
+
+  @Post(':id/retry')
+  @HttpCode(202)
+  retry(
+    @CurrentUser() user: AuthUser,
+    @Param('id', DreamId) id: string,
+  ): Promise<DreamStatusResponse> {
+    return this.dreams.retry(user.id, id);
+  }
+}
