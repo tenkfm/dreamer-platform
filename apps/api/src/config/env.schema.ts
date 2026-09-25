@@ -145,6 +145,8 @@ export const envSchema = z
       }),
     ELEVENLABS_API_KEY: optional,
     ELEVENLABS_VOICE_ID: optional,
+    ELEVENLABS_BASE_URL: z.string().default('https://api.elevenlabs.io/v1'),
+    ELEVENLABS_MODEL: z.string().default('eleven_multilingual_v2'),
     STT_MODEL: optional,
 
     REVENUECAT_SECRET_API_KEY: optional,

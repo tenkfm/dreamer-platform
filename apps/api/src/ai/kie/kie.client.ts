@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
+import { evenAlignment, silentMp3 } from '../../voice/timings';
 
 export type KieState = 'pending' | 'success' | 'fail';
 
@@ -138,6 +139,9 @@ export class HttpKieClient implements KieClient {
   }
 }
 
+/** A calm reading pace: about 2.6 words a second. */
+const secondsOf = (text: string) => Math.max(1, text.split(/\s+/).length / 2.6);
+
 /** Morning-sky palettes for the stand-in images (brand colours of the design). */
 const SKIES = [
   ['#f6d5e5', '#c9d8f2', '#fbe7c6'],
@@ -160,17 +164,29 @@ export class MockKieClient implements KieClient {
   }
 
   async getTask(taskId: string): Promise<KieTaskInfo> {
+    const text = this.voiceText(taskId);
     return {
       taskId,
       state: 'success',
       resultUrls: [`mock://${taskId}`],
-      result: {},
+      // A voice-over comes with its timestamps, as ElevenLabs' do.
+      result: text === null ? {} : { alignment: evenAlignment(text, secondsOf(text)) },
       failCode: null,
       failMsg: null,
     };
   }
 
+  /** The text of a voice-over task, null for any other kind. */
+  private voiceText(taskId: string): string | null {
+    const task = this.tasks.get(taskId);
+    return task && typeof task.input.text === 'string' && !('prompt' in task.input)
+      ? task.input.text
+      : null;
+  }
+
   async download(url: string): Promise<{ body: Buffer; contentType: string }> {
+    const text = this.voiceText(url.replace('mock://', ''));
+    if (text !== null) return { body: silentMp3(secondsOf(text)), contentType: 'audio/mpeg' };
     const seed = [...url].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
     const [top, middle, bottom] = SKIES[seed % SKIES.length]!;
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">
