@@ -3,6 +3,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { DEFAULT_THROTTLE } from './common/throttle';
 import { AccountModule } from './account/account.module';
+import { AiModule } from './ai/ai.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
@@ -32,6 +33,7 @@ import { UsersModule } from './users/users.module';
     EmailModule,
     StorageModule,
     IntegrationsModule,
+    AiModule,
     RateLimitModule,
     AuthModule,
     UsersModule,

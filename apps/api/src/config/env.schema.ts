@@ -10,6 +10,20 @@ import { z } from 'zod';
   running half-armed.
 */
 
+export const AiPricesSchema = z.object({
+  models: z
+    .record(
+      z.string(),
+      z.object({ inputPerMTok: z.number().min(0), outputPerMTok: z.number().min(0) }),
+    )
+    .default({}),
+  /** USD per kie.ai credit (images, voice, and LLM calls that report credits). */
+  kieCreditUsd: z.number().min(0).optional(),
+  /** Flat USD per call, for providers that bill per request (keyed by model). */
+  perCall: z.record(z.string(), z.number().min(0)).default({}),
+});
+export type AiPrices = z.infer<typeof AiPricesSchema>;
+
 const flag = z
   .enum(['true', 'false'])
   .default('true')
@@ -80,8 +94,36 @@ export const envSchema = z
     KIE_VIDEO_MODEL: optional,
     KIE_CALLBACK_URL: optional,
     KIE_CALLBACK_SECRET: optional,
+    /** kie.ai has no response_format for Gemini: `tools` (tool calling) or `json` (JSON in the prompt + zod). */
+    KIE_LLM_STRUCTURED: z.enum(['tools', 'json']).default('tools'),
     GOOGLE_AI_STUDIO_API_KEY: optional,
+    GOOGLE_AI_STUDIO_BASE_URL: z
+      .string()
+      .default('https://generativelanguage.googleapis.com/v1beta/openai/'),
     GEMINI_FALLBACK_MODEL: optional,
+    /** Passed to both providers; tuned against latency on the eval (docs/ai.md). */
+    LLM_REASONING_EFFORT: z.enum(['none', 'minimal', 'low', 'medium', 'high']).default('low'),
+    /** One LLM call; past it the call counts as failed and the fallback takes over. */
+    LLM_TIMEOUT_MS: positiveInt(25_000),
+    /**
+     * Prices, JSON: { "models": { "<model>": { "inputPerMTok": 0.3, "outputPerMTok": 2.5 } },
+     * "kieCreditUsd": 0.005 }. Costs come from here only - never hardcoded.
+     */
+    AI_PRICES: z
+      .string()
+      .default('{}')
+      .transform((raw, ctx) => {
+        try {
+          return AiPricesSchema.parse(JSON.parse(raw));
+        } catch {
+          ctx.addIssue({
+            code: 'custom',
+            message:
+              'AI_PRICES must be JSON: { models: { <model>: { inputPerMTok, outputPerMTok } }, kieCreditUsd }',
+          });
+          return z.NEVER;
+        }
+      }),
     ELEVENLABS_API_KEY: optional,
     ELEVENLABS_VOICE_ID: optional,
     STT_MODEL: optional,
