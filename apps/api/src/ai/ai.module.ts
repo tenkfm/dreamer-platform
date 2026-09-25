@@ -5,6 +5,7 @@ import { LLM_PROVIDERS, LlmService } from './llm/llm.service';
 import type { LlmProvider } from './llm/llm.types';
 import { MockLlmProvider } from './llm/mock.provider';
 import { OpenAiCompatibleProvider } from './llm/openai-compatible.provider';
+import { PromptService } from './prompts/prompt.service';
 
 /**
  * Providers in order: kie.ai (primary), Google AI Studio (fallback). Whatever
@@ -60,8 +61,9 @@ export function llmProviders(config: AppConfigService): LlmProvider[] {
   providers: [
     AiUsageService,
     LlmService,
+    PromptService,
     { provide: LLM_PROVIDERS, inject: [AppConfigService], useFactory: llmProviders },
   ],
-  exports: [AiUsageService, LlmService],
+  exports: [AiUsageService, LlmService, PromptService],
 })
 export class AiModule {}

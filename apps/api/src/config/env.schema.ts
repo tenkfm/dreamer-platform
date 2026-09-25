@@ -105,6 +105,11 @@ export const envSchema = z
     LLM_REASONING_EFFORT: z.enum(['none', 'minimal', 'low', 'medium', 'high']).default('low'),
     /** One LLM call; past it the call counts as failed and the fallback takes over. */
     LLM_TIMEOUT_MS: positiveInt(25_000),
+    /** Prompt files in apps/api/prompts/<name>/<version>.md - a new version needs no code change. */
+    PROMPT_VERSION_INTERPRET: z
+      .string()
+      .regex(/^[\w.-]+$/)
+      .default('v1'),
     /**
      * Prices, JSON: { "models": { "<model>": { "inputPerMTok": 0.3, "outputPerMTok": 2.5 } },
      * "kieCreditUsd": 0.005 }. Costs come from here only - never hardcoded.
