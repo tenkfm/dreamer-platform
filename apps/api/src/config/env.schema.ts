@@ -28,6 +28,11 @@ export const envSchema = z
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: positiveInt(3100),
     APP_URL: z.string().url().default('http://localhost:3100'),
+    /**
+     * Base of the universal links that open the app (email sign-in). The
+     * apple-app-site-association file must be served from this host.
+     */
+    APP_LINK_BASE_URL: z.string().url().default('http://localhost:3100'),
     LOG_LEVEL: z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
       .default('info'),
@@ -86,6 +91,9 @@ export const envSchema = z
 
     POSTHOG_KEY: optional,
     POSTHOG_HOST: z.string().default('https://eu.i.posthog.com'),
+    /** Personal API key + project id: only for deleting a person on account deletion (GDPR). */
+    POSTHOG_PERSONAL_API_KEY: optional,
+    POSTHOG_PROJECT_ID: optional,
 
     /** 32 bytes, base64 - AES-256-GCM key for dream texts and notes at rest. */
     ENCRYPTION_KEY: optional,

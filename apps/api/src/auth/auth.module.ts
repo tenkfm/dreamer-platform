@@ -5,7 +5,9 @@ import { AccountsService } from './accounts.service';
 import { AppleAuthClient } from './apple/apple-auth.client';
 import { AppleIdentityVerifier, appleJwksProvider } from './apple/apple-identity.verifier';
 import { AuthController } from './auth.controller';
+import { MagicLinkService } from './magic-link.service';
 import { TokenService } from './token.service';
+import { UniversalLinksController } from './universal-links.controller';
 
 @Module({
   imports: [
@@ -18,10 +20,11 @@ import { TokenService } from './token.service';
       }),
     }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, UniversalLinksController],
   providers: [
     TokenService,
     AccountsService,
+    MagicLinkService,
     AppleIdentityVerifier,
     appleJwksProvider,
     AppleAuthClient,

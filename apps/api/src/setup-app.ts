@@ -11,7 +11,14 @@ export const API_PREFIX = 'v1';
  * that ships: prefix, error shape, security headers, proxy trust.
  */
 export function setupApp(app: NestExpressApplication): void {
-  app.setGlobalPrefix(API_PREFIX, { exclude: [{ path: 'health', method: RequestMethod.GET }] });
+  app.setGlobalPrefix(API_PREFIX, {
+    exclude: [
+      { path: 'health', method: RequestMethod.GET },
+      // Universal links: Apple and browsers look for these at the root.
+      { path: '.well-known/apple-app-site-association', method: RequestMethod.GET },
+      { path: 'auth/verify', method: RequestMethod.GET },
+    ],
+  });
   app.useGlobalFilters(new AllExceptionsFilter());
   app.use(helmet());
   // One hop: the edge nginx. Without it every request looks like it came from

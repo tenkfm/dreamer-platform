@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module';
 import { RateLimitModule } from './common/rate-limit/rate-limit.module';
 import { AppConfigModule } from './config/app-config.module';
 import { CryptoModule } from './crypto/crypto.module';
+import { EmailModule } from './email/email.module';
 import { HealthModule } from './health/health.module';
 import { LoggingModule } from './logging/logging.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -23,6 +24,7 @@ import { RedisModule } from './redis/redis.module';
     QueueModule,
     AnalyticsModule,
     CryptoModule,
+    EmailModule,
     RateLimitModule,
     AuthModule,
     HealthModule,

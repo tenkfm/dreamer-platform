@@ -16,3 +16,16 @@ export function realRedis(overrides: Record<string, unknown> = {}) {
   const config = { get: (key: string) => values[key] } as unknown as AppConfigService;
   return { config, redis: new RedisService(config) };
 }
+
+/** Empties the test Redis database (db 1 - see test/setup.ts). Refuses any other. */
+export async function resetRedis(): Promise<void> {
+  const url = process.env.REDIS_URL ?? '';
+  if (!/\/1$/.test(url)) throw new Error(`Refusing to flush a non-test Redis database: ${url}`);
+  const { Redis } = await import('ioredis');
+  const client = new Redis(url, { maxRetriesPerRequest: 1 });
+  try {
+    await client.flushdb();
+  } finally {
+    client.disconnect();
+  }
+}
