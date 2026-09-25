@@ -101,3 +101,20 @@ under 300 ms (the whole HTTP request, local Postgres).
 Note for BE-10.2 (encryption at rest): the search vector holds the dream's words (stemmed) in
 the clear. Encrypting `text` at the application level keeps search working only while this
 column stays; the choice is recorded there.
+
+## Insights (BE-05.4)
+
+`GET /v1/insights/week` (Home strip), `/morning` (Home: "Stairs appeared in 3 of your dreams this
+week.", JSON `null` without a pattern), `/month?month=YYYY-MM` (Journal card, default the
+current month, a future one is 400).
+
+- Rules in `@dreamer/shared` (`insight-rules.ts`, `calendar.ts`), in the user's time zone
+  (`profiles.timezone`): Monday-first weeks, a symbol counts once per dream, a morning insight
+  needs 2+ dreams of the week, ties go to the symbol seen most recently. A test keeps them in
+  agreement with the web demo's rules (`@dreamer/shared/web`).
+- Symbols are counted by a canonical keyword (`canonicalSymbol`: lower case, aliases such as
+  staircase -> stairs), applied when the interpretation is saved and again when counting.
+- Cached in Redis for up to an hour under a key with a per-user version, the zone and the
+  user's current day. A new, interpreted or deleted dream bumps the version
+  (`InsightsService.invalidate`), so a stale answer is never served; a cached answer takes a
+  few milliseconds.

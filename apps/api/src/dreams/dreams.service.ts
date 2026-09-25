@@ -12,6 +12,7 @@ import {
 import { AiLimitsService } from '../ai/limits/ai-limits.service';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { AppException, notFound } from '../common/errors/app-exception';
+import { InsightsService } from '../insights/insights.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { QUEUE } from '../queue/queue.constants';
 import { QueueService } from '../queue/queue.service';
@@ -43,6 +44,7 @@ export class DreamsService {
     private readonly analytics: AnalyticsService,
     private readonly limits: AiLimitsService,
     private readonly paywall: PaywallService,
+    private readonly insights: InsightsService,
     @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
   ) {}
 
@@ -83,6 +85,7 @@ export class DreamsService {
       });
       dreamId = dream.id;
       await reindexDream(this.prisma, dreamId);
+      await this.insights.invalidate(userId);
     } catch (error) {
       // Two identical POSTs in flight: the other one created it.
       await this.limits.refund(userId, 'interpretations_per_day');
@@ -189,6 +192,7 @@ export class DreamsService {
   async remove(userId: string, dreamId: string): Promise<void> {
     const { count } = await this.prisma.dream.deleteMany({ where: { id: dreamId, userId } });
     if (count === 0) throw notFound('Dream');
+    await this.insights.invalidate(userId);
     await this.queue.add<DeletePrefixJob>(
       QUEUE.CLEANUP,
       DELETE_PREFIX_JOB,

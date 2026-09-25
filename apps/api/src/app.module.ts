@@ -13,6 +13,7 @@ import { CryptoModule } from './crypto/crypto.module';
 import { DreamsModule } from './dreams/dreams.module';
 import { EmailModule } from './email/email.module';
 import { ImagesModule } from './images/images.module';
+import { InsightsModule } from './insights/insights.module';
 import { InterpretationModule } from './interpretation/interpretation.module';
 import { IntegrationsModule } from './integrations/integrations.module';
 import { ShareModule } from './share/share.module';
@@ -48,6 +49,7 @@ import { VoiceModule } from './voice/voice.module';
     AccountModule,
     DreamsModule,
     InterpretationModule,
+    InsightsModule,
     ImagesModule,
     ShareModule,
     VoiceModule,

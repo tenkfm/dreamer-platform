@@ -8,6 +8,8 @@ export * from './dreams';
 export * from './profile';
 export * from './auth';
 export * from './insights';
+export * from './calendar';
+export * from './insight-rules';
 export * from './library';
 export * from './subscription';
 export * from './revenuecat';

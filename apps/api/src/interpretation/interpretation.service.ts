@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { Lens } from '@prisma/client';
 import {
+  canonicalSymbol,
   INTERPRETATION_SCHEMA_VERSION,
   InterpretationContentSchema,
   interpretationQuality,
@@ -18,6 +19,7 @@ import { AppConfigService } from '../config/app-config.service';
 import { DreamEventsService } from '../dreams/dream-events.service';
 import { DreamsService } from '../dreams/dreams.service';
 import { reindexDream } from '../dreams/dream-search';
+import { InsightsService } from '../insights/insights.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { QUEUE } from '../queue/queue.constants';
 import { QueueService } from '../queue/queue.service';
@@ -58,6 +60,7 @@ export class InterpretationService {
     private readonly redis: RedisService,
     private readonly analytics: AnalyticsService,
     private readonly config: AppConfigService,
+    private readonly insights: InsightsService,
   ) {}
 
   private async setStep(dreamId: string, step: number): Promise<void> {
@@ -195,7 +198,13 @@ export class InterpretationService {
         }),
         this.prisma.dreamSymbol.deleteMany({ where: { dreamId } }),
         this.prisma.dreamSymbol.createMany({
-          data: content.symbols.map((s, position) => ({ dreamId, position, ...s })),
+          // Keywords in one canonical form, so patterns across dreams add up.
+          data: content.symbols.map((s, position) => ({
+            dreamId,
+            position,
+            ...s,
+            keyword: canonicalSymbol(s.keyword),
+          })),
         }),
         this.prisma.dream.update({
           where: { id: dreamId },
@@ -205,6 +214,7 @@ export class InterpretationService {
         reindexDream(this.prisma, dreamId),
       ]);
       timers.forEach(clearTimeout);
+      await this.insights.invalidate(dream.userId);
       await this.events.publish(dreamId, { type: 'step', analysisStep: 4 });
       await this.events.publish(dreamId, {
         type: 'ready',
