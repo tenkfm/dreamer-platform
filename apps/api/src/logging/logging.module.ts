@@ -30,14 +30,20 @@ export const REDACTED_PATHS = [
   '*.identityToken',
 ];
 
+/**
+ * Tests only: where log lines go and at which level, to read them back and
+ * prove no personal content is written (BE-10.5). Unset in the app.
+ */
+export const logCapture: { stream?: { write(line: string): void }; level?: string } = {};
+
 /** Structured JSON logs with a request id on every line (pretty in development). */
 @Module({
   imports: [
     LoggerModule.forRootAsync({
       inject: [AppConfigService],
-      useFactory: (config: AppConfigService) => ({
-        pinoHttp: {
-          level: config.get('LOG_LEVEL'),
+      useFactory: (config: AppConfigService) => {
+        const options = {
+          level: logCapture.level ?? config.get('LOG_LEVEL'),
           // Inside a queue job: its queue, name, id and attempt on every line.
           mixin: () => ({ ...jobContext.getStore() }),
           genReqId: (req: IncomingMessage, res: ServerResponse) => {
@@ -61,11 +67,12 @@ export const REDACTED_PATHS = [
           },
           autoLogging: { ignore: (req: IncomingMessage) => req.url === '/health' },
           transport:
-            config.get('NODE_ENV') === 'development'
+            config.get('NODE_ENV') === 'development' && !logCapture.stream
               ? { target: 'pino-pretty', options: { singleLine: true, translateTime: 'HH:MM:ss' } }
               : undefined,
-        },
-      }),
+        };
+        return { pinoHttp: logCapture.stream ? [options, logCapture.stream] : options };
+      },
     }),
   ],
 })

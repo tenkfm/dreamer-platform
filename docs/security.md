@@ -169,3 +169,83 @@ start), confirm traffic works, then revoke the old one.
 | Encryption                   | `ENCRYPTION_KEY`                                                          | Not rotated in place: values carry a version prefix (`v1:`) for a later re-encryption job. A leak of this key means re-encrypting every dream - see the incident runbook. |
 | Admin                        | `ADMIN_BASIC_AUTH_*`, `ADMIN_SESSION_SECRET`                              | Change and deploy; admins sign in again.                                                                                                                                  |
 | Telegram alerts              | `ALERTS_TELEGRAM_BOT_TOKEN`                                               | Revoke with @BotFather, set the new one, deploy.                                                                                                                          |
+
+## Personal data in logs, analytics and alerts (BE-10.5)
+
+- **Logs**: request lines carry method, path (never the query - search words, link tokens),
+  status and request id; bodies are never logged. `REDACTED_PATHS` masks authorization and
+  cookie headers, and any `email`, `text`, `transcript`, `notes`, `token`, `accessToken`,
+  `refreshToken`, `identityToken` field. Services log ids, counts and outcomes only; job data
+  is never logged. `test/pii-logs.e2e.spec.ts` runs a whole journey - email sign-in, a dream,
+  its interpretation with a failing provider, notes and a title, search, a device, a
+  RevenueCat webhook carrying the email, the export, a refresh - with marked values, and fails
+  if any of them reaches a log line.
+- **Analytics**: only the tracking plan's events; `FORBIDDEN_PROPERTY_KEYS` refused
+  (`analyticsProperties`).
+- **Alerts**: numbers only.
+
+## Access to personal data
+
+- The admin never shows dream content; opening a safety-flagged dream is written to
+  `admin_audit_log` (BE-09.1).
+- Manual access to production data is an exception (a support request, an incident). Each
+  session starts with `pnpm --filter @dreamer/api db:record-access --who=<name> --why="<reason>"
+[--user=<id>]`, which writes a `manual_db_access` row to `admin_audit_log`, and uses the
+  read-only role (`dreamer_readonly`). Dream texts and notes are encrypted, so reading them
+  needs the application, not a query.
+- The audit log is kept two years (retention sweep).
+
+## Incident runbook: a personal data breach
+
+The controller is the Polish company, so the lead authority is **UODO** (Prezes Urzędu Ochrony
+Danych Osobowych). GDPR art. 33: notify within **72 hours** of becoming aware, unless the breach
+is unlikely to result in a risk to people; art. 34: tell the people affected without undue delay
+when the risk is high.
+
+1. **T0 - aware.** Open an incident note (time, who noticed, what is known). Every later step is
+   timestamped there - it is the record the regulator may ask for.
+2. **Contain (first hours).** Revoke and rotate whatever leaked (see "Rotating a key"): provider
+   keys, `JWT_SECRET` (signs everyone out), admin credentials; block the path (a route, a
+   network rule, the admin). If `ENCRYPTION_KEY` leaked together with the database, treat dream
+   texts and notes as exposed.
+3. **Assess (by T+24h).** What data (dream texts? emails? tokens?), whose (count, countries),
+   since when, is it encrypted and was the key exposed, what harm is likely (dreams can reveal
+   health, relationships, trauma - treat them as sensitive).
+4. **Decide and notify (by T+72h).**
+   - UODO: the online form at uodo.gov.pl (biznes.gov.pl service "Zgłoś naruszenie ochrony
+     danych osobowych"). If not everything is known yet, notify in phases - the first report
+     within 72 hours, the rest as it becomes known.
+   - UK users: the ICO, also within 72 hours (UK GDPR).
+   - Australia: the OAIC and the people, if it is an eligible data breach (assessment within
+     30 days, notification as soon as practicable).
+   - Canada: the OPC and the people, if there is a real risk of significant harm (PIPEDA).
+   - US users: the state breach laws of the affected residents (for most, notice to the
+     people without unreasonable delay; some states also to the attorney general).
+   - The people, when the risk is high: an email (below) and an in-app notice.
+   - Processors involved (hosting, kie.ai, ...) - and processors must tell us without delay
+     when the breach is theirs.
+5. **After.** Root cause, fix, a note in the breach register (every breach is recorded, even
+   ones not notified - art. 33(5)).
+
+**Regulator notification contents** (art. 33(3)): the nature of the breach, categories and
+approximate numbers of people and records, the contact point (the controller's contact / DPO),
+the likely consequences, the measures taken or proposed, and what is still unknown.
+
+**Email to the people affected** (template):
+
+> Subject: About your Dreamer account and your data
+>
+> Hi,
+>
+> On {date} we found that {what happened, in plain words}. It affected {what data - e.g. the
+> email address of your account / the text of dreams you recorded between X and Y}. {What was
+> not affected.}
+>
+> What we did: {contained how, when}. We have reported it to the data protection authority.
+>
+> What you can do: {concrete steps - e.g. be careful with emails asking you to sign in; you can
+> export or delete your data in Settings at any time}.
+>
+> If you have questions, reply to this email or write to {contact}. We are sorry this happened.
+>
+> The Dreamer team
