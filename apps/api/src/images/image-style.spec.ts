@@ -29,3 +29,18 @@ describe('image style', () => {
     });
   });
 });
+
+describe('moderated', () => {
+  const base = { taskId: 't', resultUrls: [], result: {}, failCode: null, failMsg: null };
+  it('reads a policy refusal or an NSFW flag', async () => {
+    const { moderated } = await import('./dream-image.service');
+    expect(moderated({ ...base, state: 'fail', failMsg: 'Content policy violation' })).toBe(true);
+    expect(moderated({ ...base, state: 'fail', failCode: '500', failMsg: 'Internal error' })).toBe(
+      false,
+    );
+    expect(
+      moderated({ ...base, state: 'success', result: { has_nsfw_concepts: [false, true] } }),
+    ).toBe(true);
+    expect(moderated({ ...base, state: 'success', result: { resultUrls: ['x'] } })).toBe(false);
+  });
+});

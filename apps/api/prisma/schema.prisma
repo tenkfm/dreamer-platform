@@ -291,22 +291,24 @@ model DreamSymbol {
 
 /// One generation of the dream image. Regeneration adds a version; the latest ready one is shown.
 model DreamImage {
-  id             String      @id @default(uuid()) @db.Uuid
-  dreamId        String      @db.Uuid
-  version        Int         @default(1)
-  status         MediaStatus @default(pending)
-  provider       String
-  model          String
+  id                String      @id @default(uuid()) @db.Uuid
+  dreamId           String      @db.Uuid
+  version           Int         @default(1)
+  status            MediaStatus @default(pending)
+  provider          String
+  model             String
   /// kie.ai task id, matched by the callback.
-  providerTaskId String?     @unique
-  prompt         String
+  providerTaskId    String?     @unique
+  prompt            String
   /// R2 object key of the full image (thumbnails are derived by URL).
-  r2Key          String?
-  width          Int?
-  height         Int?
-  error          String?
-  createdAt      DateTime    @default(now())
-  completedAt    DateTime?
+  r2Key             String?
+  width             Int?
+  height            Int?
+  error             String?
+  /// Generations of this version refused by the provider's moderation and started again.
+  moderationRetries Int         @default(0)
+  createdAt         DateTime    @default(now())
+  completedAt       DateTime?
 
   dream Dream @relation(fields: [dreamId], references: [id], onDelete: Cascade)
 

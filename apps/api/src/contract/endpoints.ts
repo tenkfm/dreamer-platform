@@ -450,6 +450,8 @@ export const ENDPOINTS: Endpoint[] = [
     operationId: 'regenerateImage',
     tag: 'Dreams',
     summary: 'Generate the dream image again (daily limit)',
+    description:
+      'Premium. At most `AI_LIMIT_IMAGE_REGEN_PER_DAY` a day (429 RATE_LIMITED with `RateLimitDetails`). Answers the dream with the new version pending; the previous image stays shown until it is ready. 409 CONFLICT while the interpretation or another image is not finished, or for a dream without an image (safety).',
     auth: 'bearer',
     attested: true,
     params: IdParams,
@@ -460,7 +462,7 @@ export const ENDPOINTS: Endpoint[] = [
         'Queued',
       ),
     },
-    errors: ['NOT_FOUND', 'LIMIT_REACHED', 'PREMIUM_REQUIRED'],
+    errors: ['NOT_FOUND', 'CONFLICT', 'PREMIUM_REQUIRED'],
   },
   {
     method: 'get',

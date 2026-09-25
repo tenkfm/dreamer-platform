@@ -6,6 +6,7 @@ import { LLM_PROVIDERS } from '../src/ai/llm/llm.service';
 import { MockLlmProvider } from '../src/ai/llm/mock.provider';
 import { KIE_CLIENT } from '../src/ai/kie/kie.client';
 import { KieTasksService } from '../src/ai/kie/kie-tasks.service';
+import { AiLimitsService } from '../src/ai/limits/ai-limits.service';
 import { AnalyticsService } from '../src/analytics/analytics.service';
 import { DreamImageService } from '../src/images/dream-image.service';
 import { InterpretationService } from '../src/interpretation/interpretation.service';
@@ -151,10 +152,80 @@ describe('dream image', () => {
     expect(kie.created).toHaveLength(0);
   });
 
+  it('regenerate: premium, owner, daily limit, one at a time', async () => {
+    const { user, auth, dreamId } = await interpretedDream();
+    await images().generate(dreamId);
+    await finishLatest();
+    const regen = (a: Record<string, string>, id = dreamId) =>
+      request(app.getHttpServer()).post(`/v1/dreams/${id}/image/regenerate`).set(a);
+
+    const res = await regen(auth).expect(202);
+    expect(res.body.image).toMatchObject({
+      status: 'pending',
+      version: 2,
+      url: expect.stringContaining('image-v1.webp'),
+    });
+    expect(queue.added.find((j) => j.name === 'regenerate')).toMatchObject({
+      queue: 'dream-image',
+      options: { jobId: `image:${dreamId}:2` },
+    });
+    // Only one generation at a time; the refused request does not use up the day.
+    await regen(auth).expect(409);
+
+    const stranger = await signedInUser(app);
+    await regen(stranger.auth).expect(404);
+    const free = await signedInUser(app, { premium: false });
+    await regen(free.auth).expect(402);
+
+    await images().start(
+      (await prisma.dreamImage.findFirstOrThrow({ where: { dreamId, version: 2 } })).id,
+    );
+    await finishLatest();
+    const limits = app.get(AiLimitsService);
+    expect(await limits.used(user.id, 'image_regen_per_day')).toBe(1);
+    for (let i = 1; i < limits.max('image_regen_per_day'); i++)
+      await limits.consume(user.id, 'image_regen_per_day');
+    const over = await regen(auth).expect(429);
+    expect(over.body.error).toMatchObject({
+      code: 'RATE_LIMITED',
+      details: { limit: 'image_regen_per_day' },
+    });
+  });
+
+  it('moderation: a refused generation is tried once more with a softer scene, then fails', async () => {
+    const { dreamId } = await interpretedDream();
+    await images().generate(dreamId);
+    kie.fail('task-1', '400', 'Your prompt was flagged as sensitive content');
+    await app.get(KieTasksService).poll('task-1');
+    expect(kie.created).toHaveLength(2);
+    expect(kie.created[1]!.input.prompt).toContain('family-friendly');
+    const image = await prisma.dreamImage.findFirstOrThrow({ where: { dreamId } });
+    expect(image).toMatchObject({
+      status: 'pending',
+      providerTaskId: 'task-2',
+      moderationRetries: 1,
+    });
+
+    kie.fail('task-2', '400', 'NSFW content detected');
+    await app.get(KieTasksService).poll('task-2');
+    expect(kie.created).toHaveLength(2);
+    expect(await prisma.dreamImage.findFirstOrThrow({ where: { dreamId } })).toMatchObject({
+      status: 'failed',
+    });
+    expect(events.find((e) => e.event === 'image_failed')?.props).toMatchObject({
+      reason: 'moderation',
+    });
+  });
+
   it('keeps the two newest ready versions and removes older files', async () => {
     const { user, auth, dreamId } = await interpretedDream();
-    for (let i = 0; i < 3; i++) {
-      await images().generate(dreamId, { regeneration: i > 0 });
+    await images().generate(dreamId);
+    await finishLatest();
+    for (let i = 0; i < 2; i++) {
+      await images().regenerate(dreamId);
+      await images().start(
+        (await prisma.dreamImage.findFirstOrThrow({ where: { dreamId, status: 'pending' } })).id,
+      );
       await finishLatest();
     }
     const prefix = `users/${user.id}/dreams/${dreamId}/`;

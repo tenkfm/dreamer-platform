@@ -1534,6 +1534,7 @@ paths:
       tags:
         - Dreams
       summary: Generate the dream image again (daily limit)
+      description: Premium. At most `AI_LIMIT_IMAGE_REGEN_PER_DAY` a day (429 RATE_LIMITED with `RateLimitDetails`). Answers the dream with the new version pending; the previous image stays shown until it is ready. 409 CONFLICT while the interpretation or another image is not finished, or for a dream without an image (safety).
       security:
         - bearer: []
       parameters:
@@ -1649,8 +1650,18 @@ paths:
                 error:
                   code: NOT_FOUND
                   message: See the code
+        "409":
+          description: "Error: CONFLICT"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: CONFLICT
+                  message: See the code
         "429":
-          description: "Error: RATE_LIMITED, LIMIT_REACHED"
+          description: "Error: RATE_LIMITED"
           content:
             application/json:
               schema:

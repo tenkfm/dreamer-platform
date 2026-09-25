@@ -238,3 +238,19 @@ After a ready interpretation (not for a safety-flagged dream) the worker queues
 The two newest ready versions are kept (the current one and the one before a regeneration);
 older files and rows are deleted. A failed generation leaves the version `failed` and sends
 `image_failed`.
+
+### Regeneration and moderation (BE-04.3)
+
+`POST /v1/dreams/:id/image/regenerate` - premium, the owner only, at most
+`AI_LIMIT_IMAGE_REGEN_PER_DAY` a day (429 `RATE_LIMITED` with the reset time). It creates the
+next version as pending at once and answers the dream (202): the app keeps showing the current
+image with `status: pending` until the new one is ready. One generation at a time (409
+`CONFLICT`); a refused request does not use up the day. The current and the previous ready
+versions are kept.
+
+Moderation relies on the provider: a failure that names the content policy (`nsfw`,
+`sensitive`, `safety`, `content policy`, `moderation`) or a result flagged NSFW
+(`has_nsfw_concepts` / `nsfw` / `is_nsfw`) starts the same version once more with a softer
+scene ("gentle, calm and abstract, family-friendly"); a second refusal fails it
+(`image_failed`, reason `moderation`). Text in the frame is prevented by the prompt, not
+detected afterwards.
