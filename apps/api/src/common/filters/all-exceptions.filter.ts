@@ -21,6 +21,24 @@ const CODE_BY_STATUS: Record<number, ApiErrorCode> = {
   429: 'RATE_LIMITED',
 };
 
+/**
+ * The body parser rejects before any Nest code runs. A body over the limit
+ * arrives as an http-errors object (`expose`: the client's fault, 4xx) rather
+ * than an HttpException, and would otherwise be a 500.
+ */
+const clientBodyError = (e: unknown): number | null => {
+  const err = e as { expose?: unknown; status?: unknown } | null;
+  return err?.expose === true && typeof err.status === 'number' && err.status < 500
+    ? err.status
+    : null;
+};
+/**
+ * Malformed JSON reaches us as Nest's BadRequestException carrying V8's
+ * message, which quotes the body - part of a dream, possibly. Our own 400s
+ * always carry a code, so a bare one gets this instead.
+ */
+const UNREADABLE = 'The request body or parameters cannot be read';
+
 const isKnownCode = (value: unknown): value is ApiErrorCode =>
   typeof value === 'string' && (API_ERROR_CODES as readonly string[]).includes(value);
 
@@ -78,11 +96,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
         ? record.code
         : (CODE_BY_STATUS[status] ?? 'INTERNAL_ERROR');
       const message =
-        typeof record.message === 'string'
-          ? record.message
-          : typeof payload === 'string'
-            ? payload
-            : exception.message;
+        !isKnownCode(record.code) && status === 400
+          ? UNREADABLE
+          : typeof record.message === 'string'
+            ? record.message
+            : typeof payload === 'string'
+              ? payload
+              : exception.message;
       const details =
         record.details && typeof record.details === 'object' && !Array.isArray(record.details)
           ? (record.details as Record<string, unknown>)
@@ -97,6 +117,20 @@ export class AllExceptionsFilter implements ExceptionFilter {
         body: { error: { code, message, ...(details ? { details } : {}) } },
       };
     }
+    const bodyStatus = clientBodyError(exception);
+    if (bodyStatus)
+      return {
+        status: bodyStatus,
+        body: {
+          error: {
+            code:
+              bodyStatus === 413
+                ? 'VALIDATION_FAILED'
+                : (CODE_BY_STATUS[bodyStatus] ?? 'VALIDATION_FAILED'),
+            message: bodyStatus === 413 ? 'The request body is too large' : UNREADABLE,
+          },
+        },
+      };
     return {
       status: HttpStatus.INTERNAL_SERVER_ERROR,
       body: { error: { code: 'INTERNAL_ERROR', message: 'Unexpected error' } },

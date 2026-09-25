@@ -93,6 +93,28 @@ describe('HTTP contract', () => {
     });
   });
 
+  it('answers a body the parser refuses as the client’s error, not a 500', async () => {
+    app = await createTestApp({ controllers: [ProbeController] });
+    const big = await request(app.getHttpServer())
+      .post('/v1/probe/echo')
+      .set('Content-Type', 'application/json')
+      .send(JSON.stringify({ name: 'x'.repeat(2_000_000), count: 1 }))
+      .expect(413);
+    expect(big.body).toEqual({
+      error: { code: 'VALIDATION_FAILED', message: 'The request body is too large' },
+    });
+    const broken = await request(app.getHttpServer())
+      .post('/v1/probe/echo')
+      .set('Content-Type', 'application/json')
+      .send('{"name": "a",')
+      .expect(400);
+    // V8's parse message quotes the body; it must not come back.
+    expect(broken.body.error).toEqual({
+      code: 'VALIDATION_FAILED',
+      message: 'The request body or parameters cannot be read',
+    });
+  });
+
   it('hides what an unexpected error says', async () => {
     app = await createTestApp({ controllers: [ProbeController] });
     const res = await request(app.getHttpServer()).get('/v1/probe/crash').expect(500);
