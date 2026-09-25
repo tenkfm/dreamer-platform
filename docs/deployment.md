@@ -29,6 +29,29 @@ Before the first prod deploy: docs/production-checklist.md.
   docs/security.md, "Rotating a key without downtime". After editing `.env`, restart what reads
   it: `... up -d --no-deps dreamer-api dreamer-worker` (docs/runbook.md has the full command).
 
+## Staging on Railway (2026-09-25)
+
+Staging runs on Railway for now (project `dreamer`, environment `staging`, workspace
+SkillUnits_Projects); the Hetzner scheme below stays the plan for production.
+
+| Service    | What                                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------- |
+| `api`      | the Dockerfile image, `SERVICE_ROLE=api`, `RUN_WORKERS=false`, `MIGRATE_ON_START=true`, healthcheck `/health` |
+| `worker`   | the same image, `SERVICE_ROLE=worker`, `RUN_WORKERS=true`                                                     |
+| `Postgres` | Railway PostgreSQL 18 (no PgBouncer - one API and one worker, `connection_limit=10`)                          |
+| `Redis`    | Railway Redis; the URL carries `?family=0` (the private network is IPv6)                                      |
+| bucket     | `dreamer-media-staging` (S3-compatible, private) - the `R2_*` variables; media URLs are presigned             |
+
+- URL: https://api-staging-0ea4.up.railway.app (the kie.ai callback and `APP_URL` point there).
+- Deploy: `railway up -s api -e staging --ci`, then the same for `worker` (one build each).
+  Migrations run when the API starts (`dist/start.js`); if they fail the new API does not
+  start and Railway keeps the previous one.
+- Variables: set on both services (secrets generated once and shared, provider keys as given);
+  read them in the Railway dashboard, never in logs or chat.
+- Checked: `/health` with the database and Redis up, all 12 migrations applied, the worker
+  consuming its 7 queues, `smoke:edge` 9 of 10 (AASA waits for `APPLE_TEAM_ID`).
+- `deploy.yml`'s staging job targets the Hetzner server and fails until that exists.
+
 ## The image and the stack (BE-12.1)
 
 - `Dockerfile` (multi-stage): the build stage installs the API's dependency tree only (the web
