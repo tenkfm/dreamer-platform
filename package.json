@@ -1,5 +1,5 @@
 {
-  "name": "dreamer-web",
+  "name": "dreamer-platform",
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@10.30.2",
@@ -7,22 +7,30 @@
     "node": ">=20.11"
   },
   "scripts": {
-    "dev": "pnpm -r --parallel --filter=!@dreamer/shared dev",
+    "dev": "pnpm build:shared && pnpm -r --parallel --filter=!@dreamer/shared dev",
+    "dev:api": "pnpm build:shared && pnpm --filter @dreamer/api dev",
+    "dev:web": "pnpm --filter @dreamer/web dev",
     "build": "pnpm build:shared && pnpm -r --filter=!@dreamer/shared build",
     "build:shared": "pnpm --filter @dreamer/shared build",
     "lint": "eslint .",
-    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,css}\"",
-    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,json,md,css}\"",
-    "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,css,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,json,md,css,yml,yaml}\"",
+    "typecheck": "pnpm build:shared && pnpm -r typecheck",
+    "test": "pnpm build:shared && pnpm -r test",
     "test:cov": "pnpm -r --no-bail exec vitest run --coverage",
-    "infra:up": "docker compose up -d",
+    "scan:secrets": "gitleaks git . --redact --no-banner && gitleaks dir . --redact --no-banner",
+    "infra:up": "docker compose up -d --wait",
     "infra:down": "docker compose down",
-    "infra:reset": "docker compose down -v && docker compose up -d"
+    "infra:reset": "docker compose down -v && docker compose up -d --wait"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
-      "esbuild"
+      "@prisma/client",
+      "@prisma/engines",
+      "@swc/core",
+      "esbuild",
+      "msgpackr-extract",
+      "prisma"
     ]
   },
   "devDependencies": {

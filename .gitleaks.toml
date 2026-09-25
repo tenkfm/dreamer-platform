@@ -1,0 +1,29 @@
+# What counts as a secret in this repository (same approach as Creogen).
+#
+# The default rule set does the work. This file only says which of its hits are
+# deliberate, and why - an allowlist entry without a reason is one nobody dares
+# remove later. If a real key ever lands in a commit: rotate it, then rewrite
+# the history. Silencing the scanner leaves the key live.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Deliberate fakes, and files that never reach a commit."
+
+paths = [
+  # Placeholders by definition: names every variable, carries no value.
+  '''\.env\.example$''',
+  # Ignored by git, but `gitleaks dir` walks the disk and would otherwise report
+  # a developer's own local keys.
+  '''(^|/)\.env$''',
+  '''(^|/)\.env\.local$''',
+  '''(^|/)dist/''',
+  '''(^|/)node_modules/''',
+]
+
+regexes = [
+  # The throwaway JWT secret the CI workflow and the test suite boot with.
+  '''ci-secret-that-is-long-enough-to-pass''',
+  '''test-secret-that-is-long-enough-to-pass''',
+]

@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  // The typecheck emits nothing; the build must, or `nest start` has no dist/main to run.
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "./src",
+    "tsBuildInfoFile": "./dist/.tsbuildinfo.build"
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist", "test", "**/*.spec.ts"]
+}

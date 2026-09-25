@@ -54,6 +54,7 @@ export default tseslint.config(
       '**/node_modules/**',
       '**/coverage/**',
       '**/.vite/**',
+      'apps/api/prisma/migrations/**',
       'apps/web/src/vite-env.d.ts',
     ],
   },
@@ -79,6 +80,14 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+    },
+  },
+  // The API: Node, Nest decorators, no React.
+  {
+    files: ['apps/api/**/*.ts'],
+    rules: {
+      // Nest injects by constructor parameter types; `import type` would erase them.
+      '@typescript-eslint/consistent-type-imports': 'off',
     },
   },
   ...layerRules,
