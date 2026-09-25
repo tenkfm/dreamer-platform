@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { LoggerModule } from 'nestjs-pino';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { AppConfigService } from '../config/app-config.service';
+import { jobContext } from './job-context';
 
 /** Header the request id travels in, both ways - the app can quote it in a support ticket. */
 export const REQUEST_ID_HEADER = 'x-request-id';
@@ -37,6 +38,8 @@ export const REDACTED_PATHS = [
       useFactory: (config: AppConfigService) => ({
         pinoHttp: {
           level: config.get('LOG_LEVEL'),
+          // Inside a queue job: its queue, name, id and attempt on every line.
+          mixin: () => ({ ...jobContext.getStore() }),
           genReqId: (req: IncomingMessage, res: ServerResponse) => {
             const incoming = req.headers[REQUEST_ID_HEADER];
             const id =

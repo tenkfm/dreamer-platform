@@ -42,7 +42,8 @@ export const fakeQueue = () => {
       return { id: `job-${added.length}` };
     },
     registerWorker: () => null,
-    getQueue: () => ({}),
+    // No finished jobs: what the health check sees on an idle system.
+    getQueue: () => ({ getJobs: async () => [] }),
     runsWorkers: false,
     onModuleInit: () => undefined,
     onModuleDestroy: async () => undefined,

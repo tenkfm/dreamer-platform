@@ -58,3 +58,25 @@ export function costReport(
      <p class="note">Prices from AI_PRICES; failed calls are billed too.</p>`,
   );
 }
+
+export function healthReport(
+  metrics: import('../monitoring/health-rules').HealthMetrics,
+  thresholds: import('../monitoring/health-rules').HealthThresholds,
+  alerts: Array<{ message: string }>,
+): string {
+  const share = (failed: number, total: number) =>
+    total ? `${Math.round((failed / total) * 100)}%` : '-';
+  return page(
+    'Health',
+    `<p class="note">Last ${metrics.windowMin} minutes. Thresholds: failed jobs ${Math.round(thresholds.failedShare * 100)}%, failed provider calls ${Math.round(thresholds.providerFailedShare * 100)}%, p95 ${thresholds.p95InterpretMs / 1000} s, at least ${thresholds.minJobs} to judge; daily spend ${thresholds.dailyCostUsd ? `$${thresholds.dailyCostUsd}` : 'off'}.</p>
+     <h2>Now</h2>${alerts.length ? `<ul>${alerts.map((a) => `<li>${escapeHtml(a.message)}</li>`).join('')}</ul>` : '<p>All within thresholds.</p>'}
+     <h2>Queues</h2><table><tr><th>Queue</th><th>Completed</th><th>Failed</th><th>Failed share</th></tr>
+     ${metrics.queues.map((q) => `<tr><td>${escapeHtml(q.queue)}</td><td class="n">${q.completed}</td><td class="n">${q.failed}</td><td class="n">${share(q.failed, q.completed + q.failed)}</td></tr>`).join('')}</table>
+     <h2>AI providers</h2><table><tr><th>Provider</th><th>Calls</th><th>Failed</th><th>Failed share</th></tr>
+     ${metrics.providers.map((p) => `<tr><td>${escapeHtml(p.provider)}</td><td class="n">${p.calls}</td><td class="n">${p.failed}</td><td class="n">${share(p.failed, p.calls)}</td></tr>`).join('') || '<tr><td colspan="4" class="note">No calls</td></tr>'}</table>
+     <h2>Interpretations</h2><table>
+     <tr><th>Written</th><td class="n">${metrics.interpretations}</td></tr>
+     <tr><th>p95 latency</th><td class="n">${metrics.interpretP95Ms === null ? '-' : `${(metrics.interpretP95Ms / 1000).toFixed(1)} s`}</td></tr>
+     <tr><th>AI spend today (UTC)</th><td class="n">$${metrics.costTodayUsd.toFixed(2)}</td></tr></table>`,
+  );
+}

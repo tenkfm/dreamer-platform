@@ -17,6 +17,8 @@ export const QUEUE = {
   PUSH: 'push',
   /** Periodic housekeeping: expired tokens, orphaned files, retention. */
   CLEANUP: 'cleanup',
+  /** The health check every 5 minutes (alerts). */
+  MONITOR: 'monitor',
 } as const;
 
 export type QueueName = (typeof QUEUE)[keyof typeof QUEUE];
@@ -42,6 +44,8 @@ export const JOB_OPTIONS: Partial<Record<QueueName, JobsOptions>> = {
   // A push that fails five times is not going to arrive in time to matter.
   [QUEUE.PUSH]: { attempts: 5, backoff: { type: 'exponential', delay: 5000 } },
   [QUEUE.CLEANUP]: { attempts: 1 },
+  // The next check comes in 5 minutes anyway.
+  [QUEUE.MONITOR]: { attempts: 1 },
 };
 
 /**
@@ -56,6 +60,7 @@ export const WORKER_OPTIONS: Partial<Record<QueueName, Partial<WorkerOptions>>> 
   [QUEUE.SHARE_CARD]: { concurrency: 2 },
   [QUEUE.PUSH]: { concurrency: 20 },
   [QUEUE.CLEANUP]: { concurrency: 1 },
+  [QUEUE.MONITOR]: { concurrency: 1 },
 };
 
 /** How long shutdown waits for running jobs before giving up (Docker stops after 30 s). */

@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { Queue, Worker, type Job, type JobsOptions, type Processor } from 'bullmq';
 import { AppConfigService } from '../config/app-config.service';
+import { jobContext } from '../logging/job-context';
 import { RedisService } from '../redis/redis.service';
 import {
   ALL_QUEUES,
@@ -69,7 +70,18 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     if (!this.runsWorkers) return null;
     if (this.workers.has(name))
       throw new Error(`A worker is already registered for queue "${name}"`);
-    const worker = new Worker<T, R>(name, processor, {
+    // Every line a job logs carries the job's ids; start and end are logged with the time taken.
+    const traced: Processor<T, R> = (job, token) =>
+      jobContext.run(
+        { queue: name, jobName: job.name, jobId: String(job.id), attempt: job.attemptsMade + 1 },
+        async () => {
+          const started = Date.now();
+          const result = await processor(job, token);
+          this.logger.debug(`[${name}] ${job.name} done in ${Date.now() - started} ms`);
+          return result;
+        },
+      );
+    const worker = new Worker<T, R>(name, traced, {
       connection: this.redis.createConnection(),
       prefix: this.config.get('QUEUE_PREFIX'),
       ...WORKER_OPTIONS[name],
@@ -84,6 +96,18 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     this.workers.set(name, worker as unknown as Worker);
     this.logger.log(`Worker started for "${name}"`);
     return worker;
+  }
+
+  /**
+   * A repeating job (monitoring, housekeeping). Idempotent: every worker
+   * process may call it at start, BullMQ keeps one scheduler per id.
+   */
+  async schedule(name: QueueName, jobName: string, everyMs: number): Promise<void> {
+    await this.getQueue(name).upsertJobScheduler(
+      `${jobName}-every-${everyMs}`,
+      { every: everyMs },
+      { name: jobName, data: {} },
+    );
   }
 
   async counts(name: QueueName) {

@@ -7,7 +7,9 @@ import { AppConfigService } from '../config/app-config.service';
 import { safeEqual } from '../crypto/tokens';
 import { LibraryService } from '../library/library.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { costReport, escapeHtml, page } from './admin-pages';
+import { HealthMonitorService } from '../monitoring/health-monitor.service';
+import { evaluate } from '../monitoring/health-rules';
+import { costReport, escapeHtml, healthReport, page } from './admin-pages';
 
 export const ADMIN_PATH = '/admin';
 
@@ -137,6 +139,7 @@ export async function mountAdmin(app: NestExpressApplication): Promise<boolean> 
   const prisma = app.get(PrismaService);
   const library = app.get(LibraryService);
   const cost = app.get(AiCostService);
+  const health = app.get(HealthMonitorService);
   const [{ default: AdminJS, Router: AdminRouter }, adapter, { default: AdminJSExpress }] =
     await Promise.all([
       esmImport<AdminJsModule>('adminjs'),
@@ -240,6 +243,13 @@ export async function mountAdmin(app: NestExpressApplication): Promise<boolean> 
         actions: {
           ...READ_ONLY,
           ...scrubbed(false),
+          health: {
+            actionType: 'resource',
+            icon: 'Activity',
+            label: 'Health',
+            component: false,
+            handler: () => ({ redirectUrl: `${ADMIN_PATH}/reports/health` }),
+          },
           costReport: {
             actionType: 'resource',
             icon: 'DollarSign',
@@ -312,6 +322,12 @@ export async function mountAdmin(app: NestExpressApplication): Promise<boolean> 
          <div class="text">${escapeHtml(dream.text)}</div>`,
       ),
     );
+  });
+
+  router.get('/reports/health', signedIn, async (_req: Request, res: Response) => {
+    const metrics = await health.metrics();
+    const thresholds = health.thresholds();
+    res.send(healthReport(metrics, thresholds, evaluate(metrics, thresholds)));
   });
 
   router.get('/reports/ai-cost', signedIn, async (req: Request, res: Response) => {

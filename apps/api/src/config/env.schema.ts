@@ -172,6 +172,18 @@ export const envSchema = z
 
     ALERTS_TELEGRAM_BOT_TOKEN: optional,
     ALERTS_TELEGRAM_CHAT_ID: optional,
+    /** Where alerts go when Telegram is not set up (through Resend). */
+    ALERTS_EMAIL: optional,
+    /** Health check window and thresholds (BE-09.3). */
+    ALERT_WINDOW_MIN: positiveInt(15),
+    ALERT_FAILED_SHARE: z.coerce.number().min(0).max(1).default(0.05),
+    /** Fewer finished jobs than this in the window say nothing - no alert on 1 of 2. */
+    ALERT_MIN_JOBS: positiveInt(5),
+    /** A provider failing this share of calls (the fallback may hide it from users). */
+    ALERT_PROVIDER_FAILED_SHARE: z.coerce.number().min(0).max(1).default(0.2),
+    ALERT_P95_INTERPRET_MS: positiveInt(30_000),
+    /** AI spend of the UTC day; 0 = no cost alert. */
+    ALERT_DAILY_COST_USD: z.coerce.number().min(0).default(0),
 
     AI_LIMIT_INTERPRETATIONS_PER_DAY: positiveInt(10),
     AI_LIMIT_IMAGE_REGEN_PER_DAY: positiveInt(3),

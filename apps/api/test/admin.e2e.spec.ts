@@ -151,6 +151,13 @@ describe('admin', () => {
     expect(after.body.meaning).toBe('Losing your grip');
   });
 
+  it('shows the health of queues and providers', async () => {
+    const { agent } = await signIn();
+    const res = await agent.get('/admin/reports/health').expect(200);
+    expect(res.text).toContain('All within thresholds.');
+    expect(res.text).toContain('interpret');
+  });
+
   it('shows the AI cost per user', async () => {
     const { user } = await signedInUser(app);
     await prisma.aiUsage.create({

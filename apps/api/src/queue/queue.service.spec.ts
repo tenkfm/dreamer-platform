@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { realRedis } from '../../test/redis';
 import { QUEUE } from './queue.constants';
+import { jobContext } from '../logging/job-context';
 import { QueueService } from './queue.service';
 
 describe('QueueService (real Redis)', () => {
@@ -32,6 +33,29 @@ describe('QueueService (real Redis)', () => {
     });
     await service.add(QUEUE.CLEANUP, 'double', { n: 21 });
     await expect(done).resolves.toBe(42);
+  });
+
+  it('runs each job inside its log context (queue, name, id, attempt)', async () => {
+    const { service } = make();
+    const seen = new Promise<unknown>((resolve) => {
+      service.registerWorker(QUEUE.PUSH, async () => resolve(jobContext.getStore()));
+    });
+    const job = await service.add(QUEUE.PUSH, 'interpretation_ready', {}, { jobId: 'ctx-1' });
+    await expect(seen).resolves.toEqual({
+      queue: 'push',
+      jobName: 'interpretation_ready',
+      jobId: job.id,
+      attempt: 1,
+    });
+    expect(jobContext.getStore()).toBeUndefined();
+  });
+
+  it('keeps one scheduler per repeating job, however often it is scheduled', async () => {
+    const { service } = make();
+    await service.schedule(QUEUE.MONITOR, 'monitor', 300_000);
+    await service.schedule(QUEUE.MONITOR, 'monitor', 300_000);
+    expect(await service.getQueue(QUEUE.MONITOR).getJobSchedulersCount()).toBe(1);
+    await service.getQueue(QUEUE.MONITOR).removeJobScheduler('monitor-every-300000');
   });
 
   it('treats a repeated jobId as the same job', async () => {
