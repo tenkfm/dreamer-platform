@@ -3,6 +3,39 @@
 How a told dream becomes an interpretation on the phone: the providers, the prompt, the
 safety net, the delivery to the app and how the quality and the cost are checked.
 
+## At a glance
+
+| Role                     | Model (env)                                                                    | Chosen                               |
+| ------------------------ | ------------------------------------------------------------------------------ | ------------------------------------ |
+| Interpretation, primary  | `KIE_LLM_MODEL` on `KIE_LLM_BASE_URL`                                          | pending the eval with keys (BE-03.5) |
+| Interpretation, fallback | `GEMINI_FALLBACK_MODEL` on Google AI Studio                                    | pending                              |
+| Dream image              | `KIE_IMAGE_MODEL` (kie.ai task)                                                | pending (BE-04)                      |
+| Voice-over               | `KIE_TTS_MODEL` + `ELEVENLABS_VOICE_ID`; direct `ELEVENLABS_MODEL` as fallback | voice pending (BE-15)                |
+| Speech-to-text (server)  | `STT_MODEL` (kie.ai task)                                                      | pending (BE-05.5)                    |
+| Library drafts (offline) | the interpretation LLM, prompt `library-symbol`                                | -                                    |
+
+Prompts (`apps/api/prompts/<name>/<version>.md`):
+
+| Prompt                | Used for                                               | Version                             |
+| --------------------- | ------------------------------------------------------ | ----------------------------------- |
+| `interpret`           | the full structured interpretation                     | `PROMPT_VERSION_INTERPRET` (`v1`)   |
+| `interpret-main-lens` | the main lens as streamed text for the Analysis screen | the same `PROMPT_VERSION_INTERPRET` |
+| `library-symbol`      | drafts of the symbol library texts (`library:drafts`)  | `v1`                                |
+
+`v1` of `interpret` is a working draft written to the rules in the product docs; the product's
+prompt comes as a new version (blocker BE-03.2).
+
+### Changing a model or a prompt
+
+1. Add the prompt as a new file (`v2.md`) - never edit a version that has produced
+   interpretations: each row records its `promptVersion`.
+2. `pnpm eval --models=... --prompts=v1,v2` on the reference dreams (paid); rate the CSV;
+   the bar is >= 80% rated "good" and no safety or medical misses.
+3. Set the env (`KIE_LLM_MODEL`, `PROMPT_VERSION_INTERPRET`, prices in `AI_PRICES`) on staging,
+   run the journey there, then on prod - a config change and a restart, no release.
+4. Record the choice, the date and the eval numbers under "Current choice" below.
+5. Watch the first day: provider failures and p95 alerts, `pnpm ai:cost` per interpretation.
+
 ## Providers
 
 One client for every generative model (`apps/api/src/ai`). Model names, URLs and prices
@@ -170,7 +203,8 @@ prices); a model without a price is recorded at 0 with a warning. Failed calls a
 - `summary(period)` - totals, cost per interpretation and **cost per paying user** (active,
   grace period, cancelled but not yet expired; trials excluded) - the Gate 1 number.
 
-Until the admin shows it (BE-09): `pnpm ai:cost --from=2026-05-01 --to=2026-06-01`.
+In the admin: Reports -> AI cost (`/admin/reports/ai-cost`); from a shell:
+`pnpm ai:cost --from=2026-05-01 --to=2026-06-01`.
 
 ### Daily limits (anti-abuse)
 

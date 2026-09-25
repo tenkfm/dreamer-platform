@@ -1,5 +1,135 @@
 # Architecture
 
+How the backend is put together and why. Module-level detail lives next to each module:
+docs/ai.md (interpretation, images, voice, share card), docs/subscriptions.md, docs/push.md,
+docs/library.md, docs/security.md, docs/observability.md, docs/deployment.md.
+
+## Processes
+
+One Docker image, two processes (docs/deployment.md):
+
+- **api** (`src/main.ts`, `RUN_WORKERS=false`) - HTTP only: validates, reads, writes and
+  enqueues. It never waits on a model; the one exception is the server speech-to-text fallback,
+  which the app waits on by design (up to 25 s).
+- **worker** (`src/worker.ts`, `RUN_WORKERS=true`) - every queue, the scheduled jobs (retention,
+  health check) and the headless browser for share cards. Exactly one.
+
+Both talk to Postgres (through PgBouncer), Redis (queues, rate limits, caches, the event
+channel of a dream) and R2. Locally one `pnpm dev:api` process does both.
+
+```mermaid
+flowchart LR
+  iOS[iOS app] -- HTTPS --> nginx[edge nginx] --> api
+  RC[RevenueCat] -- webhook --> nginx
+  KIE[kie.ai] -- callback --> nginx
+  api -- enqueue --> redis[(Redis: BullMQ, limits, pub/sub)]
+  worker -- consume --> redis
+  worker -- publish events --> redis -- SSE --> api
+  api & worker --> pgb[PgBouncer] --> pg[(Postgres)]
+  worker -- LLM, image, voice, STT --> KIE
+  worker -- fallback LLM --> G[Google AI Studio]
+  worker -- push --> APNs
+  api & worker -- files --> R2[(Cloudflare R2)]
+  api & worker -- events --> PH[PostHog]
+```
+
+## Modules (`apps/api/src`)
+
+| Module                                                                   | Holds                                                                                      |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `auth`, `users`, `account`                                               | Sign in (Apple, email link), tokens, `/v1/me`, deletion and export, the retention sweep    |
+| `dreams`                                                                 | Create (idempotent by `clientId`), journal and search, notes, status, the SSE event stream |
+| `interpretation`                                                         | The `interpret` job: context, the LLM call with fallback, saving, follow-up jobs           |
+| `ai`                                                                     | LLM providers, the kie.ai client and task table, prompts, usage and cost, limits, eval     |
+| `images`, `voice`, `share`, `recordings`                                 | Dream image, voice-over, share card, server speech-to-text                                 |
+| `insights`, `library`                                                    | Week strip, morning insight, month summary; the symbol library                             |
+| `subscriptions`                                                          | RevenueCat webhook and state, `@RequiresPremium`, the paywall variants                     |
+| `push`                                                                   | Device tokens, APNs sender, event pushes                                                   |
+| `analytics`, `acquisition`, `monitoring`                                 | PostHog, ad spend and the Gate 1 report, the health check and alerts                       |
+| `admin`                                                                  | AdminJS at `/admin` (read-only, content scrubbed, audited text views)                      |
+| `attest`                                                                 | App Attest keys and assertions (`@Attested`)                                               |
+| `queue`, `storage`, `redis`, `prisma`, `email`, `crypto`, `integrations` | Infrastructure adapters, each with a local or mock implementation                          |
+| `common`, `config`, `logging`, `health`, `contract`                      | Guards, filter, pipes, env schema, logs, `/health`, the OpenAPI source                     |
+
+Global guards, in order: throttle per IP -> `JwtAuthGuard` (every route closed unless `@Public()`)
+-> `@UserRateLimit` -> `@Attested` -> `@RequiresPremium`.
+
+## The life of a dream
+
+```mermaid
+sequenceDiagram
+  participant App
+  participant API
+  participant Worker
+  participant LLM as kie.ai / Gemini
+  App->>API: POST /v1/dreams {clientId, text, details}
+  API->>API: encrypt text, index search, status analyzing
+  API-->>Worker: interpret job (id interpret.<dream>.1)
+  API-->>App: 201 {id, status: analyzing}
+  App->>API: GET /v1/dreams/:id/events (SSE)
+  Worker->>LLM: main lens, streamed
+  Worker-->>App: step 0..4, text deltas (Redis pub/sub -> SSE)
+  Worker->>LLM: full structured interpretation (fallback on failure)
+  Worker->>Worker: save, symbols, reindex, status ready
+  Worker-->>App: ready
+  Worker-->>Worker: dream-image, tts (main lens), push interpretation_ready
+  Worker->>LLM: kie.ai image task
+  LLM-->>API: callback -> kie-poll job (or polling)
+  Worker->>Worker: file to R2, push image_ready
+```
+
+A crisis-flagged dream gets no image and no voice-over (the app shows the support screen). A
+dream that fails ends `failed` with `errorCode` (`PROVIDER_UNAVAILABLE` or `DREAM_FAILED`), and
+`POST /v1/dreams/:id/retry` enqueues it again.
+
+## Queues (BullMQ, `src/queue/queue.constants.ts`)
+
+| Queue         | Jobs                                                                            | Attempts, backoff       | Concurrency |
+| ------------- | ------------------------------------------------------------------------------- | ----------------------- | ----------- |
+| `interpret`   | `interpret` a dream                                                             | 2, fixed 1 s            | 50          |
+| `dream-image` | `generate`, `regenerate`, `kie-poll`                                            | 3, exponential from 2 s | 10          |
+| `tts`         | `lens` voice-over, `kie-poll`                                                   | 3, exponential from 2 s | 10          |
+| `share-card`  | render the 9:16 card                                                            | 3, exponential from 2 s | 2           |
+| `push`        | `interpretation_ready`, `image_ready`                                           | 5, exponential from 5 s | 20          |
+| `cleanup`     | `account-deletion` (10 attempts from 1 min), `delete-prefix`, daily `retention` | 1                       | 1           |
+| `monitor`     | the health check every 5 min                                                    | 1                       | 1           |
+
+- **Job ids are deterministic** (`jobId('image', dream, 1)`, dot-separated - BullMQ refuses `:`),
+  so a double click, a retried request or a repeated callback never runs a job twice.
+- **Every handler is idempotent**: it re-reads the row and does nothing if the work is done.
+  A provider task is finished exactly once under a Redis lock, whether the callback or the
+  poll gets there first (`KieTasksService`).
+- `QUEUE_CONCURRENCY_<QUEUE>` overrides a concurrency without a release. Failed jobs stay a
+  week, completed ones an hour. On shutdown running jobs get 25 s to finish.
+
+## Decisions and why
+
+- **SSE for the Analysis screen, with polling as the floor.** The screen needs one-way updates
+  (steps, streamed text) for about 10 seconds. SSE works through nginx and on iOS without a
+  WebSocket stack, reconnects by itself and its first message is a snapshot, so a late or
+  reconnecting client never misses the end. The worker publishes to a Redis channel per dream,
+  so any API instance can serve the stream. `GET /v1/dreams/:id/status` is the fallback.
+- **Exactly one worker.** Scheduled jobs (retention, health check) would run once per worker,
+  and the provider concurrency limits are per process. One worker with high concurrency does
+  the work: the jobs wait on providers, not on CPU (BE-11.3: 50 interpretations at once).
+- **The API never waits on a model.** A slow provider fills the queue, not the HTTP workers;
+  the queue retries, falls back and survives a restart.
+- **PgBouncer in transaction mode.** The API and worker open many short connections; Postgres
+  keeps a small fixed pool. Prisma runs with `pgbouncer=true`; migrations go straight to
+  Postgres (`DIRECT_URL`).
+- **Encryption in the application, search index in the clear.** Dream texts and notes are
+  AES-256-GCM in the database, so a dump, a backup or the admin shows ciphertext; the search
+  vector keeps stemmed words so journal search works (docs/security.md, "Search decision").
+- **One kie.ai client, models from env.** Every image, voice and (primary) LLM call goes
+  through one client with one task table and one usage table: switching a model is a config
+  change, and cost is known per call, user and day.
+- **The contract is generated from the zod schemas** in `packages/shared`, which the API
+  validates with - `openapi.yaml` cannot drift from the code (CI checks it).
+- **Rules shared with the web app live in `packages/shared`**: one implementation of pricing,
+  access and insights, tested once.
+- **Postgres and Redis are ours, on the server, per stage**: no shared state with Creogen or
+  between staging and prod; everything is named `dreamer-<stage>-*`.
+
 ## Data model
 
 Source of truth: `apps/api/prisma/schema.prisma`. PostgreSQL 16 behind PgBouncer (transaction
@@ -20,7 +150,15 @@ erDiagram
   Dream ||--o{ DreamImage : "is pictured by"
   Dream ||--o{ DreamAudio : "is voiced by"
   Dream |o--o{ AiUsage : "costs"
+  User ||--o{ RevenueCatEvent : "billing history"
+  User ||--o{ KieTask : "provider tasks"
+  Dream |o--o{ KieTask : "image, voice"
+  User ||--o{ AppAttestKey : "attested devices"
 ```
+
+Not tied to a user: `MagicLinkToken` (by email hash), `LibrarySymbol` (the symbol library),
+`AdSpend` (acquisition cost per day and channel), `AdminAuditLog` (who viewed what in the
+admin), `AccountDeletion` (hash of the deleted id and the cleanup steps).
 
 Rules that hold across the model:
 
@@ -89,7 +227,8 @@ that pair, base64url), so a dream told while the user scrolls never shifts or re
 
 Search uses `dreams.search`, a `tsvector` with a GIN index. It is not a generated column:
 the interpretation lives in `interpretations` / `dream_symbols`, so the SQL function
-`dream_search_vector(id)` (migration `dream_search`) builds it - title and symbols weight A,
+`dream_search_vector(id, plain_text)` builds it (the text is passed in by the API, since the
+column itself is encrypted) - title and symbols weight A,
 the dream's text B, the interpretation's lenses and "For you" C, English stemming - and
 `reindexDream()` runs it when the dream is created and inside the transaction that saves its
 interpretation. The search box becomes a prefix `tsquery` of its words (letters and digits
@@ -98,9 +237,8 @@ only, at most 8, all required); `ts_headline` over the text makes the `snippet`.
 Measured in `test/journal.e2e.spec.ts`: a search over 1000 dreams of one user answers in well
 under 300 ms (the whole HTTP request, local Postgres).
 
-Note for BE-10.2 (encryption at rest): the search vector holds the dream's words (stemmed) in
-the clear. Encrypting `text` at the application level keeps search working only while this
-column stays; the choice is recorded there.
+The search vector holds the dream's words (stemmed) in the clear while `text` is encrypted -
+the decision is in docs/security.md. Snippets are cut by the API from the decrypted text.
 
 ## Insights (BE-05.4)
 
