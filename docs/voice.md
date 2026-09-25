@@ -43,3 +43,23 @@ should become primary.
 - Failures: kie.ai failing to start or finishing with an error falls back to ElevenLabs
   directly; if that fails too (or has no key) the lens is `failed` (`audio_failed` in
   analytics) and a new POST tries again.
+
+## Contract for iOS (BE-15.3)
+
+`VoicePlayer` in the app:
+
+1. On the Interpretation screen, `GET /v1/dreams/:id/audio?lens=<main>`: usually `ready` by the
+   time the user taps Listen; `pending` -> poll every second.
+2. Another lens: `POST ...audio?lens=<lens>` -> 202, poll `GET` until `ready` (target: <= 8 s).
+   200 means it was voiced before - play at once.
+3. Progress: `durationSec` and `wordTimings` (`{ word, startSec, endSec }`), words in reading order.
+4. System voice (AVSpeechSynthesizer) when the answer is `failed`, 503 `TTS_UNAVAILABLE`, or
+   nothing is ready after ~8 s - quietly, no error for the user. `TTS_ENABLED=false` is the
+   server-side kill switch (cost, an outage): every audio call answers `TTS_UNAVAILABLE`.
+
+Limits: voicing an alternative lens counts against `AI_LIMIT_TTS_ALT_PER_DAY` (429
+`RATE_LIMITED` with `resetAt`); the main lens and anything already voiced are free.
+
+Analytics: the server sends `audio_ready` / `audio_failed`; the app sends `read_aloud_played`
+`{ lens, fallback }`, `read_aloud_completed` `{ lens, fallback, listenedPct }` and
+`read_aloud_fallback` `{ lens, reason }` (docs/tracking-plan.md).

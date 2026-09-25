@@ -32,7 +32,9 @@ never properties (`FORBIDDEN_PROPERTY_KEYS`, enforced by `analyticsProperties()`
 | `audio_failed` | server | posthog | `lens`, `reason` | A lens voice-over failed on both providers; the app reads it with the system voice. |
 | `interpretation_viewed` | client | posthog | `lens` | The interpretation screen was opened. |
 | `lens_promoted` | client | posthog | `from`, `to` | An alternative lens was made the main one. |
-| `read_aloud_played` | client | posthog | `lens`, `fallback` | The voice-over was played. |
+| `read_aloud_played` | client | posthog | `lens`, `fallback` | Listen was tapped and playback started (fallback: the system voice read it). |
+| `read_aloud_completed` | client | posthog | `lens`, `fallback`, `listenedPct` | Playback reached the end, or stopped: how much was listened to. |
+| `read_aloud_fallback` | client | posthog | `lens`, `reason` | The app switched to the system voice (AVSpeechSynthesizer). |
 | `dream_shared` | client | posthog | `target` | The share card or image was shared or saved. |
 | `journal_opened` | client | posthog | - | The journal tab was opened. |
 | `library_symbol_opened` | client | posthog | `slug` | A library symbol was opened. |

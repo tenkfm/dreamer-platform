@@ -47,8 +47,9 @@ describe('TtsService', () => {
   });
   afterAll(() => new Promise<void>((r) => server.close(() => r())));
 
-  function service(env: Record<string, string> = {}) {
-    const values: Record<string, string> = {
+  function service(env: Record<string, unknown> = {}) {
+    const values: Record<string, unknown> = {
+      TTS_ENABLED: true,
       KIE_TTS_MODEL: 'elevenlabs/text-to-speech-multilingual-v2',
       ELEVENLABS_BASE_URL: base,
       ELEVENLABS_MODEL: 'eleven_multilingual_v2',
@@ -125,5 +126,7 @@ describe('TtsService', () => {
   it('knows what is available', () => {
     expect(service().tts.available).toBe(true);
     expect(service({ ELEVENLABS_API_KEY: '' }).tts.fallbackAvailable).toBe(false);
+    // The kill switch wins over every configured provider.
+    expect(service({ TTS_ENABLED: false }).tts.available).toBe(false);
   });
 });

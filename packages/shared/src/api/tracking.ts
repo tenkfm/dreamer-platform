@@ -222,8 +222,27 @@ export const TRACKING_PLAN = {
   read_aloud_played: event(
     'client',
     ['posthog'],
-    'The voice-over was played.',
+    'Listen was tapped and playback started (fallback: the system voice read it).',
     z.object({ lens: LensSchema, fallback: z.boolean() }),
+  ),
+  read_aloud_completed: event(
+    'client',
+    ['posthog'],
+    'Playback reached the end, or stopped: how much was listened to.',
+    z.object({
+      lens: LensSchema,
+      fallback: z.boolean(),
+      listenedPct: z.number().int().min(0).max(100),
+    }),
+  ),
+  read_aloud_fallback: event(
+    'client',
+    ['posthog'],
+    'The app switched to the system voice (AVSpeechSynthesizer).',
+    z.object({
+      lens: LensSchema,
+      reason: z.enum(['tts_unavailable', 'audio_failed', 'timeout', 'network']),
+    }),
   ),
   dream_shared: event(
     'client',

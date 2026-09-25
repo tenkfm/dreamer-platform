@@ -46,6 +46,7 @@ export class TtsService {
 
   /** Some voice is available: kie.ai (or its mock) with a voice, or the direct API. */
   get available(): boolean {
+    if (!this.config.get('TTS_ENABLED')) return false;
     return (
       (!!this.voice && (this.kie.client.mock || !!this.config.get('KIE_API_KEY'))) ||
       this.elevenLabs.configured

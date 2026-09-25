@@ -486,6 +486,8 @@ export const ENDPOINTS: Endpoint[] = [
     operationId: 'getDreamAudio',
     tag: 'Audio',
     summary: 'Voice-over of a lens',
+    description:
+      'Play `url` (MP3) and drive the progress bar with `wordTimings` / `durationSec`. The main lens is voiced ahead of time: `pending` means it is on its way - poll every second. An alternative lens nobody asked for is 404 (POST first). `failed`, or 503 TTS_UNAVAILABLE (voice-overs switched off or not configured): read the text with the system voice (AVSpeechSynthesizer) - not an error for the user.',
     auth: 'bearer',
     params: IdParams,
     query: AudioQuerySchema,
@@ -499,7 +501,7 @@ export const ENDPOINTS: Endpoint[] = [
     tag: 'Audio',
     summary: 'Ask for the voice-over of an alternative lens',
     description:
-      'The main lens is voiced ahead of time; alternatives on request (daily limit). Poll GET until ready.',
+      'Premium. 200 when the lens is already voiced (free, any number of times), 202 while it is being made - poll GET until `ready`. A new voice-over of an alternative lens counts against `AI_LIMIT_TTS_ALT_PER_DAY` (429 RATE_LIMITED with `RateLimitDetails`); the main lens never does. A `failed` lens is tried again. 409 CONFLICT for an unfinished or safety-flagged dream; 503 TTS_UNAVAILABLE -> use the system voice.',
     auth: 'bearer',
     attested: true,
     params: IdParams,
@@ -519,7 +521,7 @@ export const ENDPOINTS: Endpoint[] = [
       ),
       200: ok('DreamAudio', examples.audio, 'Already available'),
     },
-    errors: ['NOT_FOUND', 'LIMIT_REACHED', 'TTS_UNAVAILABLE', 'PREMIUM_REQUIRED'],
+    errors: ['NOT_FOUND', 'CONFLICT', 'TTS_UNAVAILABLE', 'PREMIUM_REQUIRED'],
   },
 
   // ---------- Recordings (server-side STT fallback) ----------
