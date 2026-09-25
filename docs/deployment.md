@@ -1,5 +1,37 @@
 # Deployment
 
+Creogen's scheme on the shared Hetzner server: Docker Compose, the edge nginx in front,
+Cloudflare DNS, R2 for files. One image; the API and the worker differ only in `RUN_WORKERS`.
+
+## The image and the stack (BE-12.1)
+
+- `Dockerfile` (multi-stage): the build stage installs the API's dependency tree only (the web
+  app's toolchain stays out), builds `@dreamer/shared` and the API, bundles AdminJS's frontend
+  once (`scripts/bundle-admin.mjs`), then reinstalls production dependencies and regenerates
+  the Prisma client. The runtime is `node:22-bookworm-slim` with openssl and Debian's Chromium
+  (the share card), running as `node`, `NODE_ENV=production`, `ADMIN_JS_SKIP_BUNDLE=true`,
+  `CHROMIUM_PATH=/usr/bin/chromium`, a `/health` HEALTHCHECK. About 1.5 GB: 690 MB of
+  production dependencies, 350 MB of Chromium.
+- `docker-compose.prod.yml` - per stage (`STAGE=staging|prod`): `dreamer-postgres`,
+  `dreamer-pgbouncer` (transaction pooling), `dreamer-redis` (AOF, `noeviction` - it holds the
+  queues), `dreamer-migrate` (`prisma migrate deploy`, once, and the API and the worker start
+  only if it succeeds), `dreamer-api` (`RUN_WORKERS=false`, published on `127.0.0.1:API_PORT`
+  only), `dreamer-worker` (`RUN_WORKERS=true`, exactly one). Containers, network and volumes are
+  named `dreamer-<stage>-...`: nothing collides with Creogen, ViralCut or the other stage.
+- The env file: `DREAMER_ENV_FILE`, on the server, mode 600 (`deploy/env.example` lists the
+  names). The API refuses to start in production without `DIRECT_URL`, `ENCRYPTION_KEY`,
+  `KIE_CALLBACK_SECRET`, `REVENUECAT_WEBHOOK_AUTH`, `ADMIN_SESSION_SECRET`.
+- Checked locally (2026-09-25): the stack comes up from the image with `STAGE=localtest`;
+  migrations applied, `/health` answers with the database (through PgBouncer) and Redis up, the
+  worker consumes its queues, the admin serves its bundles, Chromium renders inside the worker as
+  `node`.
+
+```bash
+docker build -t dreamer-api:<sha> .
+STAGE=staging DREAMER_ENV_FILE=/srv/dreamer/staging/.env IMAGE_TAG=<sha> API_PORT=3110 \
+  docker compose -f docker-compose.prod.yml up -d
+```
+
 ## Load test (BE-11.3)
 
 ### How to run

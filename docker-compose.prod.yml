@@ -1,0 +1,131 @@
+# Production and staging stack (BE-12.1), Creogen's scheme on a shared server:
+# the API serves HTTP and runs no jobs, exactly one worker runs every queue,
+# and a one-shot service applies migrations before either starts.
+#
+# Every name carries `dreamer-<stage>-` (containers, network, volumes): staging
+# and production share the server with Creogen and ViralCut, and with each
+# other. Only the API is published, and only on 127.0.0.1 - the edge nginx
+# proxies to it.
+#
+#   STAGE=prod DREAMER_ENV_FILE=/srv/dreamer/prod/.env IMAGE_TAG=<sha> API_PORT=3100 \
+#     docker compose -f docker-compose.prod.yml up -d
+#
+# The env file lives on the server (mode 600), never in the repo or the image:
+# docs/deployment.md lists what it holds.
+
+name: dreamer-${STAGE:-prod}
+
+x-app: &app
+  image: dreamer-api:${IMAGE_TAG:-latest}
+  env_file: ${DREAMER_ENV_FILE:-.env.production}
+  restart: unless-stopped
+  init: true
+  networks: [dreamer]
+  logging:
+    driver: json-file
+    options: { max-size: '20m', max-file: '5' }
+
+services:
+  dreamer-postgres:
+    image: postgres:16-alpine
+    container_name: dreamer-${STAGE:-prod}-postgres
+    restart: unless-stopped
+    env_file: ${DREAMER_ENV_FILE:-.env.production}
+    environment:
+      POSTGRES_DB: dreamer
+    volumes:
+      - dreamer-postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/init-readonly.sh:/docker-entrypoint-initdb.d/init-readonly.sh:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d dreamer']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [dreamer]
+
+  dreamer-pgbouncer:
+    image: edoburu/pgbouncer:v1.23.1-p3
+    container_name: dreamer-${STAGE:-prod}-pgbouncer
+    restart: unless-stopped
+    env_file: ${DREAMER_ENV_FILE:-.env.production}
+    # DB_USER / DB_PASSWORD come from the env file (the same values as POSTGRES_*).
+    environment:
+      # The image builds its config from DATABASE_URL when set - and the app's
+      # DATABASE_URL (from the shared env file) points at PgBouncer itself.
+      DATABASE_URL: ''
+      DB_HOST: dreamer-postgres
+      DB_PORT: '5432'
+      DB_NAME: dreamer
+      LISTEN_PORT: '5432'
+      # Transaction pooling is what Prisma expects behind PgBouncer (?pgbouncer=true).
+      POOL_MODE: transaction
+      AUTH_TYPE: scram-sha-256
+      MAX_CLIENT_CONN: '200'
+      DEFAULT_POOL_SIZE: '20'
+    depends_on:
+      dreamer-postgres: { condition: service_healthy }
+    networks: [dreamer]
+
+  dreamer-redis:
+    image: redis:7-alpine
+    container_name: dreamer-${STAGE:-prod}-redis
+    restart: unless-stopped
+    # Queues and rate limits live here: persisted, and never evicted.
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    volumes:
+      - dreamer-redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [dreamer]
+
+  # Runs once per deploy; the API and the worker start only if it succeeds.
+  dreamer-migrate:
+    <<: *app
+    container_name: dreamer-${STAGE:-prod}-migrate
+    restart: 'no'
+    command: ['node', 'node_modules/prisma/build/index.js', 'migrate', 'deploy']
+    healthcheck: { disable: true }
+    depends_on:
+      dreamer-postgres: { condition: service_healthy }
+
+  dreamer-api:
+    <<: *app
+    container_name: dreamer-${STAGE:-prod}-api
+    environment:
+      RUN_WORKERS: 'false'
+    ports:
+      - '127.0.0.1:${API_PORT:-3100}:3100'
+    depends_on:
+      dreamer-migrate: { condition: service_completed_successfully }
+      dreamer-pgbouncer: { condition: service_started }
+      dreamer-redis: { condition: service_healthy }
+    stop_grace_period: 30s
+
+  # Exactly one: a second would run every scheduled job twice.
+  dreamer-worker:
+    <<: *app
+    container_name: dreamer-${STAGE:-prod}-worker
+    environment:
+      RUN_WORKERS: 'true'
+    command: ['node', 'dist/worker.js']
+    # No HTTP in the worker; alive means the process is up (BullMQ reconnects on its own).
+    healthcheck: { disable: true }
+    depends_on:
+      dreamer-migrate: { condition: service_completed_successfully }
+      dreamer-pgbouncer: { condition: service_started }
+      dreamer-redis: { condition: service_healthy }
+    # Running jobs finish before the container stops (QueueService, 25 s grace).
+    stop_grace_period: 30s
+
+networks:
+  dreamer:
+    name: dreamer-${STAGE:-prod}-net
+
+volumes:
+  dreamer-postgres-data:
+    name: dreamer-${STAGE:-prod}-postgres-data
+  dreamer-redis-data:
+    name: dreamer-${STAGE:-prod}-redis-data

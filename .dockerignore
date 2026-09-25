@@ -16,3 +16,14 @@ coverage
 .github
 **/.DS_Store
 *.log
+
+# The web app is not part of this image; only its manifest (pnpm needs every workspace package.json).
+apps/web/*
+!apps/web/package.json
+# Local artefacts of the API.
+apps/api/.storage
+apps/api/.outbox
+apps/api/.adminjs
+apps/api/eval/reports
+.outbox
+.storage
