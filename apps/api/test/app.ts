@@ -3,6 +3,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { QueueService } from '../src/queue/queue.service';
 import { RedisService } from '../src/redis/redis.service';
 import { setupApp } from '../src/setup-app';
 
@@ -22,6 +23,22 @@ export const fakePrisma = () => ({
   $connect: async () => undefined,
   $disconnect: async () => undefined,
 });
+/** Records what would have been enqueued, for assertions. */
+export const fakeQueue = () => {
+  const added: Array<{ queue: string; name: string; data: unknown; options?: unknown }> = [];
+  return {
+    added,
+    add: async (queue: string, name: string, data: unknown, options?: unknown) => {
+      added.push({ queue, name, data, options });
+      return { id: `job-${added.length}` };
+    },
+    registerWorker: () => null,
+    getQueue: () => ({}),
+    runsWorkers: false,
+    onModuleInit: () => undefined,
+    onModuleDestroy: async () => undefined,
+  };
+};
 export const fakeRedis = () => ({
   ping: async () => true,
   createConnection: () => ({}),
@@ -47,7 +64,9 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<INest
       .overrideProvider(PrismaService)
       .useValue(fakePrisma())
       .overrideProvider(RedisService)
-      .useValue(fakeRedis());
+      .useValue(fakeRedis())
+      .overrideProvider(QueueService)
+      .useValue(fakeQueue());
   }
   for (const [token, value] of options.overrides ?? []) {
     builder = builder.overrideProvider(token).useValue(value);

@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { AppConfigService } from '../config/app-config.service';
 
@@ -7,7 +7,7 @@ import { AppConfigService } from '../config/app-config.service';
  * blocking commands, and every worker must get a connection of its own.
  */
 @Injectable()
-export class RedisService implements OnModuleDestroy {
+export class RedisService implements OnApplicationShutdown {
   private readonly logger = new Logger(RedisService.name);
   private readonly connections: Redis[] = [];
   readonly client: Redis;
@@ -34,7 +34,8 @@ export class RedisService implements OnModuleDestroy {
     }
   }
 
-  async onModuleDestroy(): Promise<void> {
+  /** Last to go: queues and workers close in onModuleDestroy, which Nest runs first. */
+  async onApplicationShutdown(): Promise<void> {
     await Promise.allSettled(this.connections.map((connection) => connection.quit()));
   }
 }

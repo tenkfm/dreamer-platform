@@ -6,6 +6,7 @@ import { AppConfigModule } from './config/app-config.module';
 import { HealthModule } from './health/health.module';
 import { LoggingModule } from './logging/logging.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { QueueModule } from './queue/queue.module';
 import { RedisModule } from './redis/redis.module';
 
 @Module({
@@ -15,6 +16,7 @@ import { RedisModule } from './redis/redis.module';
     ThrottlerModule.forRoot(DEFAULT_THROTTLE),
     PrismaModule,
     RedisModule,
+    QueueModule,
     HealthModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
