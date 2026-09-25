@@ -78,9 +78,7 @@ export class RecordingsService {
   }
 
   async transcribe(userId: string, recordingId: string): Promise<Transcript> {
-    const [key] = await this.storage.list(
-      `${storageKeys.userPrefix(userId)}recordings/${recordingId}.`,
-    );
+    const [key] = await this.storage.list(`${storageKeys.recordingPrefix(userId)}${recordingId}.`);
     if (!key) throw new AppException('NOT_FOUND', 'Recording not found - upload it first');
     try {
       const model = this.model();

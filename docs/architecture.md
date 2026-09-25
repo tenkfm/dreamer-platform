@@ -124,7 +124,7 @@ current month, a future one is 400).
 On-device recognition is the normal path; the server only transcribes when it gave no text.
 
 1. `POST /v1/recordings/upload-url` `{ contentType, sizeBytes }` - a presigned PUT into
-   `users/<user>/recordings/<id>.<ext>` for 10 minutes, the length part of the signature
+   `recordings/<user>/<id>.<ext>` for 10 minutes, the length part of the signature
    (at most 20 MB; `RECORDING_LIMITS`).
 2. `POST /v1/recordings/:id/transcribe` - the STT model (`STT_MODEL`, a kie.ai task) reads the
    file through a 5-minute signed GET (never the public media domain), the request waits for
@@ -133,4 +133,5 @@ On-device recognition is the normal path; the server only transcribes when it ga
 3. The app creates the dream with the text and `recordingId` (`viaStt` in analytics).
 
 Audio is never kept. A file uploaded but never transcribed is removed by an R2 lifecycle rule
-on `users/*/recordings/` (1 day) - to be set on the bucket - and with the account.
+on the `recordings/` prefix (1 day; outside `users/` because R2 rules match a prefix only) and
+with the account.

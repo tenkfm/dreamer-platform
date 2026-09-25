@@ -1,0 +1,73 @@
+# Edge nginx site for one Dreamer stage (BE-12.2), next to Creogen's and
+# ViralCut's sites on the shared server. Rendered by deploy/render-nginx.sh:
+#   ${API_HOST}  api.<domain> or staging-api.<domain>
+#   ${API_PORT}  the stage's API port on 127.0.0.1 (prod 3100, staging 3110)
+#
+# DNS for ${API_HOST} is DNS-only in Cloudflare (not proxied), as Creogen's
+# API: webhooks (RevenueCat, kie.ai) must not meet Cloudflare's bot checks, and
+# the API's per-IP limits see the client, one hop away (trust proxy = 1).
+# TLS: Let's Encrypt via certbot (webroot), renewed by the server's timer.
+
+# $uri, not $request: the query holds the sign-in link's token (/auth/verify?token=)
+# and search words (?q=), and neither may reach a log. Named per stage - nginx
+# refuses a log_format defined twice across the sites.
+log_format dreamer_${STAGE} '$remote_addr [$time_local] "$request_method $uri" $status '
+                            '$body_bytes_sent $request_time "$http_user_agent"';
+
+upstream dreamer_${STAGE}_api {
+    server 127.0.0.1:${API_PORT};
+    keepalive 32;
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${API_HOST};
+
+    location /.well-known/acme-challenge/ { root /var/www/certbot; }
+    location / { return 301 https://$host$request_uri; }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name ${API_HOST};
+
+    ssl_certificate     /etc/letsencrypt/live/${API_HOST}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${API_HOST}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:dreamer_${STAGE}_ssl:10m;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    # JSON only: audio and recordings go straight to R2 by presigned URLs.
+    client_max_body_size 1m;
+
+    access_log /var/log/nginx/dreamer-${STAGE}.access.log dreamer_${STAGE};
+    error_log  /var/log/nginx/dreamer-${STAGE}.error.log warn;
+
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header Connection "";
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 60s;
+
+    # The Analysis screen's event stream: no buffering, and longer than the API's 120 s stream.
+    location ~ ^/v1/dreams/[0-9a-f-]+/events$ {
+        proxy_pass http://dreamer_${STAGE}_api;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 150s;
+    }
+
+    # Universal links: Apple fetches this at the root, as JSON.
+    location = /.well-known/apple-app-site-association {
+        proxy_pass http://dreamer_${STAGE}_api;
+    }
+
+    location / {
+        proxy_pass http://dreamer_${STAGE}_api;
+    }
+}

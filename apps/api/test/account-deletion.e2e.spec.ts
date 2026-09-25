@@ -137,7 +137,9 @@ describe('DELETE /v1/me', () => {
 
     await runCleanup();
     expect(await storage.list(storageKeys.userPrefix(anna.user.id))).toEqual([]);
-    expect(await storage.list(storageKeys.userPrefix(bob.user.id))).toHaveLength(3);
+    expect(await storage.list(storageKeys.recordingPrefix(anna.user.id))).toEqual([]);
+    expect(await storage.list(storageKeys.userPrefix(bob.user.id))).toHaveLength(2);
+    expect(await storage.list(storageKeys.recordingPrefix(bob.user.id))).toHaveLength(1);
 
     expect(apple.revoke).toHaveBeenCalledWith('apple-refresh-anna@example.com');
     expect(revenuecat.deleteSubscriber).toHaveBeenCalledWith(anna.user.id);

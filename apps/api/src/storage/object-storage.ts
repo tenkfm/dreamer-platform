@@ -41,7 +41,13 @@ export const storageKeys = {
   /** `hash` of what is on the card: a new title or image is a new file. */
   shareCard: (userId: string, dreamId: string, hash: string) =>
     `users/${userId}/dreams/${dreamId}/share-card-${hash}.png`,
+  /**
+   * Outside users/: R2 lifecycle rules match a key prefix only, and a file
+   * uploaded but never transcribed must expire on its own (1 day on
+   * `recordings/`). Account deletion clears this prefix as well.
+   */
+  recordingPrefix: (userId: string) => `recordings/${userId}/`,
   recording: (userId: string, recordingId: string, ext: string) =>
-    `users/${userId}/recordings/${recordingId}.${ext}`,
+    `recordings/${userId}/${recordingId}.${ext}`,
   library: (slug: string) => `library/${slug}.webp`,
 };

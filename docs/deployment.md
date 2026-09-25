@@ -32,6 +32,84 @@ STAGE=staging DREAMER_ENV_FILE=/srv/dreamer/staging/.env IMAGE_TAG=<sha> API_POR
   docker compose -f docker-compose.prod.yml up -d
 ```
 
+## Environments: staging and prod (BE-12.2)
+
+Two stages on the same server, side by side; they share nothing but the host and the edge nginx.
+
+| | staging | prod |
+| --- | --- | --- |
+| API host | `staging-api.<domain>` | `api.<domain>` |
+| `STAGE` / compose project | `staging` / `dreamer-staging` | `prod` / `dreamer-prod` |
+| `API_PORT` (127.0.0.1 only) | 3110 | 3100 |
+| env file | `/srv/dreamer/staging/.env` | `/srv/dreamer/prod/.env` |
+| R2 bucket | `dreamer-media-staging` | `dreamer-media-prod` |
+| media host (`R2_PUBLIC_BASE_URL`) | `media-staging.<domain>` | `media.<domain>` |
+| RevenueCat / APNs | sandbox | production (`APNS_ENV=production`) |
+
+`<domain>` is not chosen yet (blocker in PROGRESS.md) - nothing in the repo carries a guessed value.
+
+### DNS and TLS (Cloudflare)
+
+- `api.<domain>` and `staging-api.<domain>`: A/AAAA records to the server, **DNS only** (grey
+  cloud), as Creogen's API. Webhooks from RevenueCat and kie.ai must not meet Cloudflare's bot
+  checks, the event stream must not be buffered, and the API's per-IP limits read the client
+  address from the edge nginx one hop away (`trust proxy = 1`).
+- TLS on the edge nginx: Let's Encrypt, `certbot certonly --webroot -w /var/www/certbot -d <host>`,
+  renewed by certbot's timer with `--deploy-hook "systemctl reload nginx"`.
+- `media.<domain>` / `media-staging.<domain>`: R2 custom domains (proxied by Cloudflare - these are
+  public, cacheable images and audio).
+
+### Edge nginx
+
+`deploy/nginx/dreamer-api.conf.template`, rendered per stage:
+
+```bash
+deploy/render-nginx.sh prod api.<domain> 3100 | sudo tee /etc/nginx/sites-available/dreamer-prod.conf
+sudo ln -s /etc/nginx/sites-available/dreamer-prod.conf /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+What it does: port 80 only answers ACME and redirects; 443 proxies to `127.0.0.1:<API_PORT>` with
+keep-alive; request bodies up to 1 MB (audio goes to R2 by presigned URL, never through the API);
+`/v1/dreams/:id/events` unbuffered with a 150 s read timeout (the API ends a stream at 120 s);
+`/.well-known/apple-app-site-association` passes through to the API. The access log has its own
+format with `$uri` instead of `$request`: query strings carry the sign-in token
+(`/auth/verify?token=`) and search words (`?q=`), and neither may reach a log. The rendered
+prod and staging files pass `nginx -t` together (checked in `nginx:1.27-alpine` with throwaway
+certificates).
+
+### R2
+
+Per bucket (Cloudflare dashboard -> R2):
+
+- a custom domain (above) for `R2_PUBLIC_BASE_URL`;
+- an API token scoped to that bucket only, Object Read & Write -> `R2_ACCESS_KEY_ID`,
+  `R2_SECRET_ACCESS_KEY`; `R2_ENDPOINT=https://<account id>.r2.cloudflarestorage.com`;
+- a lifecycle rule "delete after 1 day" on the prefix `recordings/`: the API deletes a recording
+  right after recognition, the rule removes one uploaded and never transcribed (recordings live
+  outside `users/` for this - R2 rules match a prefix only);
+- no CORS: the iOS app uploads with a presigned PUT, not a browser.
+
+### The env file on the server
+
+`/srv/dreamer/<stage>/.env`, owned by `dreamer-deploy`, mode 600, created once by hand from
+`deploy/env.example` (values from the password manager, never pasted into chat or CI). The deploy
+never writes it; it only checks it: `deploy/check-env.sh /srv/dreamer/<stage>/.env` fails on a
+wrong mode or an empty required name and prints names only.
+
+Per stage: `APP_URL` and `APP_LINK_BASE_URL` = `https://<api host>`,
+`KIE_CALLBACK_URL=https://<api host>/v1/webhooks/kie`, and in RevenueCat the webhook
+`https://<api host>/v1/webhooks/revenuecat` with the stage's `REVENUECAT_WEBHOOK_AUTH`.
+
+### Universal links
+
+The API serves `/.well-known/apple-app-site-association` from `APP_LINK_BASE_URL`'s host
+(`<APPLE_TEAM_ID>.<APPLE_BUNDLE_ID>`, paths `/auth/verify*`), as JSON, without a redirect - Apple's
+CDN fetches it over HTTPS and refuses redirects. It answers 404 until `APPLE_TEAM_ID` is set. The
+iOS app's entitlement: `applinks:api.<domain>` (and `applinks:staging-api.<domain>` in the
+staging build). Check after DNS: `curl -sI https://api.<domain>/.well-known/apple-app-site-association`
+-> 200, `application/json`; and `https://app-site-association.cdn-apple.com/a/v1/api.<domain>`.
+
 ## Load test (BE-11.3)
 
 ### How to run

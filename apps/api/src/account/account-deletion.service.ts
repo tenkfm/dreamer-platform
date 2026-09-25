@@ -101,6 +101,7 @@ export class AccountDeletionService {
 
     await run('storage', async () => {
       await this.storage.deletePrefix(storageKeys.userPrefix(job.userId));
+      await this.storage.deletePrefix(storageKeys.recordingPrefix(job.userId));
       return 'done';
     });
     await run('apple', async () => {

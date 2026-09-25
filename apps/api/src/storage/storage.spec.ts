@@ -97,9 +97,9 @@ describe('R2Storage', () => {
     expect(signed).toMatch(/^https:\/\/.*users\/u\/a\.webp\?.*X-Amz-Signature=/);
     expect(signed).toContain('X-Amz-Expires=3600');
     // Private files (recordings) are signed even with a public domain.
-    expect(await pub.presignGet('users/u/recordings/r.m4a', 300)).toContain('X-Amz-Expires=300');
+    expect(await pub.presignGet('recordings/u/r.m4a', 300)).toContain('X-Amz-Expires=300');
     const upload = await new R2Storage(options).presignPut(
-      'users/u/recordings/r.m4a',
+      'recordings/u/r.m4a',
       'audio/m4a',
       600,
       480000,

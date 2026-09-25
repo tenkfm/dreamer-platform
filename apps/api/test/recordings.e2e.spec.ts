@@ -34,7 +34,7 @@ describe('server-side speech-to-text fallback', () => {
     const { body } = await uploadUrl(auth, { contentType: 'audio/m4a', sizeBytes: 480_000 }).expect(
       201,
     );
-    const key = `users/${userId}/recordings/${body.recordingId}.m4a`;
+    const key = `recordings/${userId}/${body.recordingId}.m4a`;
     await storage.put(key, Buffer.alloc(480_000), 'audio/m4a');
     return { recordingId: body.recordingId as string, key, uploadUrl: body.uploadUrl as string };
   }
