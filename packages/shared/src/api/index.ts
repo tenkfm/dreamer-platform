@@ -12,3 +12,4 @@ export * from './library';
 export * from './subscription';
 export * from './devices';
 export * from './recordings';
+export * from './tracking';
