@@ -11,6 +11,7 @@ import { InterpretationService } from '../src/interpretation/interpretation.serv
 import { MemoryStorage } from '../src/storage/memory.storage';
 import { OBJECT_STORAGE } from '../src/storage/object-storage';
 import { DreamAudioService } from '../src/voice/dream-audio.service';
+import { TtsProcessor } from '../src/voice/tts.processor';
 import { createTestApp, fakeQueue } from './app';
 import { signedInUser } from './auth-helpers';
 import { resetDatabase, testPrisma } from './database';
@@ -116,6 +117,21 @@ describe('dream audio', () => {
         .set(auth)
         .expect(200);
       expect(dream.body.audio.psychology).toMatchObject({ status: 'ready' });
+    });
+
+    it('a voice-over job for a dream deleted meanwhile ends quietly, no retries', async () => {
+      const { auth, dreamId } = await interpretedDream();
+      const job = queue.added.find((j) => j.queue === 'tts')!;
+      await request(app.getHttpServer()).delete(`/v1/dreams/${dreamId}`).set(auth).expect(204);
+      await expect(
+        app.get(TtsProcessor).handle({
+          name: job.name,
+          data: job.data,
+          attemptsMade: 0,
+          opts: { attempts: 3 },
+        } as never),
+      ).resolves.toBeUndefined();
+      expect(await prisma.kieTask.count({ where: { kind: 'tts' } })).toBe(0);
     });
 
     it('an alternative lens on request, within the daily limit', async () => {

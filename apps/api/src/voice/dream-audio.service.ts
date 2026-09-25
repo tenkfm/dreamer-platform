@@ -42,10 +42,13 @@ export class DreamAudioService implements KieTaskHandler, OnModuleInit {
   }
 
   private async lensText(dreamId: string, lens: Lens) {
-    const dream = await this.prisma.dream.findUniqueOrThrow({
+    const dream = await this.prisma.dream.findUnique({
       where: { id: dreamId },
       include: { interpretation: true },
     });
+    // Deleted after the job was queued: an AppException, so the job ends
+    // instead of retrying into the failed list (and the queue alert).
+    if (!dream) throw new AppException('NOT_FOUND', 'Dream not found');
     if (dream.status !== 'ready' || !dream.interpretation)
       throw new AppException('CONFLICT', 'The dream has no interpretation yet');
     if (dream.interpretation.safetyFlag)
