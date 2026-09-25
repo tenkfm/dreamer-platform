@@ -13,7 +13,7 @@ async function bootstrap(): Promise<void> {
     rawBody: true,
   });
   app.useLogger(app.get(Logger));
-  setupApp(app);
+  await setupApp(app);
 
   const config = app.get(AppConfigService);
   await app.listen(config.get('PORT'));

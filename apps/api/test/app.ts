@@ -22,6 +22,8 @@ export interface TestAppOptions {
   real?: boolean;
   /** The queue recorder to use (pass one to assert on it). */
   queue?: ReturnType<typeof fakeQueue>;
+  /** Mount AdminJS (slow to load, so only for the tests of the admin). */
+  admin?: boolean;
 }
 
 /** Stand-ins for the two connections, so an HTTP-level test needs no infrastructure. */
@@ -80,7 +82,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<INest
   }
   const module = await builder.compile();
   const app = module.createNestApplication<NestExpressApplication>({ logger: false });
-  setupApp(app);
+  await setupApp(app, { admin: options.admin ?? false });
   await app.init();
   return app;
 }

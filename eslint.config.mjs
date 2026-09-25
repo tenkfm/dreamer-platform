@@ -54,6 +54,7 @@ export default tseslint.config(
       '**/node_modules/**',
       '**/coverage/**',
       '**/.vite/**',
+      '**/.adminjs/**',
       'apps/api/prisma/migrations/**',
       'apps/web/src/vite-env.d.ts',
     ],

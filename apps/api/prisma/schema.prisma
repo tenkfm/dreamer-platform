@@ -519,6 +519,23 @@ model AiUsage {
 
 // ---------- Compliance ----------
 
+/// Who in the admin looked at what personal content, and when. Dream text is
+/// hidden in the admin; opening it (safety-flagged dreams only) writes a row.
+model AdminAuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  /// The admin login (staff, not a user).
+  admin     String
+  /// dream_text_viewed
+  action    String
+  /// The dream id (no content).
+  target    String
+  createdAt DateTime @default(now())
+
+  @@index([target])
+  @@index([createdAt])
+  @@map("admin_audit_log")
+}
+
 /// Journal of account deletions, without personal data: only a hash of the id
 /// and the outcome of each cleanup step (R2, Apple, RevenueCat, PostHog).
 model AccountDeletion {

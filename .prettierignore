@@ -9,3 +9,4 @@ openapi.yaml
 docs/tracking-plan.md
 # Prompts are model input - every character is deliberate.
 apps/api/prompts
+apps/api/.adminjs

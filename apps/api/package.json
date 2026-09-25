@@ -29,6 +29,8 @@
     "library:drafts": "dotenv -e ../../.env -- node -r @swc-node/register scripts/library-drafts.ts"
   },
   "dependencies": {
+    "@adminjs/express": "^6.1.1",
+    "@adminjs/prisma": "^5.0.4",
     "@aws-sdk/client-s3": "^3.1140.0",
     "@aws-sdk/s3-request-presigner": "^3.1140.0",
     "@dreamer/shared": "workspace:*",
@@ -41,7 +43,10 @@
     "@nestjs/platform-express": "^11.2.6",
     "@nestjs/throttler": "^6.7.1",
     "@prisma/client": "^6.19.3",
+    "adminjs": "^7.8.17",
     "bullmq": "^5.81.5",
+    "express-formidable": "^1.2.0",
+    "express-session": "^1.19.0",
     "helmet": "^8.3.0",
     "ioredis": "^5.11.1",
     "jose": "^6.2.12",

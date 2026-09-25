@@ -1,6 +1,7 @@
 import { RequestMethod } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
+import { mountAdmin } from './admin/admin';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 
 /** Everything below `/v1`; health stays at the root, where probes expect it. */
@@ -10,7 +11,13 @@ export const API_PREFIX = 'v1';
  * Wiring shared by main.ts and the e2e tests, so the app under test is the app
  * that ships: prefix, error shape, security headers, proxy trust.
  */
-export function setupApp(app: NestExpressApplication): void {
+export async function setupApp(
+  app: NestExpressApplication,
+  { admin = true }: { admin?: boolean } = {},
+): Promise<void> {
+  // First: AdminJS parses its own forms (before Nest's body parsers, added at
+  // init) and serves its own scripts (before helmet's CSP).
+  if (admin) await mountAdmin(app);
   app.setGlobalPrefix(API_PREFIX, {
     exclude: [
       { path: 'health', method: RequestMethod.GET },
