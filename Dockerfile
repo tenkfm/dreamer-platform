@@ -58,4 +58,5 @@ EXPOSE 3100
 # The API's liveness (the worker has no HTTP; compose checks it differently).
 HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3100)+'/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
-CMD ["node", "dist/main.js"]
+# The role comes from SERVICE_ROLE (src/start.ts); compose names its commands itself.
+CMD ["node", "dist/start.js"]
