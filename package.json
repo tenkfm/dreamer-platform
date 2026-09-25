@@ -24,7 +24,11 @@
     "infra:reset": "docker compose down -v && docker compose up -d --wait",
     "contract": "pnpm build:shared && pnpm --filter @dreamer/api contract",
     "contract:check": "pnpm build:shared && pnpm --filter @dreamer/api contract:check",
-    "mock:api": "pnpm --filter @dreamer/api mock:api"
+    "mock:api": "pnpm --filter @dreamer/api mock:api",
+    "db:generate": "pnpm --filter @dreamer/api db:generate",
+    "db:migrate": "pnpm --filter @dreamer/api db:migrate",
+    "db:seed": "pnpm build:shared && pnpm --filter @dreamer/api db:seed",
+    "db:studio": "pnpm --filter @dreamer/api db:studio"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

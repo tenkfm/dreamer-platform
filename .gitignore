@@ -25,3 +25,5 @@ pnpm-debug.log*
 .env
 .env.*
 !.env.example
+apps/api/eval/dreams.json
+apps/api/eval/reports/
