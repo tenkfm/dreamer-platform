@@ -252,6 +252,8 @@ export const ENDPOINTS: Endpoint[] = [
     operationId: 'logout',
     tag: 'Auth',
     summary: 'Sign out this device',
+    description:
+      'Revokes the given refresh token and its descendants. Without a refreshToken, every device is signed out.',
     auth: 'bearer',
     body: 'LogoutRequest',
     responses: { 204: noContent },

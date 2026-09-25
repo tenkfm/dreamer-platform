@@ -354,6 +354,7 @@ paths:
       tags:
         - Auth
       summary: Sign out this device
+      description: Revokes the given refresh token and its descendants. Without a refreshToken, every device is signed out.
       security:
         - bearer: []
       requestBody:

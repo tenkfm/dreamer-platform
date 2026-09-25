@@ -1,5 +1,6 @@
 import { Controller, type INestApplication, type Provider, type Type } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { DiscoveryModule } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -61,7 +62,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<INest
   class NoopController {}
 
   let builder = Test.createTestingModule({
-    imports: [AppModule],
+    // DiscoveryModule: lets tests enumerate the mounted routes (test/routes.ts).
+    imports: [AppModule, DiscoveryModule],
     controllers: options.controllers ?? [NoopController],
     providers: options.providers ?? [],
   });
