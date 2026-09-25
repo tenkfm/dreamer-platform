@@ -82,7 +82,11 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<INest
     builder = builder.overrideProvider(token).useValue(value);
   }
   const module = await builder.compile();
-  const app = module.createNestApplication<NestExpressApplication>({ logger: false });
+  // rawBody as in main.ts: App Attest signs the exact bytes of a request.
+  const app = module.createNestApplication<NestExpressApplication>({
+    logger: false,
+    rawBody: true,
+  });
   await setupApp(app, { admin: options.admin ?? false });
   await app.init();
   return app;

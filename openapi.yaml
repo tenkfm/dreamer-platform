@@ -676,10 +676,16 @@ paths:
       security:
         - bearer: []
       parameters:
+        - name: X-App-Attest-Key-Id
+          in: header
+          required: false
+          description: The App Attest key registered with POST /v1/attest/keys.
+          schema:
+            type: string
         - name: X-App-Attest-Assertion
           in: header
           required: false
-          description: Apple App Attest assertion (BE-10.3). Required in production; missing -> 403 ATTESTATION_REQUIRED.
+          description: base64 of generateAssertion(keyId, SHA256("<METHOD> <path with query>\n" + the exact body bytes)) (BE-10.3). Checked and logged now; once enforced, missing or invalid -> 403 ATTESTATION_REQUIRED.
           schema:
             type: string
       requestBody:
@@ -1501,10 +1507,16 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: X-App-Attest-Key-Id
+          in: header
+          required: false
+          description: The App Attest key registered with POST /v1/attest/keys.
+          schema:
+            type: string
         - name: X-App-Attest-Assertion
           in: header
           required: false
-          description: Apple App Attest assertion (BE-10.3). Required in production; missing -> 403 ATTESTATION_REQUIRED.
+          description: base64 of generateAssertion(keyId, SHA256("<METHOD> <path with query>\n" + the exact body bytes)) (BE-10.3). Checked and logged now; once enforced, missing or invalid -> 403 ATTESTATION_REQUIRED.
           schema:
             type: string
       responses:
@@ -1596,10 +1608,16 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: X-App-Attest-Key-Id
+          in: header
+          required: false
+          description: The App Attest key registered with POST /v1/attest/keys.
+          schema:
+            type: string
         - name: X-App-Attest-Assertion
           in: header
           required: false
-          description: Apple App Attest assertion (BE-10.3). Required in production; missing -> 403 ATTESTATION_REQUIRED.
+          description: base64 of generateAssertion(keyId, SHA256("<METHOD> <path with query>\n" + the exact body bytes)) (BE-10.3). Checked and logged now; once enforced, missing or invalid -> 403 ATTESTATION_REQUIRED.
           schema:
             type: string
       responses:
@@ -1952,10 +1970,16 @@ paths:
               - psychology
               - spiritual
               - dreamBook
+        - name: X-App-Attest-Key-Id
+          in: header
+          required: false
+          description: The App Attest key registered with POST /v1/attest/keys.
+          schema:
+            type: string
         - name: X-App-Attest-Assertion
           in: header
           required: false
-          description: Apple App Attest assertion (BE-10.3). Required in production; missing -> 403 ATTESTATION_REQUIRED.
+          description: base64 of generateAssertion(keyId, SHA256("<METHOD> <path with query>\n" + the exact body bytes)) (BE-10.3). Checked and logged now; once enforced, missing or invalid -> 403 ATTESTATION_REQUIRED.
           schema:
             type: string
       responses:
@@ -2082,10 +2106,16 @@ paths:
       security:
         - bearer: []
       parameters:
+        - name: X-App-Attest-Key-Id
+          in: header
+          required: false
+          description: The App Attest key registered with POST /v1/attest/keys.
+          schema:
+            type: string
         - name: X-App-Attest-Assertion
           in: header
           required: false
-          description: Apple App Attest assertion (BE-10.3). Required in production; missing -> 403 ATTESTATION_REQUIRED.
+          description: base64 of generateAssertion(keyId, SHA256("<METHOD> <path with query>\n" + the exact body bytes)) (BE-10.3). Checked and logged now; once enforced, missing or invalid -> 403 ATTESTATION_REQUIRED.
           schema:
             type: string
       requestBody:
@@ -2164,10 +2194,16 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: X-App-Attest-Key-Id
+          in: header
+          required: false
+          description: The App Attest key registered with POST /v1/attest/keys.
+          schema:
+            type: string
         - name: X-App-Attest-Assertion
           in: header
           required: false
-          description: Apple App Attest assertion (BE-10.3). Required in production; missing -> 403 ATTESTATION_REQUIRED.
+          description: base64 of generateAssertion(keyId, SHA256("<METHOD> <path with query>\n" + the exact body bytes)) (BE-10.3). Checked and logged now; once enforced, missing or invalid -> 403 ATTESTATION_REQUIRED.
           schema:
             type: string
       responses:
@@ -2839,6 +2875,127 @@ paths:
                 error:
                   code: INTERNAL_ERROR
                   message: See the code
+  /v1/attest/challenge:
+    post:
+      operationId: attestChallenge
+      tags:
+        - Devices
+      summary: A one-time challenge to attest a new App Attest key
+      description: Valid 5 minutes, for this user only. Then attestKey(keyId, SHA256(challenge)) and POST /v1/attest/keys.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttestChallenge"
+              example:
+                challenge: b3JhbmdlLWx1bmFyLXN0YWlycy1kcmVhbQ
+                expiresAt: 2026-09-25T09:05:00.000Z
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/attest/keys:
+    post:
+      operationId: registerAttestKey
+      tags:
+        - Devices
+      summary: Register an attested App Attest key
+      description: Once per key (a reinstall makes a new one). The attestation is verified against Apple’s root; from then on the costly endpoints take assertions signed with this key.
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterAttestKey"
+            example:
+              keyId: tU7gR9d8x2Qm1w0yZcVbN3aL5sKpE6hJ4fGiOqRtYuI=
+              attestation: o2NmbXRvYXBwbGUtYXBwYXR0ZXN0...
+              challenge: b3JhbmdlLWx1bmFyLXN0YWlycy1kcmVhbQ
+      responses:
+        "204":
+          description: Done, no body
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "403":
+          description: "Error: ATTESTATION_REQUIRED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: ATTESTATION_REQUIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
   /v1/webhooks/revenuecat:
     post:
       operationId: revenuecatWebhook
@@ -3071,6 +3228,18 @@ components:
                 - "null"
       required:
         - identityToken
+    AttestChallenge:
+      type: object
+      properties:
+        challenge:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+      required:
+        - challenge
+        - expiresAt
+      additionalProperties: false
     AuthTokens:
       type: object
       properties:
@@ -4252,6 +4421,25 @@ components:
           maxLength: 200
       required:
         - refreshToken
+    RegisterAttestKey:
+      type: object
+      properties:
+        keyId:
+          type: string
+          minLength: 1
+          maxLength: 100
+        attestation:
+          type: string
+          minLength: 1
+          maxLength: 20000
+        challenge:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+        - keyId
+        - attestation
+        - challenge
     RegisterDevice:
       type: object
       properties:

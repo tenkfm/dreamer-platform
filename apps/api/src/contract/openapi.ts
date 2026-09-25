@@ -92,14 +92,23 @@ function parameters(endpoint: Endpoint) {
   add('path', endpoint.params);
   add('query', endpoint.query);
   if (endpoint.attested) {
-    list.push({
-      name: 'X-App-Attest-Assertion',
-      in: 'header',
-      required: false,
-      description:
-        'Apple App Attest assertion (BE-10.3). Required in production; missing -> 403 ATTESTATION_REQUIRED.',
-      schema: { type: 'string' },
-    });
+    list.push(
+      {
+        name: 'X-App-Attest-Key-Id',
+        in: 'header',
+        required: false,
+        description: 'The App Attest key registered with POST /v1/attest/keys.',
+        schema: { type: 'string' },
+      },
+      {
+        name: 'X-App-Attest-Assertion',
+        in: 'header',
+        required: false,
+        description:
+          'base64 of generateAssertion(keyId, SHA256("<METHOD> <path with query>\\n" + the exact body bytes)) (BE-10.3). Checked and logged now; once enforced, missing or invalid -> 403 ATTESTATION_REQUIRED.',
+        schema: { type: 'string' },
+      },
+    );
   }
   return list;
 }

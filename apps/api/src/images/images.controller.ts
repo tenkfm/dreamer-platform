@@ -1,6 +1,7 @@
 import { Controller, HttpCode, Param, Post } from '@nestjs/common';
 import type { DreamDetail } from '@dreamer/shared';
 import { AiLimitsService } from '../ai/limits/ai-limits.service';
+import { Attested } from '../attest/attested';
 import { CurrentUser, type AuthUser } from '../common/decorators/current-user.decorator';
 import { UserRateLimit } from '../common/rate-limit/user-rate-limit';
 import { DreamId } from '../dreams/dreams.controller';
@@ -17,6 +18,7 @@ export class ImagesController {
   ) {}
 
   /** 202 with the dream: its image is the new version, pending. */
+  @Attested()
   @Post(':id/image/regenerate')
   @HttpCode(202)
   @RequiresPremium()

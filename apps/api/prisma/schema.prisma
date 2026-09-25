@@ -142,6 +142,7 @@ model User {
   aiUsage          AiUsage[]
   revenueCatEvents RevenueCatEvent[]
   kieTasks         KieTask[]
+  appAttestKeys    AppAttestKey[]
 
   @@map("users")
 }
@@ -486,6 +487,28 @@ model KieTask {
 
   @@index([state, createdAt])
   @@map("kie_tasks")
+}
+
+// ---------- App Attest ----------
+
+/// A device key attested by Apple (App Attest). Requests to the costly
+/// endpoints carry an assertion signed with it; the counter only goes up, so a
+/// captured request cannot be replayed.
+model AppAttestKey {
+  /// Apple's key identifier (base64).
+  keyId        String    @id
+  userId       String    @db.Uuid
+  publicKeyPem String
+  counter      Int       @default(0)
+  /// development | production (from the attestation's AAGUID)
+  environment  String
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("app_attest_keys")
 }
 
 // ---------- AI cost ----------

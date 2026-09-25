@@ -105,3 +105,29 @@ User content lives until the user deletes it or the account. Around it, a daily 
 | Hosting provider (BE-12)      | everything, encrypted at rest                                                  | servers, database, Redis                               | no                                                                        |
 | MMP (to be chosen)            | install and campaign data, user id                                             | attribution                                            | per its terms                                                             |
 | Telegram                      | alert texts (numbers only)                                                     | alerts                                                 | -                                                                         |
+
+## App Attest (BE-10.3)
+
+The costly endpoints - telling a dream, regenerating an image, a voice-over, the STT upload and
+transcription (`@Attested()`) - accept only requests from the real app on a real device.
+
+For the iOS app (`DCAppAttestService`):
+
+1. Once per key: `generateKey()` -> `POST /v1/attest/challenge` -> `attestKey(keyId,
+SHA256(challenge))` -> `POST /v1/attest/keys { keyId, attestation (base64), challenge }`.
+   Keep the key id in the Keychain; a reinstall makes a new key.
+2. Every attested request: `generateAssertion(keyId, SHA256(clientData))` where `clientData` is
+   the UTF-8 bytes of `"<METHOD> <path with query>\n"` followed by the exact body bytes sent;
+   headers `X-App-Attest-Key-Id` and `X-App-Attest-Assertion` (base64).
+
+The server (`src/attest`) verifies the attestation as Apple documents it: the certificate chain
+to Apple's App Attest root (`APP_ATTEST_ROOT_CA`), the nonce binding it to our one-time challenge
+(5 minutes, one use, the asking user only), the key id, our app id (`APPLE_TEAM_ID` +
+`APPLE_BUNDLE_ID`), a zero counter and Apple's AAGUID (development or production). Each assertion
+must verify with the stored key, be for our app, and carry a higher counter than the last one -
+a captured request cannot be replayed, and a signature for one body does not fit another.
+
+`APP_ATTEST_MODE`: `log` (default - verify, log failures, let requests through: the first week,
+to see TestFlight and App Store devices pass), `enforce` (403 `ATTESTATION_REQUIRED`; production
+refuses to start in this mode without the root CA and team id), `off`. Keys are deleted with
+the account.

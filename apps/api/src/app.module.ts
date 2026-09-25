@@ -3,6 +3,8 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { DEFAULT_THROTTLE } from './common/throttle';
 import { AccountModule } from './account/account.module';
+import { AttestGuard } from './attest/attested';
+import { AttestModule } from './attest/attest.module';
 import { AcquisitionModule } from './acquisition/acquisition.module';
 import { AiModule } from './ai/ai.module';
 import { AnalyticsModule } from './analytics/analytics.module';
@@ -64,6 +66,7 @@ import { VoiceModule } from './voice/voice.module';
     PushModule,
     MonitoringModule,
     AcquisitionModule,
+    AttestModule,
     HealthModule,
   ],
   // Order matters: throttle first (cheap, and it protects the guard's own DB lookup).
@@ -72,6 +75,7 @@ import { VoiceModule } from './voice/voice.module';
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     // After the JWT guard: they need the user. Each acts only on its decorator's routes.
     { provide: APP_GUARD, useClass: UserRateLimitGuard },
+    { provide: APP_GUARD, useExisting: AttestGuard },
     { provide: APP_GUARD, useClass: PremiumGuard },
   ],
 })

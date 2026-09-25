@@ -2,6 +2,7 @@ import { Controller, Get, Param, Post, Query, Res } from '@nestjs/common';
 import { AudioQuerySchema, type AudioQuery, type DreamAudio } from '@dreamer/shared';
 import type { Response } from 'express';
 import { AiLimitsService } from '../ai/limits/ai-limits.service';
+import { Attested } from '../attest/attested';
 import { CurrentUser, type AuthUser } from '../common/decorators/current-user.decorator';
 import { UserRateLimit } from '../common/rate-limit/user-rate-limit';
 import { AppException } from '../common/errors/app-exception';
@@ -46,6 +47,7 @@ export class AudioController {
    * Asks for a lens to be voiced: 200 when it already is (free), 202 while it is
    * being made. A new voice-over of an alternative lens counts against the day.
    */
+  @Attested()
   @Post(':id/audio')
   @RequiresPremium()
   @UserRateLimit({ name: 'audio:request', limit: 20, windowSec: 60 })

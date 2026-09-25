@@ -23,6 +23,7 @@ import {
   type DreamStatusResponse,
 } from '@dreamer/shared';
 import type { Response } from 'express';
+import { Attested } from '../attest/attested';
 import { CurrentUser, type AuthUser } from '../common/decorators/current-user.decorator';
 import { AppException } from '../common/errors/app-exception';
 import { UserRateLimit } from '../common/rate-limit/user-rate-limit';
@@ -43,6 +44,7 @@ export class DreamsController {
   ) {}
 
   /** 201 when created, 200 when this clientId was already sent. */
+  @Attested()
   @Post()
   @UserRateLimit({ name: 'dreams:create', limit: 10, windowSec: 60 })
   async create(

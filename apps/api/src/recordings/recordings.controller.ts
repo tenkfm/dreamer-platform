@@ -5,6 +5,7 @@ import {
   type RecordingUploadRequest,
   type Transcript,
 } from '@dreamer/shared';
+import { Attested } from '../attest/attested';
 import { CurrentUser, type AuthUser } from '../common/decorators/current-user.decorator';
 import { AppException } from '../common/errors/app-exception';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
@@ -18,6 +19,7 @@ const RecordingId = new ParseUUIDPipe({
 export class RecordingsController {
   constructor(private readonly recordings: RecordingsService) {}
 
+  @Attested()
   @Post('upload-url')
   @HttpCode(201)
   uploadUrl(
@@ -27,6 +29,7 @@ export class RecordingsController {
     return this.recordings.uploadUrl(user.id, body);
   }
 
+  @Attested()
   @Post(':id/transcribe')
   @HttpCode(200)
   transcribe(

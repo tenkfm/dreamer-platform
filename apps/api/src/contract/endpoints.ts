@@ -1,6 +1,8 @@
 import {
   ApiErrorBodySchema,
   RateLimitDetailsSchema,
+  AttestChallengeSchema,
+  RegisterAttestKeySchema,
   DataExportSchema,
   RevenueCatWebhookResultSchema,
   RevenueCatWebhookSchema,
@@ -125,6 +127,8 @@ export const SCHEMAS = {
   Health: HealthSchema,
   ApiError: ApiErrorBodySchema,
   RateLimitDetails: RateLimitDetailsSchema,
+  AttestChallenge: AttestChallengeSchema,
+  RegisterAttestKey: RegisterAttestKeySchema,
   DataExport: DataExportSchema,
   RevenueCatWebhook: RevenueCatWebhookSchema,
   RevenueCatWebhookResult: RevenueCatWebhookResultSchema,
@@ -173,6 +177,7 @@ export const REQUEST_SCHEMAS = new Set<keyof typeof SCHEMAS>([
   'UnregisterDevice',
   'RecordingUploadRequest',
   'RevenueCatWebhook',
+  'RegisterAttestKey',
   'KieCallback',
 ]);
 
@@ -654,6 +659,42 @@ export const ENDPOINTS: Endpoint[] = [
     auth: 'bearer',
     body: 'UnregisterDevice',
     responses: { 204: noContent },
+  },
+
+  // ---------- App Attest ----------
+  {
+    method: 'post',
+    path: '/v1/attest/challenge',
+    operationId: 'attestChallenge',
+    tag: 'Devices',
+    summary: 'A one-time challenge to attest a new App Attest key',
+    description:
+      'Valid 5 minutes, for this user only. Then attestKey(keyId, SHA256(challenge)) and POST /v1/attest/keys.',
+    auth: 'bearer',
+    responses: {
+      200: ok('AttestChallenge', {
+        challenge: 'b3JhbmdlLWx1bmFyLXN0YWlycy1kcmVhbQ',
+        expiresAt: '2026-09-25T09:05:00.000Z',
+      }),
+    },
+  },
+  {
+    method: 'post',
+    path: '/v1/attest/keys',
+    operationId: 'registerAttestKey',
+    tag: 'Devices',
+    summary: 'Register an attested App Attest key',
+    description:
+      'Once per key (a reinstall makes a new one). The attestation is verified against Apple’s root; from then on the costly endpoints take assertions signed with this key.',
+    auth: 'bearer',
+    body: 'RegisterAttestKey',
+    bodyExample: {
+      keyId: 'tU7gR9d8x2Qm1w0yZcVbN3aL5sKpE6hJ4fGiOqRtYuI=',
+      attestation: 'o2NmbXRvYXBwbGUtYXBwYXR0ZXN0...',
+      challenge: 'b3JhbmdlLWx1bmFyLXN0YWlycy1kcmVhbQ',
+    },
+    responses: { 204: noContent },
+    errors: ['ATTESTATION_REQUIRED'],
   },
 
   // ---------- Webhooks (servers, not the app) ----------

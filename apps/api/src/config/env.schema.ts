@@ -190,6 +190,14 @@ export const envSchema = z
     AI_LIMIT_TTS_ALT_PER_DAY: positiveInt(10),
     /** Chromium for the share card; empty = Playwright's own, else a system Chrome. */
     CHROMIUM_PATH: optional,
+    /**
+     * App Attest on the costly endpoints (BE-10.3): off, log (verify and log
+     * failures, let requests through - the first week), enforce (403
+     * ATTESTATION_REQUIRED).
+     */
+    APP_ATTEST_MODE: z.enum(['off', 'log', 'enforce']).default('log'),
+    /** Apple App Attestation Root CA (PEM), from apple.com/certificateauthority. */
+    APP_ATTEST_ROOT_CA: optional,
     /** Share of new users (0-100) in the `oneFree` paywall variant; the rest get the hard paywall. */
     PAYWALL_ONE_FREE_PERCENT: z.coerce.number().int().min(0).max(100).default(0),
   })
@@ -208,6 +216,13 @@ export const envSchema = z
         ctx.addIssue({ code: 'custom', path: [key], message: `${key} is required in production` });
       }
     }
+    // Enforcing attestation without the means to verify it would refuse every device.
+    if (env.APP_ATTEST_MODE === 'enforce' && (!env.APP_ATTEST_ROOT_CA || !env.APPLE_TEAM_ID))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['APP_ATTEST_MODE'],
+        message: 'APP_ATTEST_MODE=enforce needs APP_ATTEST_ROOT_CA and APPLE_TEAM_ID',
+      });
   });
 
 export type Env = z.infer<typeof envSchema>;
