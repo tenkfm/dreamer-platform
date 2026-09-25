@@ -1,0 +1,644 @@
+import {
+  ApiErrorBodySchema,
+  ApiErrorCodeSchema,
+  DreamStatusSchema,
+  EmotionSchema,
+  GlyphSchema,
+  GoalSchema,
+  LensSchema,
+  LibraryCategorySchema,
+  MediaStatusSchema,
+  PlanIdSchema,
+  RecurrenceSchema,
+  StoreSchema,
+  SubscriptionStatusSchema,
+  AppleSignInSchema,
+  AudioQuerySchema,
+  AuthTokensSchema,
+  CreateDreamSchema,
+  DreamAudioSchema,
+  DreamDetailSchema,
+  DreamListQuerySchema,
+  DreamListSchema,
+  DreamStatusResponseSchema,
+  EmailSentSchema,
+  EmailSignInRequestSchema,
+  EmailSignInVerifySchema,
+  HealthSchema,
+  LibraryQuerySchema,
+  LibrarySymbolListSchema,
+  LibrarySymbolSchema,
+  LogoutRequestSchema,
+  MonthInsightSchema,
+  MonthQuerySchema,
+  MorningInsightSchema,
+  ProfileSchema,
+  RecordingUploadRequestSchema,
+  RecordingUploadSchema,
+  RefreshRequestSchema,
+  RegisterDeviceSchema,
+  ShareCardSchema,
+  SubscriptionSchema,
+  TranscriptSchema,
+  UnregisterDeviceSchema,
+  UpdateDreamSchema,
+  UpdateProfileSchema,
+  WeekInsightSchema,
+  type ApiErrorCode,
+} from '@dreamer/shared';
+import { z } from 'zod';
+import { examples } from './examples';
+
+/*
+  Every endpoint of the API, described once. openapi.yaml is generated from
+  this list (scripts/openapi.ts), the contract test checks the committed file
+  against it, and the route test checks it against the controllers Nest
+  actually mounts - so the three cannot drift apart.
+*/
+
+export type Method = 'get' | 'post' | 'patch' | 'delete';
+
+/**
+ * - bearer: `Authorization: Bearer <access>`
+ * - public: no credentials
+ * - revenuecat: the webhook's shared Authorization header
+ * - kie: the callback secret
+ */
+export type AuthKind = 'bearer' | 'public' | 'revenuecat' | 'kie';
+
+export interface ResponseSpec {
+  description: string;
+  /** Registered component name (see SCHEMAS) - omitted for empty bodies. */
+  schema?: keyof typeof SCHEMAS;
+  example?: unknown;
+  /** Non-JSON bodies (the event stream). */
+  contentType?: string;
+}
+
+export interface Endpoint {
+  method: Method;
+  /** OpenAPI path, `{id}` style. */
+  path: string;
+  operationId: string;
+  tag: string;
+  summary: string;
+  description?: string;
+  auth: AuthKind;
+  /** Requires the Apple App Attest assertion header (BE-10.3). */
+  attested?: boolean;
+  params?: z.ZodObject;
+  query?: z.ZodObject;
+  body?: keyof typeof SCHEMAS;
+  bodyExample?: unknown;
+  responses: Record<number, ResponseSpec>;
+  /** Error codes this endpoint may answer with, besides the ones every endpoint can. */
+  errors?: ApiErrorCode[];
+}
+
+/**
+ * Closed vocabularies as components of their own, so a client generator emits
+ * real enums (Swift `enum Lens: String`) instead of repeating string lists.
+ */
+export const ENUM_SCHEMAS = {
+  Lens: LensSchema,
+  Emotion: EmotionSchema,
+  Recurrence: RecurrenceSchema,
+  Goal: GoalSchema,
+  DreamStatus: DreamStatusSchema,
+  MediaStatus: MediaStatusSchema,
+  Glyph: GlyphSchema,
+  LibraryCategory: LibraryCategorySchema,
+  SubscriptionStatus: SubscriptionStatusSchema,
+  PlanId: PlanIdSchema,
+  Store: StoreSchema,
+  ApiErrorCode: ApiErrorCodeSchema,
+} as const;
+
+/** Named components of the spec: `#/components/schemas/<name>`. */
+export const SCHEMAS = {
+  Health: HealthSchema,
+  ApiError: ApiErrorBodySchema,
+  AppleSignIn: AppleSignInSchema,
+  EmailSignInRequest: EmailSignInRequestSchema,
+  EmailSignInVerify: EmailSignInVerifySchema,
+  EmailSent: EmailSentSchema,
+  RefreshRequest: RefreshRequestSchema,
+  LogoutRequest: LogoutRequestSchema,
+  AuthTokens: AuthTokensSchema,
+  Profile: ProfileSchema,
+  UpdateProfile: UpdateProfileSchema,
+  CreateDream: CreateDreamSchema,
+  DreamDetail: DreamDetailSchema,
+  DreamList: DreamListSchema,
+  UpdateDream: UpdateDreamSchema,
+  DreamStatusResponse: DreamStatusResponseSchema,
+  DreamAudio: DreamAudioSchema,
+  ShareCard: ShareCardSchema,
+  WeekInsight: WeekInsightSchema,
+  MorningInsight: MorningInsightSchema,
+  MonthInsight: MonthInsightSchema,
+  LibrarySymbol: LibrarySymbolSchema,
+  LibrarySymbolList: LibrarySymbolListSchema,
+  Subscription: SubscriptionSchema,
+  RegisterDevice: RegisterDeviceSchema,
+  UnregisterDevice: UnregisterDeviceSchema,
+  RecordingUploadRequest: RecordingUploadRequestSchema,
+  RecordingUpload: RecordingUploadSchema,
+  Transcript: TranscriptSchema,
+} as const;
+
+/** Schemas that are request bodies (converted with input semantics: defaults optional). */
+export const REQUEST_SCHEMAS = new Set<keyof typeof SCHEMAS>([
+  'AppleSignIn',
+  'EmailSignInRequest',
+  'EmailSignInVerify',
+  'RefreshRequest',
+  'LogoutRequest',
+  'UpdateProfile',
+  'CreateDream',
+  'UpdateDream',
+  'RegisterDevice',
+  'UnregisterDevice',
+  'RecordingUploadRequest',
+]);
+
+const IdParams = z.object({ id: z.uuid() });
+const ok = (schema: keyof typeof SCHEMAS, example: unknown, description = 'OK'): ResponseSpec => ({
+  description,
+  schema,
+  example,
+});
+const noContent: ResponseSpec = { description: 'Done, no body' };
+
+export const ENDPOINTS: Endpoint[] = [
+  // ---------- Health ----------
+  {
+    method: 'get',
+    path: '/health',
+    operationId: 'health',
+    tag: 'System',
+    summary: 'Status of the API, the database and Redis',
+    auth: 'public',
+    responses: {
+      200: ok('Health', examples.health, 'Everything is up'),
+      503: ok(
+        'Health',
+        { ...examples.health, status: 'degraded', services: { database: 'down', redis: 'up' } },
+        'A dependency is down',
+      ),
+    },
+  },
+
+  // ---------- Auth ----------
+  {
+    method: 'post',
+    path: '/v1/auth/apple',
+    operationId: 'signInWithApple',
+    tag: 'Auth',
+    summary: 'Sign in (or sign up) with Apple',
+    description:
+      'Verifies the identity token against Apple (JWKS), links or creates the account and returns tokens.',
+    auth: 'public',
+    body: 'AppleSignIn',
+    responses: { 200: ok('AuthTokens', examples.authTokens) },
+    errors: ['AUTH_INVALID_TOKEN', 'RATE_LIMITED'],
+  },
+  {
+    method: 'post',
+    path: '/v1/auth/email/request',
+    operationId: 'requestEmailLink',
+    tag: 'Auth',
+    summary: 'Email a single-use sign-in link',
+    description:
+      'Always answers the same, whether or not the address has an account. The link opens the app (universal link).',
+    auth: 'public',
+    body: 'EmailSignInRequest',
+    bodyExample: { email: 'anna@example.com' },
+    responses: { 202: ok('EmailSent', { sent: true }, 'Accepted') },
+    errors: ['RATE_LIMITED'],
+  },
+  {
+    method: 'post',
+    path: '/v1/auth/email/verify',
+    operationId: 'verifyEmailLink',
+    tag: 'Auth',
+    summary: 'Sign in with the token from the email link',
+    auth: 'public',
+    body: 'EmailSignInVerify',
+    responses: { 200: ok('AuthTokens', examples.authTokens) },
+    errors: ['AUTH_LINK_EXPIRED', 'RATE_LIMITED'],
+  },
+  {
+    method: 'post',
+    path: '/v1/auth/refresh',
+    operationId: 'refreshTokens',
+    tag: 'Auth',
+    summary: 'Rotate the tokens',
+    description:
+      'The refresh token is single-use: the response carries a new pair. Reusing an old one revokes the session.',
+    auth: 'public',
+    body: 'RefreshRequest',
+    responses: {
+      200: ok('AuthTokens', {
+        ...examples.authTokens,
+        user: { ...examples.authTokens.user, isNew: false },
+      }),
+    },
+    errors: ['AUTH_INVALID_TOKEN'],
+  },
+  {
+    method: 'post',
+    path: '/v1/auth/logout',
+    operationId: 'logout',
+    tag: 'Auth',
+    summary: 'Sign out this device',
+    auth: 'bearer',
+    body: 'LogoutRequest',
+    responses: { 204: noContent },
+  },
+
+  // ---------- Profile ----------
+  {
+    method: 'get',
+    path: '/v1/me',
+    operationId: 'getProfile',
+    tag: 'Profile',
+    summary: 'The signed-in profile',
+    auth: 'bearer',
+    responses: { 200: ok('Profile', examples.profile) },
+  },
+  {
+    method: 'patch',
+    path: '/v1/me',
+    operationId: 'updateProfile',
+    tag: 'Profile',
+    summary: 'Update the profile (quiz answers, lens, reminder, time zone)',
+    auth: 'bearer',
+    body: 'UpdateProfile',
+    bodyExample: { goal: 'understand', preferredLens: 'psychology', timezone: 'America/New_York' },
+    responses: { 200: ok('Profile', examples.profile) },
+  },
+  {
+    method: 'delete',
+    path: '/v1/me',
+    operationId: 'deleteAccount',
+    tag: 'Profile',
+    summary: 'Delete the account and every dream',
+    description:
+      'Irreversible. Removes all data and files, revokes the Apple grant, deletes the RevenueCat and PostHog records. The App Store subscription itself is cancelled by the user in iOS settings.',
+    auth: 'bearer',
+    responses: { 204: noContent },
+  },
+  {
+    method: 'get',
+    path: '/v1/me/export',
+    operationId: 'exportData',
+    tag: 'Profile',
+    summary: 'Export all personal data (GDPR)',
+    auth: 'bearer',
+    responses: {
+      200: { description: 'A JSON document with the profile, dreams and interpretations' },
+    },
+    errors: ['RATE_LIMITED'],
+  },
+
+  // ---------- Dreams ----------
+  {
+    method: 'post',
+    path: '/v1/dreams',
+    operationId: 'createDream',
+    tag: 'Dreams',
+    summary: 'Tell a dream - starts the interpretation',
+    description:
+      'Idempotent by `clientId`: a retried request returns the dream already created (200) instead of creating another (201). Follow progress with /events or /status.',
+    auth: 'bearer',
+    attested: true,
+    body: 'CreateDream',
+    bodyExample: {
+      clientId: examples.dream.clientId,
+      text: examples.dream.text,
+      details: {
+        emotions: ['anxiety', 'confusion'],
+        recurrence: 'sometimes',
+        someoneSpecific: true,
+      },
+    },
+    responses: {
+      201: ok(
+        'DreamDetail',
+        {
+          ...examples.dream,
+          status: 'analyzing',
+          analysisStep: 0,
+          title: null,
+          interpretation: null,
+          image: null,
+          audio: { psychology: null, spiritual: null, dreamBook: null },
+        },
+        'Created, interpretation queued',
+      ),
+      200: ok('DreamDetail', examples.dream, 'Already created with this clientId'),
+    },
+    errors: ['PREMIUM_REQUIRED', 'LIMIT_REACHED', 'ATTESTATION_REQUIRED', 'RATE_LIMITED'],
+  },
+  {
+    method: 'get',
+    path: '/v1/dreams',
+    operationId: 'listDreams',
+    tag: 'Dreams',
+    summary: 'The journal, newest first',
+    auth: 'bearer',
+    query: DreamListQuerySchema,
+    responses: { 200: ok('DreamList', examples.dreamList) },
+  },
+  {
+    method: 'get',
+    path: '/v1/dreams/{id}',
+    operationId: 'getDream',
+    tag: 'Dreams',
+    summary: 'A dream with its interpretation, image and audio',
+    auth: 'bearer',
+    params: IdParams,
+    responses: { 200: ok('DreamDetail', examples.dream) },
+    errors: ['NOT_FOUND'],
+  },
+  {
+    method: 'patch',
+    path: '/v1/dreams/{id}',
+    operationId: 'updateDream',
+    tag: 'Dreams',
+    summary: 'Save notes ("Your thoughts")',
+    auth: 'bearer',
+    params: IdParams,
+    body: 'UpdateDream',
+    bodyExample: { notes: 'Work stress, for sure.' },
+    responses: { 200: ok('DreamDetail', { ...examples.dream, notes: 'Work stress, for sure.' }) },
+    errors: ['NOT_FOUND'],
+  },
+  {
+    method: 'delete',
+    path: '/v1/dreams/{id}',
+    operationId: 'deleteDream',
+    tag: 'Dreams',
+    summary: 'Delete a dream and its files',
+    auth: 'bearer',
+    params: IdParams,
+    responses: { 204: noContent },
+    errors: ['NOT_FOUND'],
+  },
+  {
+    method: 'get',
+    path: '/v1/dreams/{id}/events',
+    operationId: 'dreamEvents',
+    tag: 'Dreams',
+    summary: 'Live progress of the interpretation (Server-Sent Events)',
+    description:
+      'Events: `step` {analysisStep}, `text` {lens, delta} (main lens as it is written), `ready` {dream}, `error` {code, message}. The stream ends after `ready` or `error`. If the connection drops, fall back to /status.',
+    auth: 'bearer',
+    params: IdParams,
+    responses: {
+      200: {
+        description: 'text/event-stream of DreamEvent',
+        contentType: 'text/event-stream',
+        example: 'event: step\ndata: {"type":"step","analysisStep":1}\n\n',
+      },
+    },
+    errors: ['NOT_FOUND'],
+  },
+  {
+    method: 'get',
+    path: '/v1/dreams/{id}/status',
+    operationId: 'dreamStatus',
+    tag: 'Dreams',
+    summary: 'Interpretation progress (polling fallback)',
+    auth: 'bearer',
+    params: IdParams,
+    responses: { 200: ok('DreamStatusResponse', examples.dreamStatus) },
+    errors: ['NOT_FOUND'],
+  },
+  {
+    method: 'post',
+    path: '/v1/dreams/{id}/retry',
+    operationId: 'retryDream',
+    tag: 'Dreams',
+    summary: 'Try the interpretation again after a failure',
+    auth: 'bearer',
+    attested: true,
+    params: IdParams,
+    responses: {
+      202: ok('DreamStatusResponse', { ...examples.dreamStatus, analysisStep: 0 }, 'Queued again'),
+    },
+    errors: ['NOT_FOUND', 'CONFLICT', 'LIMIT_REACHED'],
+  },
+  {
+    method: 'post',
+    path: '/v1/dreams/{id}/image/regenerate',
+    operationId: 'regenerateImage',
+    tag: 'Dreams',
+    summary: 'Generate the dream image again (daily limit)',
+    auth: 'bearer',
+    attested: true,
+    params: IdParams,
+    responses: {
+      202: ok(
+        'DreamDetail',
+        { ...examples.dream, image: { ...examples.dream.image, status: 'pending', version: 2 } },
+        'Queued',
+      ),
+    },
+    errors: ['NOT_FOUND', 'LIMIT_REACHED', 'PREMIUM_REQUIRED'],
+  },
+  {
+    method: 'get',
+    path: '/v1/dreams/{id}/share-card',
+    operationId: 'shareCard',
+    tag: 'Dreams',
+    summary: 'The 9:16 share card image',
+    auth: 'bearer',
+    params: IdParams,
+    responses: {
+      200: ok('ShareCard', examples.shareCard),
+      202: { description: 'Being rendered - retry in a moment' },
+    },
+    errors: ['NOT_FOUND', 'CONFLICT'],
+  },
+  {
+    method: 'get',
+    path: '/v1/dreams/{id}/audio',
+    operationId: 'getDreamAudio',
+    tag: 'Audio',
+    summary: 'Voice-over of a lens',
+    auth: 'bearer',
+    params: IdParams,
+    query: AudioQuerySchema,
+    responses: { 200: ok('DreamAudio', examples.audio) },
+    errors: ['NOT_FOUND', 'TTS_UNAVAILABLE'],
+  },
+  {
+    method: 'post',
+    path: '/v1/dreams/{id}/audio',
+    operationId: 'requestDreamAudio',
+    tag: 'Audio',
+    summary: 'Ask for the voice-over of an alternative lens',
+    description:
+      'The main lens is voiced ahead of time; alternatives on request (daily limit). Poll GET until ready.',
+    auth: 'bearer',
+    attested: true,
+    params: IdParams,
+    query: AudioQuerySchema,
+    responses: {
+      202: ok(
+        'DreamAudio',
+        {
+          ...examples.audio,
+          lens: 'spiritual',
+          status: 'pending',
+          url: null,
+          durationSec: null,
+          wordTimings: [],
+        },
+        'Queued',
+      ),
+      200: ok('DreamAudio', examples.audio, 'Already available'),
+    },
+    errors: ['NOT_FOUND', 'LIMIT_REACHED', 'TTS_UNAVAILABLE', 'PREMIUM_REQUIRED'],
+  },
+
+  // ---------- Recordings (server-side STT fallback) ----------
+  {
+    method: 'post',
+    path: '/v1/recordings/upload-url',
+    operationId: 'recordingUploadUrl',
+    tag: 'Recordings',
+    summary: 'Presigned URL to upload the audio of a dream',
+    auth: 'bearer',
+    attested: true,
+    body: 'RecordingUploadRequest',
+    bodyExample: { contentType: 'audio/m4a', sizeBytes: 480000 },
+    responses: { 201: ok('RecordingUpload', examples.recordingUpload) },
+    errors: ['RATE_LIMITED'],
+  },
+  {
+    method: 'post',
+    path: '/v1/recordings/{id}/transcribe',
+    operationId: 'transcribeRecording',
+    tag: 'Recordings',
+    summary: 'Transcribe an uploaded recording (the audio is deleted right after)',
+    auth: 'bearer',
+    attested: true,
+    params: IdParams,
+    responses: { 200: ok('Transcript', examples.transcript) },
+    errors: ['NOT_FOUND', 'PROVIDER_UNAVAILABLE', 'LIMIT_REACHED'],
+  },
+
+  // ---------- Insights ----------
+  {
+    method: 'get',
+    path: '/v1/insights/week',
+    operationId: 'weekInsight',
+    tag: 'Insights',
+    summary: 'Home: the week strip',
+    auth: 'bearer',
+    responses: { 200: ok('WeekInsight', examples.week) },
+  },
+  {
+    method: 'get',
+    path: '/v1/insights/morning',
+    operationId: 'morningInsight',
+    tag: 'Insights',
+    summary: 'Home: the morning insight (null when there is no pattern yet)',
+    auth: 'bearer',
+    responses: { 200: ok('MorningInsight', examples.morning) },
+  },
+  {
+    method: 'get',
+    path: '/v1/insights/month',
+    operationId: 'monthInsight',
+    tag: 'Insights',
+    summary: 'Journal: the month summary',
+    auth: 'bearer',
+    query: MonthQuerySchema,
+    responses: { 200: ok('MonthInsight', examples.month) },
+  },
+
+  // ---------- Library ----------
+  {
+    method: 'get',
+    path: '/v1/library/symbols',
+    operationId: 'listLibrarySymbols',
+    tag: 'Library',
+    summary: 'Library: search and categories',
+    auth: 'bearer',
+    query: LibraryQuerySchema,
+    responses: { 200: ok('LibrarySymbolList', examples.libraryList) },
+  },
+  {
+    method: 'get',
+    path: '/v1/library/symbols/{slug}',
+    operationId: 'getLibrarySymbol',
+    tag: 'Library',
+    summary: 'A library symbol',
+    auth: 'bearer',
+    params: z.object({ slug: z.string().regex(/^[a-z0-9-]+$/) }),
+    responses: { 200: ok('LibrarySymbol', examples.librarySymbol) },
+    errors: ['NOT_FOUND'],
+  },
+
+  // ---------- Subscription ----------
+  {
+    method: 'get',
+    path: '/v1/subscription',
+    operationId: 'getSubscription',
+    tag: 'Subscription',
+    summary: 'Premium status (RevenueCat is the source of truth)',
+    auth: 'bearer',
+    responses: { 200: ok('Subscription', examples.subscription) },
+  },
+
+  // ---------- Devices ----------
+  {
+    method: 'post',
+    path: '/v1/devices',
+    operationId: 'registerDevice',
+    tag: 'Devices',
+    summary: 'Register the APNs token of this device',
+    auth: 'bearer',
+    body: 'RegisterDevice',
+    bodyExample: { token: 'a'.repeat(64), environment: 'production' },
+    responses: { 204: noContent },
+  },
+  {
+    method: 'delete',
+    path: '/v1/devices',
+    operationId: 'unregisterDevice',
+    tag: 'Devices',
+    summary: 'Stop sending push to this device',
+    auth: 'bearer',
+    body: 'UnregisterDevice',
+    responses: { 204: noContent },
+  },
+
+  // ---------- Webhooks (servers, not the app) ----------
+  {
+    method: 'post',
+    path: '/v1/webhooks/revenuecat',
+    operationId: 'revenuecatWebhook',
+    tag: 'Webhooks',
+    summary: 'RevenueCat subscription events',
+    description:
+      'Authorized by the shared Authorization header configured in RevenueCat. Idempotent by event id.',
+    auth: 'revenuecat',
+    responses: { 200: { description: 'Accepted (also for duplicates and ignored event types)' } },
+    errors: ['AUTH_REQUIRED'],
+  },
+  {
+    method: 'post',
+    path: '/v1/webhooks/kie',
+    operationId: 'kieCallback',
+    tag: 'Webhooks',
+    summary: 'kie.ai task callbacks (images, voice)',
+    auth: 'kie',
+    responses: { 200: { description: 'Accepted' } },
+    errors: ['AUTH_REQUIRED'],
+  },
+];

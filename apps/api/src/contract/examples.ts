@@ -1,0 +1,335 @@
+import type {
+  ApiErrorBody,
+  AuthTokens,
+  DreamAudio,
+  DreamDetail,
+  DreamList,
+  DreamStatusResponse,
+  Health,
+  LibrarySymbol,
+  LibrarySymbolList,
+  MonthInsight,
+  MorningInsight,
+  Profile,
+  RecordingUpload,
+  ShareCard,
+  Subscription,
+  Transcript,
+  WeekInsight,
+} from '@dreamer/shared';
+
+/*
+  Example payloads of the contract, taken from the design (Dreamer-iOS-Handoff
+  docs/03): the iOS team builds against these through the mock server, and the
+  contract test checks each one against its schema - an example that drifts
+  from the schema fails CI, not the app.
+*/
+
+const USER_ID = '6f1d2c3b-4a5e-4f60-8a7b-9c0d1e2f3a4b';
+const DREAM_ID = '0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f';
+const MEDIA = 'https://media.dreamer.app';
+
+export const EXAMPLE_TEXT =
+  'I was back in my grandmother’s house, but the hallway kept getting longer. Every door opened onto another staircase going down, and someone was calling my name from below.';
+
+export const EXAMPLE_LENSES = {
+  psychology:
+    'Endless stairs in a familiar house often appear when you are working through something slowly, one step at a time, without seeing where it ends. Your grandmother’s house points to roots and safety. The voice calling from below is a part of you asking for attention - a feeling or a decision you keep postponing.',
+  spiritual:
+    'Going down stairs is a classic image of a journey inward, toward memory and intuition. A house that keeps growing suggests your inner world is larger than you let yourself explore. The calling voice is often read as guidance: something from your past holds wisdom for your present.',
+  dreamBook:
+    'Stairs going down: a time of reflection before a change. An old family house: news from family, or a return to an old question. Hearing your name called: an important message is near, so listen to the people close to you this week.',
+};
+
+export const EXAMPLE_FOR_YOU =
+  'You mentioned stress at work. Dreams like this often come when a decision feels unfinished. What is the one step you keep putting off?';
+
+export const EXAMPLE_SYMBOLS = [
+  {
+    name: 'Staircase down',
+    meaning: 'Progress you can’t see yet',
+    icon: 'stairs',
+    keyword: 'stairs',
+  },
+  { name: 'Grandmother’s house', meaning: 'Roots and safety', icon: 'house', keyword: 'house' },
+  {
+    name: 'A voice calling',
+    meaning: 'A part of you asking for attention',
+    icon: 'person',
+    keyword: 'voice',
+  },
+] as const;
+
+export const examples = {
+  health: {
+    status: 'ok',
+    version: '0.1.0',
+    uptimeSec: 3600,
+    services: { database: 'up', redis: 'up' },
+  } satisfies Health,
+
+  authTokens: {
+    accessToken: 'eyJhbGciOiJIUzI1NiJ9.example.access',
+    accessExpiresAt: '2026-10-01T07:27:00.000Z',
+    refreshToken: 'rt_example_refresh_token_value_0123456789',
+    refreshExpiresAt: '2026-11-30T07:12:00.000Z',
+    user: { id: USER_ID, isNew: true },
+  } satisfies AuthTokens,
+
+  profile: {
+    id: USER_ID,
+    email: 'anna@example.com',
+    name: 'Anna',
+    goal: 'understand',
+    preferredLens: 'psychology',
+    reminder: { enabled: true, time: '07:30' },
+    timezone: 'America/New_York',
+    nightMode: true,
+    createdAt: '2026-09-20T07:00:00.000Z',
+  } satisfies Profile,
+
+  dream: {
+    id: DREAM_ID,
+    clientId: 'b1f0c6e2-5d8a-4b7e-9c3f-2a1e0d9c8b7a',
+    createdAt: '2026-09-24T11:12:00.000Z',
+    recordedAt: '2026-09-24T11:10:00.000Z',
+    title: 'The house with endless stairs',
+    text: EXAMPLE_TEXT,
+    emotions: ['anxiety', 'confusion'],
+    recurrence: 'sometimes',
+    someoneSpecific: true,
+    status: 'ready',
+    analysisStep: 4,
+    errorCode: null,
+    mainLens: 'psychology',
+    interpretation: {
+      lenses: EXAMPLE_LENSES,
+      forYou: EXAMPLE_FOR_YOU,
+      symbols: [...EXAMPLE_SYMBOLS],
+      safetyFlag: false,
+    },
+    image: {
+      status: 'ready',
+      url: `${MEDIA}/dreams/${DREAM_ID}/image-v1.webp`,
+      thumbnailUrl: `${MEDIA}/dreams/${DREAM_ID}/image-v1-thumb.webp`,
+      width: 1024,
+      height: 1536,
+      version: 1,
+    },
+    audio: {
+      psychology: {
+        status: 'ready',
+        url: `${MEDIA}/dreams/${DREAM_ID}/audio-psychology.mp3`,
+        durationSec: 72,
+      },
+      spiritual: null,
+      dreamBook: null,
+    },
+    notes: '',
+    updatedAt: '2026-09-24T11:12:30.000Z',
+  } satisfies DreamDetail,
+
+  dreamList: {
+    items: [
+      [
+        'The house with endless stairs',
+        '2026-09-24T11:12:00.000Z',
+        '2026-09-21',
+        ['anxiety', 'confusion'],
+        ['stairs', 'house', 'voice'],
+      ],
+      [
+        'Flying over a frozen lake',
+        '2026-09-22T10:48:00.000Z',
+        '2026-09-21',
+        ['joy'],
+        ['flying', 'lake', 'stairs'],
+      ],
+      [
+        'Late for an exam I never took',
+        '2026-09-21T11:30:00.000Z',
+        '2026-09-21',
+        ['anxiety'],
+        ['exam', 'stairs', 'school'],
+      ],
+      [
+        'My old dog came back',
+        '2026-09-17T10:55:00.000Z',
+        '2026-09-14',
+        ['calm'],
+        ['dog', 'garden', 'home'],
+      ],
+      [
+        'Chased through a night market',
+        '2026-09-15T09:40:00.000Z',
+        '2026-09-14',
+        ['fear'],
+        ['chase', 'market', 'lanterns'],
+      ],
+    ].map(([title, createdAt, weekOf, emotions, symbols], i) => ({
+      id: `0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e${String(20 + i)}`,
+      createdAt: createdAt as string,
+      weekOf: weekOf as string,
+      title: title as string,
+      status: 'ready' as const,
+      emotions: emotions as DreamList['items'][number]['emotions'],
+      thumbnailUrl: `${MEDIA}/dreams/example-${i + 1}-thumb.webp`,
+      symbols: symbols as string[],
+    })),
+    nextCursor: null,
+  } satisfies DreamList,
+
+  dreamStatus: {
+    id: DREAM_ID,
+    status: 'analyzing',
+    analysisStep: 2,
+    title: null,
+    errorCode: null,
+  } satisfies DreamStatusResponse,
+
+  audio: {
+    lens: 'psychology',
+    status: 'ready',
+    url: `${MEDIA}/dreams/${DREAM_ID}/audio-psychology.mp3`,
+    durationSec: 72,
+    wordTimings: [
+      { word: 'Endless', startSec: 0, endSec: 0.52 },
+      { word: 'stairs', startSec: 0.52, endSec: 1.01 },
+      { word: 'in', startSec: 1.01, endSec: 1.13 },
+    ],
+  } satisfies DreamAudio,
+
+  shareCard: {
+    url: `${MEDIA}/dreams/${DREAM_ID}/share-card.png`,
+    width: 1080,
+    height: 1920,
+  } satisfies ShareCard,
+
+  week: {
+    days: [
+      ['2026-09-21', 'M', true],
+      ['2026-09-22', 'T', true],
+      ['2026-09-23', 'W', false],
+      ['2026-09-24', 'T', true],
+      ['2026-09-25', 'F', false],
+      ['2026-09-26', 'S', false],
+      ['2026-09-27', 'S', false],
+    ].map(([date, letter, caught]) => ({
+      date: date as string,
+      letter: letter as string,
+      caught: caught as boolean,
+      isToday: date === '2026-09-25',
+    })),
+    count: 3,
+  } satisfies WeekInsight,
+
+  morning: {
+    symbol: 'stairs',
+    count: 3,
+    text: 'Stairs appeared in 3 of your dreams this week.',
+  } satisfies MorningInsight,
+
+  month: {
+    month: '2026-09',
+    monthName: 'September',
+    dreamCount: 12,
+    nightsSoFar: 25,
+    topSymbol: 'stairs',
+    emotions: [
+      { emotion: 'anxiety', share: 0.38 },
+      { emotion: 'calm', share: 0.24 },
+      { emotion: 'joy', share: 0.18 },
+      { emotion: 'confusion', share: 0.12 },
+      { emotion: 'fear', share: 0.08 },
+    ],
+    recurringSymbols: [
+      { keyword: 'stairs', count: 4 },
+      { keyword: 'house', count: 3 },
+    ],
+  } satisfies MonthInsight,
+
+  librarySymbol: {
+    slug: 'teeth-falling-out',
+    title: 'Teeth falling out',
+    meaning: 'Control and self-image',
+    icon: 'person',
+    imageUrl: `${MEDIA}/library/teeth-falling-out.webp`,
+    categories: ['popular', 'fear'],
+    description:
+      'One of the most common dreams there is. Teeth are how we bite into the world and how we smile at it, so losing them often shows up when you feel you are losing grip on a situation, or worry about how others see you.',
+    question: 'Where in your life do you feel less in control than you would like?',
+    related: ['falling', 'being-chased'],
+  } satisfies LibrarySymbol,
+
+  libraryList: {
+    items: [
+      [
+        'teeth-falling-out',
+        'Teeth falling out',
+        'Control and self-image',
+        'person',
+        ['popular', 'fear'],
+      ],
+      ['falling', 'Falling', 'Losing your footing', 'bird', ['popular', 'fear']],
+      ['your-ex', 'Your ex', 'Unfinished feelings', 'heart', ['popular', 'love', 'people']],
+      [
+        'being-chased',
+        'Being chased',
+        'Avoiding something',
+        'person',
+        ['popular', 'fear', 'people'],
+      ],
+    ].map(([slug, title, meaning, icon, categories]) => ({
+      slug: slug as string,
+      title: title as string,
+      meaning: meaning as string,
+      icon: icon as LibrarySymbolList['items'][number]['icon'],
+      imageUrl: `${MEDIA}/library/${slug as string}.webp`,
+      categories: categories as LibrarySymbolList['items'][number]['categories'],
+    })),
+    nextCursor: null,
+  } satisfies LibrarySymbolList,
+
+  subscription: {
+    status: 'trialing',
+    isPremium: true,
+    plan: 'yearly',
+    store: 'appStore',
+    expiresAt: '2026-10-01T07:12:00.000Z',
+    willRenew: true,
+    freeInterpretationsLeft: 0,
+  } satisfies Subscription,
+
+  recordingUpload: {
+    recordingId: 'a3c1e5f7-2b4d-4f6a-8c0e-1f3a5c7e9b2d',
+    uploadUrl:
+      'https://account.r2.cloudflarestorage.com/dreamer-media/recordings/a3c1e5f7.m4a?X-Amz-Signature=example',
+    expiresAt: '2026-09-25T07:27:00.000Z',
+  } satisfies RecordingUpload,
+
+  transcript: {
+    recordingId: 'a3c1e5f7-2b4d-4f6a-8c0e-1f3a5c7e9b2d',
+    text: EXAMPLE_TEXT,
+  } satisfies Transcript,
+
+  errors: {
+    validation: {
+      error: {
+        code: 'VALIDATION_FAILED',
+        message: 'Request validation failed',
+        details: {
+          issues: [{ path: 'text', message: 'Too small: expected string to have >=3 characters' }],
+        },
+      },
+    },
+    authRequired: { error: { code: 'AUTH_REQUIRED', message: 'Sign in to continue' } },
+    premiumRequired: { error: { code: 'PREMIUM_REQUIRED', message: 'A subscription is required' } },
+    rateLimited: {
+      error: { code: 'RATE_LIMITED', message: 'Too many requests', details: { retryAfterSec: 60 } },
+    },
+    notFound: { error: { code: 'NOT_FOUND', message: 'Dream not found' } },
+    ttsUnavailable: {
+      error: { code: 'TTS_UNAVAILABLE', message: 'Voice is not available right now' },
+    },
+  } satisfies Record<string, ApiErrorBody>,
+};

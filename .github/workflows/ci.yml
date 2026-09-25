@@ -89,6 +89,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm typecheck
+      # openapi.yaml is generated from the zod schemas; a stale file fails here.
+      - run: pnpm contract:check
       - run: pnpm test
 
       # Does it start? Unit tests assemble services by hand; only a real boot

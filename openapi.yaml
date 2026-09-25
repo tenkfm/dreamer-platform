@@ -1,0 +1,3914 @@
+# Generated from packages/shared (zod) by apps/api/scripts/openapi.ts - do not edit by hand.
+openapi: 3.1.0
+info:
+  title: Dreamer API
+  version: 0.1.0
+  description: |-
+    API of the Dreamer iOS app (phase 1, app2app). Generated from the zod schemas in packages/shared - do not edit by hand; run `pnpm contract`.
+
+    Errors always have the shape `{ "error": { "code", "message", "details" } }`; branch on `code`.
+    Breaking changes go to `/v2` only.
+servers:
+  - url: https://{host}
+    description: Production or staging
+    variables:
+      host:
+        default: api.dreamer.app
+        description: api.<domain> or staging-api.<domain>
+  - url: http://localhost:3100
+    description: Local API (pnpm dev:api)
+  - url: http://localhost:4010
+    description: Mock server on these examples (pnpm mock:api)
+tags:
+  - name: System
+    description: Liveness for probes and the deploy script
+  - name: Auth
+    description: Sign in with Apple or an email link; JWT access (15 min) + rotating refresh (60 days)
+  - name: Profile
+    description: Quiz answers, lens, reminders; account deletion and data export
+  - name: Dreams
+    description: Telling a dream, its interpretation, the journal
+  - name: Audio
+    description: Voice-over of the interpretation (ElevenLabs through the API)
+  - name: Recordings
+    description: Server-side speech-to-text fallback
+  - name: Insights
+    description: Patterns for Home and Journal
+  - name: Library
+    description: The dream-symbol library
+  - name: Subscription
+    description: Premium status
+  - name: Devices
+    description: APNs tokens
+  - name: Webhooks
+    description: Called by RevenueCat and kie.ai, not by the app
+paths:
+  /health:
+    get:
+      operationId: health
+      tags:
+        - System
+      summary: Status of the API, the database and Redis
+      security: []
+      responses:
+        "200":
+          description: Everything is up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+              example:
+                status: ok
+                version: 0.1.0
+                uptimeSec: 3600
+                services:
+                  database: up
+                  redis: up
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+        "503":
+          description: A dependency is down
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+              example:
+                status: degraded
+                version: 0.1.0
+                uptimeSec: 3600
+                services:
+                  database: down
+                  redis: up
+  /v1/auth/apple:
+    post:
+      operationId: signInWithApple
+      tags:
+        - Auth
+      summary: Sign in (or sign up) with Apple
+      description: Verifies the identity token against Apple (JWKS), links or creates the account and returns tokens.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppleSignIn"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthTokens"
+              example:
+                accessToken: eyJhbGciOiJIUzI1NiJ9.example.access
+                accessExpiresAt: 2026-10-01T07:27:00.000Z
+                refreshToken: rt_example_refresh_token_value_0123456789
+                refreshExpiresAt: 2026-11-30T07:12:00.000Z
+                user:
+                  id: 6f1d2c3b-4a5e-4f60-8a7b-9c0d1e2f3a4b
+                  isNew: true
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_INVALID_TOKEN
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/auth/email/request:
+    post:
+      operationId: requestEmailLink
+      tags:
+        - Auth
+      summary: Email a single-use sign-in link
+      description: Always answers the same, whether or not the address has an account. The link opens the app (universal link).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailSignInRequest"
+            example:
+              email: anna@example.com
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailSent"
+              example:
+                sent: true
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/auth/email/verify:
+    post:
+      operationId: verifyEmailLink
+      tags:
+        - Auth
+      summary: Sign in with the token from the email link
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailSignInVerify"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthTokens"
+              example:
+                accessToken: eyJhbGciOiJIUzI1NiJ9.example.access
+                accessExpiresAt: 2026-10-01T07:27:00.000Z
+                refreshToken: rt_example_refresh_token_value_0123456789
+                refreshExpiresAt: 2026-11-30T07:12:00.000Z
+                user:
+                  id: 6f1d2c3b-4a5e-4f60-8a7b-9c0d1e2f3a4b
+                  isNew: true
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_LINK_EXPIRED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_LINK_EXPIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/auth/refresh:
+    post:
+      operationId: refreshTokens
+      tags:
+        - Auth
+      summary: Rotate the tokens
+      description: "The refresh token is single-use: the response carries a new pair. Reusing an old one revokes the session."
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthTokens"
+              example:
+                accessToken: eyJhbGciOiJIUzI1NiJ9.example.access
+                accessExpiresAt: 2026-10-01T07:27:00.000Z
+                refreshToken: rt_example_refresh_token_value_0123456789
+                refreshExpiresAt: 2026-11-30T07:12:00.000Z
+                user:
+                  id: 6f1d2c3b-4a5e-4f60-8a7b-9c0d1e2f3a4b
+                  isNew: false
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_INVALID_TOKEN
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/auth/logout:
+    post:
+      operationId: logout
+      tags:
+        - Auth
+      summary: Sign out this device
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LogoutRequest"
+      responses:
+        "204":
+          description: Done, no body
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/me:
+    get:
+      operationId: getProfile
+      tags:
+        - Profile
+      summary: The signed-in profile
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+              example:
+                id: 6f1d2c3b-4a5e-4f60-8a7b-9c0d1e2f3a4b
+                email: anna@example.com
+                name: Anna
+                goal: understand
+                preferredLens: psychology
+                reminder:
+                  enabled: true
+                  time: 07:30
+                timezone: America/New_York
+                nightMode: true
+                createdAt: 2026-09-20T07:00:00.000Z
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+    patch:
+      operationId: updateProfile
+      tags:
+        - Profile
+      summary: Update the profile (quiz answers, lens, reminder, time zone)
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfile"
+            example:
+              goal: understand
+              preferredLens: psychology
+              timezone: America/New_York
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+              example:
+                id: 6f1d2c3b-4a5e-4f60-8a7b-9c0d1e2f3a4b
+                email: anna@example.com
+                name: Anna
+                goal: understand
+                preferredLens: psychology
+                reminder:
+                  enabled: true
+                  time: 07:30
+                timezone: America/New_York
+                nightMode: true
+                createdAt: 2026-09-20T07:00:00.000Z
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+    delete:
+      operationId: deleteAccount
+      tags:
+        - Profile
+      summary: Delete the account and every dream
+      description: Irreversible. Removes all data and files, revokes the Apple grant, deletes the RevenueCat and PostHog records. The App Store subscription itself is cancelled by the user in iOS settings.
+      security:
+        - bearer: []
+      responses:
+        "204":
+          description: Done, no body
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/me/export:
+    get:
+      operationId: exportData
+      tags:
+        - Profile
+      summary: Export all personal data (GDPR)
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: A JSON document with the profile, dreams and interpretations
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/dreams:
+    post:
+      operationId: createDream
+      tags:
+        - Dreams
+      summary: Tell a dream - starts the interpretation
+      description: "Idempotent by `clientId`: a retried request returns the dream already created (200) instead of creating another (201). Follow progress with /events or /status."
+      security:
+        - bearer: []
+      parameters:
+        - name: X-App-Attest-Assertion
+          in: header
+          required: false
+          description: Apple App Attest assertion (BE-10.3). Required in production; missing -> 403 ATTESTATION_REQUIRED.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDream"
+            example:
+              clientId: b1f0c6e2-5d8a-4b7e-9c3f-2a1e0d9c8b7a
+              text: I was back in my grandmother’s house, but the hallway kept getting longer. Every door opened onto another staircase going down, and someone was calling my name from below.
+              details:
+                emotions:
+                  - anxiety
+                  - confusion
+                recurrence: sometimes
+                someoneSpecific: true
+      responses:
+        "200":
+          description: Already created with this clientId
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DreamDetail"
+              example:
+                id: 0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f
+                clientId: b1f0c6e2-5d8a-4b7e-9c3f-2a1e0d9c8b7a
+                createdAt: 2026-09-24T11:12:00.000Z
+                recordedAt: 2026-09-24T11:10:00.000Z
+                title: The house with endless stairs
+                text: I was back in my grandmother’s house, but the hallway kept getting longer. Every door opened onto another staircase going down, and someone was calling my name from below.
+                emotions:
+                  - anxiety
+                  - confusion
+                recurrence: sometimes
+                someoneSpecific: true
+                status: ready
+                analysisStep: 4
+                errorCode: null
+                mainLens: psychology
+                interpretation:
+                  lenses:
+                    psychology: Endless stairs in a familiar house often appear when you are working through something slowly, one step at a time, without seeing where it ends. Your grandmother’s house points to roots and safety. The voice calling from below is a part of you asking for attention - a feeling or a decision you keep postponing.
+                    spiritual: "Going down stairs is a classic image of a journey inward, toward memory and intuition. A house that keeps growing suggests your inner world is larger than you let yourself explore. The calling voice is often read as guidance: something from your past holds wisdom for your present."
+                    dreamBook: "Stairs going down: a time of reflection before a change. An old family house: news from family, or a return to an old question. Hearing your name called: an important message is near, so listen to the people close to you this week."
+                  forYou: You mentioned stress at work. Dreams like this often come when a decision feels unfinished. What is the one step you keep putting off?
+                  symbols:
+                    - name: Staircase down
+                      meaning: Progress you can’t see yet
+                      icon: stairs
+                      keyword: stairs
+                    - name: Grandmother’s house
+                      meaning: Roots and safety
+                      icon: house
+                      keyword: house
+                    - name: A voice calling
+                      meaning: A part of you asking for attention
+                      icon: person
+                      keyword: voice
+                  safetyFlag: false
+                image:
+                  status: ready
+                  url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
+                  thumbnailUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-thumb.webp
+                  width: 1024
+                  height: 1536
+                  version: 1
+                audio:
+                  psychology:
+                    status: ready
+                    url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/audio-psychology.mp3
+                    durationSec: 72
+                  spiritual: null
+                  dreamBook: null
+                notes: ""
+                updatedAt: 2026-09-24T11:12:30.000Z
+        "201":
+          description: Created, interpretation queued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DreamDetail"
+              example:
+                id: 0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f
+                clientId: b1f0c6e2-5d8a-4b7e-9c3f-2a1e0d9c8b7a
+                createdAt: 2026-09-24T11:12:00.000Z
+                recordedAt: 2026-09-24T11:10:00.000Z
+                title: null
+                text: I was back in my grandmother’s house, but the hallway kept getting longer. Every door opened onto another staircase going down, and someone was calling my name from below.
+                emotions:
+                  - anxiety
+                  - confusion
+                recurrence: sometimes
+                someoneSpecific: true
+                status: analyzing
+                analysisStep: 0
+                errorCode: null
+                mainLens: psychology
+                interpretation: null
+                image: null
+                audio:
+                  psychology: null
+                  spiritual: null
+                  dreamBook: null
+                notes: ""
+                updatedAt: 2026-09-24T11:12:30.000Z
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "402":
+          description: "Error: PREMIUM_REQUIRED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: PREMIUM_REQUIRED
+                  message: See the code
+        "403":
+          description: "Error: ATTESTATION_REQUIRED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: ATTESTATION_REQUIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED, LIMIT_REACHED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+    get:
+      operationId: listDreams
+      tags:
+        - Dreams
+      summary: The journal, newest first
+      security:
+        - bearer: []
+      parameters:
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+        - name: emotion
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - fear
+              - joy
+              - anxiety
+              - calm
+              - confusion
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+        - name: limit
+          in: query
+          required: false
+          schema:
+            default: 20
+            type: integer
+            minimum: 1
+            maximum: 50
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DreamList"
+              example:
+                items:
+                  - id: 0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e20
+                    createdAt: 2026-09-24T11:12:00.000Z
+                    weekOf: 2026-09-21
+                    title: The house with endless stairs
+                    status: ready
+                    emotions:
+                      - anxiety
+                      - confusion
+                    thumbnailUrl: https://media.dreamer.app/dreams/example-1-thumb.webp
+                    symbols:
+                      - stairs
+                      - house
+                      - voice
+                  - id: 0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e21
+                    createdAt: 2026-09-22T10:48:00.000Z
+                    weekOf: 2026-09-21
+                    title: Flying over a frozen lake
+                    status: ready
+                    emotions:
+                      - joy
+                    thumbnailUrl: https://media.dreamer.app/dreams/example-2-thumb.webp
+                    symbols:
+                      - flying
+                      - lake
+                      - stairs
+                  - id: 0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e22
+                    createdAt: 2026-09-21T11:30:00.000Z
+                    weekOf: 2026-09-21
+                    title: Late for an exam I never took
+                    status: ready
+                    emotions:
+                      - anxiety
+                    thumbnailUrl: https://media.dreamer.app/dreams/example-3-thumb.webp
+                    symbols:
+                      - exam
+                      - stairs
+                      - school
+                  - id: 0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e23
+                    createdAt: 2026-09-17T10:55:00.000Z
+                    weekOf: 2026-09-14
+                    title: My old dog came back
+                    status: ready
+                    emotions:
+                      - calm
+                    thumbnailUrl: https://media.dreamer.app/dreams/example-4-thumb.webp
+                    symbols:
+                      - dog
+                      - garden
+                      - home
+                  - id: 0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e24
+                    createdAt: 2026-09-15T09:40:00.000Z
+                    weekOf: 2026-09-14
+                    title: Chased through a night market
+                    status: ready
+                    emotions:
+                      - fear
+                    thumbnailUrl: https://media.dreamer.app/dreams/example-5-thumb.webp
+                    symbols:
+                      - chase
+                      - market
+                      - lanterns
+                nextCursor: null
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/dreams/{id}:
+    get:
+      operationId: getDream
+      tags:
+        - Dreams
+      summary: A dream with its interpretation, image and audio
+      security:
+        - bearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DreamDetail"
+              example:
+                id: 0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f
+                clientId: b1f0c6e2-5d8a-4b7e-9c3f-2a1e0d9c8b7a
+                createdAt: 2026-09-24T11:12:00.000Z
+                recordedAt: 2026-09-24T11:10:00.000Z
+                title: The house with endless stairs
+                text: I was back in my grandmother’s house, but the hallway kept getting longer. Every door opened onto another staircase going down, and someone was calling my name from below.
+                emotions:
+                  - anxiety
+                  - confusion
+                recurrence: sometimes
+                someoneSpecific: true
+                status: ready
+                analysisStep: 4
+                errorCode: null
+                mainLens: psychology
+                interpretation:
+                  lenses:
+                    psychology: Endless stairs in a familiar house often appear when you are working through something slowly, one step at a time, without seeing where it ends. Your grandmother’s house points to roots and safety. The voice calling from below is a part of you asking for attention - a feeling or a decision you keep postponing.
+                    spiritual: "Going down stairs is a classic image of a journey inward, toward memory and intuition. A house that keeps growing suggests your inner world is larger than you let yourself explore. The calling voice is often read as guidance: something from your past holds wisdom for your present."
+                    dreamBook: "Stairs going down: a time of reflection before a change. An old family house: news from family, or a return to an old question. Hearing your name called: an important message is near, so listen to the people close to you this week."
+                  forYou: You mentioned stress at work. Dreams like this often come when a decision feels unfinished. What is the one step you keep putting off?
+                  symbols:
+                    - name: Staircase down
+                      meaning: Progress you can’t see yet
+                      icon: stairs
+                      keyword: stairs
+                    - name: Grandmother’s house
+                      meaning: Roots and safety
+                      icon: house
+                      keyword: house
+                    - name: A voice calling
+                      meaning: A part of you asking for attention
+                      icon: person
+                      keyword: voice
+                  safetyFlag: false
+                image:
+                  status: ready
+                  url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
+                  thumbnailUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-thumb.webp
+                  width: 1024
+                  height: 1536
+                  version: 1
+                audio:
+                  psychology:
+                    status: ready
+                    url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/audio-psychology.mp3
+                    durationSec: 72
+                  spiritual: null
+                  dreamBook: null
+                notes: ""
+                updatedAt: 2026-09-24T11:12:30.000Z
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "404":
+          description: "Error: NOT_FOUND"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+    patch:
+      operationId: updateDream
+      tags:
+        - Dreams
+      summary: Save notes ("Your thoughts")
+      security:
+        - bearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDream"
+            example:
+              notes: Work stress, for sure.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DreamDetail"
+              example:
+                id: 0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f
+                clientId: b1f0c6e2-5d8a-4b7e-9c3f-2a1e0d9c8b7a
+                createdAt: 2026-09-24T11:12:00.000Z
+                recordedAt: 2026-09-24T11:10:00.000Z
+                title: The house with endless stairs
+                text: I was back in my grandmother’s house, but the hallway kept getting longer. Every door opened onto another staircase going down, and someone was calling my name from below.
+                emotions:
+                  - anxiety
+                  - confusion
+                recurrence: sometimes
+                someoneSpecific: true
+                status: ready
+                analysisStep: 4
+                errorCode: null
+                mainLens: psychology
+                interpretation:
+                  lenses:
+                    psychology: Endless stairs in a familiar house often appear when you are working through something slowly, one step at a time, without seeing where it ends. Your grandmother’s house points to roots and safety. The voice calling from below is a part of you asking for attention - a feeling or a decision you keep postponing.
+                    spiritual: "Going down stairs is a classic image of a journey inward, toward memory and intuition. A house that keeps growing suggests your inner world is larger than you let yourself explore. The calling voice is often read as guidance: something from your past holds wisdom for your present."
+                    dreamBook: "Stairs going down: a time of reflection before a change. An old family house: news from family, or a return to an old question. Hearing your name called: an important message is near, so listen to the people close to you this week."
+                  forYou: You mentioned stress at work. Dreams like this often come when a decision feels unfinished. What is the one step you keep putting off?
+                  symbols:
+                    - name: Staircase down
+                      meaning: Progress you can’t see yet
+                      icon: stairs
+                      keyword: stairs
+                    - name: Grandmother’s house
+                      meaning: Roots and safety
+                      icon: house
+                      keyword: house
+                    - name: A voice calling
+                      meaning: A part of you asking for attention
+                      icon: person
+                      keyword: voice
+                  safetyFlag: false
+                image:
+                  status: ready
+                  url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
+                  thumbnailUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-thumb.webp
+                  width: 1024
+                  height: 1536
+                  version: 1
+                audio:
+                  psychology:
+                    status: ready
+                    url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/audio-psychology.mp3
+                    durationSec: 72
+                  spiritual: null
+                  dreamBook: null
+                notes: Work stress, for sure.
+                updatedAt: 2026-09-24T11:12:30.000Z
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "404":
+          description: "Error: NOT_FOUND"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+    delete:
+      operationId: deleteDream
+      tags:
+        - Dreams
+      summary: Delete a dream and its files
+      security:
+        - bearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Done, no body
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "404":
+          description: "Error: NOT_FOUND"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/dreams/{id}/events:
+    get:
+      operationId: dreamEvents
+      tags:
+        - Dreams
+      summary: Live progress of the interpretation (Server-Sent Events)
+      description: "Events: `step` {analysisStep}, `text` {lens, delta} (main lens as it is written), `ready` {dream}, `error` {code, message}. The stream ends after `ready` or `error`. If the connection drops, fall back to /status."
+      security:
+        - bearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: text/event-stream of DreamEvent
+          content:
+            text/event-stream:
+              schema:
+                type: string
+              example: |+
+                event: step
+                data: {"type":"step","analysisStep":1}
+
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "404":
+          description: "Error: NOT_FOUND"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/dreams/{id}/status:
+    get:
+      operationId: dreamStatus
+      tags:
+        - Dreams
+      summary: Interpretation progress (polling fallback)
+      security:
+        - bearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DreamStatusResponse"
+              example:
+                id: 0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f
+                status: analyzing
+                analysisStep: 2
+                title: null
+                errorCode: null
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "404":
+          description: "Error: NOT_FOUND"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/dreams/{id}/retry:
+    post:
+      operationId: retryDream
+      tags:
+        - Dreams
+      summary: Try the interpretation again after a failure
+      security:
+        - bearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-App-Attest-Assertion
+          in: header
+          required: false
+          description: Apple App Attest assertion (BE-10.3). Required in production; missing -> 403 ATTESTATION_REQUIRED.
+          schema:
+            type: string
+      responses:
+        "202":
+          description: Queued again
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DreamStatusResponse"
+              example:
+                id: 0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f
+                status: analyzing
+                analysisStep: 0
+                title: null
+                errorCode: null
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "404":
+          description: "Error: NOT_FOUND"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: See the code
+        "409":
+          description: "Error: CONFLICT"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: CONFLICT
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED, LIMIT_REACHED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/dreams/{id}/image/regenerate:
+    post:
+      operationId: regenerateImage
+      tags:
+        - Dreams
+      summary: Generate the dream image again (daily limit)
+      security:
+        - bearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-App-Attest-Assertion
+          in: header
+          required: false
+          description: Apple App Attest assertion (BE-10.3). Required in production; missing -> 403 ATTESTATION_REQUIRED.
+          schema:
+            type: string
+      responses:
+        "202":
+          description: Queued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DreamDetail"
+              example:
+                id: 0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f
+                clientId: b1f0c6e2-5d8a-4b7e-9c3f-2a1e0d9c8b7a
+                createdAt: 2026-09-24T11:12:00.000Z
+                recordedAt: 2026-09-24T11:10:00.000Z
+                title: The house with endless stairs
+                text: I was back in my grandmother’s house, but the hallway kept getting longer. Every door opened onto another staircase going down, and someone was calling my name from below.
+                emotions:
+                  - anxiety
+                  - confusion
+                recurrence: sometimes
+                someoneSpecific: true
+                status: ready
+                analysisStep: 4
+                errorCode: null
+                mainLens: psychology
+                interpretation:
+                  lenses:
+                    psychology: Endless stairs in a familiar house often appear when you are working through something slowly, one step at a time, without seeing where it ends. Your grandmother’s house points to roots and safety. The voice calling from below is a part of you asking for attention - a feeling or a decision you keep postponing.
+                    spiritual: "Going down stairs is a classic image of a journey inward, toward memory and intuition. A house that keeps growing suggests your inner world is larger than you let yourself explore. The calling voice is often read as guidance: something from your past holds wisdom for your present."
+                    dreamBook: "Stairs going down: a time of reflection before a change. An old family house: news from family, or a return to an old question. Hearing your name called: an important message is near, so listen to the people close to you this week."
+                  forYou: You mentioned stress at work. Dreams like this often come when a decision feels unfinished. What is the one step you keep putting off?
+                  symbols:
+                    - name: Staircase down
+                      meaning: Progress you can’t see yet
+                      icon: stairs
+                      keyword: stairs
+                    - name: Grandmother’s house
+                      meaning: Roots and safety
+                      icon: house
+                      keyword: house
+                    - name: A voice calling
+                      meaning: A part of you asking for attention
+                      icon: person
+                      keyword: voice
+                  safetyFlag: false
+                image:
+                  status: pending
+                  url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
+                  thumbnailUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-thumb.webp
+                  width: 1024
+                  height: 1536
+                  version: 2
+                audio:
+                  psychology:
+                    status: ready
+                    url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/audio-psychology.mp3
+                    durationSec: 72
+                  spiritual: null
+                  dreamBook: null
+                notes: ""
+                updatedAt: 2026-09-24T11:12:30.000Z
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "402":
+          description: "Error: PREMIUM_REQUIRED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: PREMIUM_REQUIRED
+                  message: See the code
+        "404":
+          description: "Error: NOT_FOUND"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED, LIMIT_REACHED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/dreams/{id}/share-card:
+    get:
+      operationId: shareCard
+      tags:
+        - Dreams
+      summary: The 9:16 share card image
+      security:
+        - bearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShareCard"
+              example:
+                url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/share-card.png
+                width: 1080
+                height: 1920
+        "202":
+          description: Being rendered - retry in a moment
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "404":
+          description: "Error: NOT_FOUND"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: See the code
+        "409":
+          description: "Error: CONFLICT"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: CONFLICT
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/dreams/{id}/audio:
+    get:
+      operationId: getDreamAudio
+      tags:
+        - Audio
+      summary: Voice-over of a lens
+      security:
+        - bearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: lens
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - psychology
+              - spiritual
+              - dreamBook
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DreamAudio"
+              example:
+                lens: psychology
+                status: ready
+                url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/audio-psychology.mp3
+                durationSec: 72
+                wordTimings:
+                  - word: Endless
+                    startSec: 0
+                    endSec: 0.52
+                  - word: stairs
+                    startSec: 0.52
+                    endSec: 1.01
+                  - word: in
+                    startSec: 1.01
+                    endSec: 1.13
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "404":
+          description: "Error: NOT_FOUND"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+        "503":
+          description: "Error: TTS_UNAVAILABLE"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: TTS_UNAVAILABLE
+                  message: See the code
+    post:
+      operationId: requestDreamAudio
+      tags:
+        - Audio
+      summary: Ask for the voice-over of an alternative lens
+      description: The main lens is voiced ahead of time; alternatives on request (daily limit). Poll GET until ready.
+      security:
+        - bearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: lens
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - psychology
+              - spiritual
+              - dreamBook
+        - name: X-App-Attest-Assertion
+          in: header
+          required: false
+          description: Apple App Attest assertion (BE-10.3). Required in production; missing -> 403 ATTESTATION_REQUIRED.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Already available
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DreamAudio"
+              example:
+                lens: psychology
+                status: ready
+                url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/audio-psychology.mp3
+                durationSec: 72
+                wordTimings:
+                  - word: Endless
+                    startSec: 0
+                    endSec: 0.52
+                  - word: stairs
+                    startSec: 0.52
+                    endSec: 1.01
+                  - word: in
+                    startSec: 1.01
+                    endSec: 1.13
+        "202":
+          description: Queued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DreamAudio"
+              example:
+                lens: spiritual
+                status: pending
+                url: null
+                durationSec: null
+                wordTimings: []
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "402":
+          description: "Error: PREMIUM_REQUIRED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: PREMIUM_REQUIRED
+                  message: See the code
+        "404":
+          description: "Error: NOT_FOUND"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED, LIMIT_REACHED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+        "503":
+          description: "Error: TTS_UNAVAILABLE"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: TTS_UNAVAILABLE
+                  message: See the code
+  /v1/recordings/upload-url:
+    post:
+      operationId: recordingUploadUrl
+      tags:
+        - Recordings
+      summary: Presigned URL to upload the audio of a dream
+      security:
+        - bearer: []
+      parameters:
+        - name: X-App-Attest-Assertion
+          in: header
+          required: false
+          description: Apple App Attest assertion (BE-10.3). Required in production; missing -> 403 ATTESTATION_REQUIRED.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecordingUploadRequest"
+            example:
+              contentType: audio/m4a
+              sizeBytes: 480000
+      responses:
+        "201":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecordingUpload"
+              example:
+                recordingId: a3c1e5f7-2b4d-4f6a-8c0e-1f3a5c7e9b2d
+                uploadUrl: https://account.r2.cloudflarestorage.com/dreamer-media/recordings/a3c1e5f7.m4a?X-Amz-Signature=example
+                expiresAt: 2026-09-25T07:27:00.000Z
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/recordings/{id}/transcribe:
+    post:
+      operationId: transcribeRecording
+      tags:
+        - Recordings
+      summary: Transcribe an uploaded recording (the audio is deleted right after)
+      security:
+        - bearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-App-Attest-Assertion
+          in: header
+          required: false
+          description: Apple App Attest assertion (BE-10.3). Required in production; missing -> 403 ATTESTATION_REQUIRED.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transcript"
+              example:
+                recordingId: a3c1e5f7-2b4d-4f6a-8c0e-1f3a5c7e9b2d
+                text: I was back in my grandmother’s house, but the hallway kept getting longer. Every door opened onto another staircase going down, and someone was calling my name from below.
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "404":
+          description: "Error: NOT_FOUND"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED, LIMIT_REACHED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+        "503":
+          description: "Error: PROVIDER_UNAVAILABLE"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: PROVIDER_UNAVAILABLE
+                  message: See the code
+  /v1/insights/week:
+    get:
+      operationId: weekInsight
+      tags:
+        - Insights
+      summary: "Home: the week strip"
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeekInsight"
+              example:
+                days:
+                  - date: 2026-09-21
+                    letter: M
+                    caught: true
+                    isToday: false
+                  - date: 2026-09-22
+                    letter: T
+                    caught: true
+                    isToday: false
+                  - date: 2026-09-23
+                    letter: W
+                    caught: false
+                    isToday: false
+                  - date: 2026-09-24
+                    letter: T
+                    caught: true
+                    isToday: false
+                  - date: 2026-09-25
+                    letter: F
+                    caught: false
+                    isToday: true
+                  - date: 2026-09-26
+                    letter: S
+                    caught: false
+                    isToday: false
+                  - date: 2026-09-27
+                    letter: S
+                    caught: false
+                    isToday: false
+                count: 3
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/insights/morning:
+    get:
+      operationId: morningInsight
+      tags:
+        - Insights
+      summary: "Home: the morning insight (null when there is no pattern yet)"
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MorningInsight"
+              example:
+                symbol: stairs
+                count: 3
+                text: Stairs appeared in 3 of your dreams this week.
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/insights/month:
+    get:
+      operationId: monthInsight
+      tags:
+        - Insights
+      summary: "Journal: the month summary"
+      security:
+        - bearer: []
+      parameters:
+        - name: month
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: ^\d{4}-\d{2}$
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonthInsight"
+              example:
+                month: 2026-09
+                monthName: September
+                dreamCount: 12
+                nightsSoFar: 25
+                topSymbol: stairs
+                emotions:
+                  - emotion: anxiety
+                    share: 0.38
+                  - emotion: calm
+                    share: 0.24
+                  - emotion: joy
+                    share: 0.18
+                  - emotion: confusion
+                    share: 0.12
+                  - emotion: fear
+                    share: 0.08
+                recurringSymbols:
+                  - keyword: stairs
+                    count: 4
+                  - keyword: house
+                    count: 3
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/library/symbols:
+    get:
+      operationId: listLibrarySymbols
+      tags:
+        - Library
+      summary: "Library: search and categories"
+      security:
+        - bearer: []
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 60
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - popular
+              - love
+              - fear
+              - animals
+              - places
+              - people
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 200
+        - name: limit
+          in: query
+          required: false
+          schema:
+            default: 50
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LibrarySymbolList"
+              example:
+                items:
+                  - slug: teeth-falling-out
+                    title: Teeth falling out
+                    meaning: Control and self-image
+                    icon: person
+                    imageUrl: https://media.dreamer.app/library/teeth-falling-out.webp
+                    categories:
+                      - popular
+                      - fear
+                  - slug: falling
+                    title: Falling
+                    meaning: Losing your footing
+                    icon: bird
+                    imageUrl: https://media.dreamer.app/library/falling.webp
+                    categories:
+                      - popular
+                      - fear
+                  - slug: your-ex
+                    title: Your ex
+                    meaning: Unfinished feelings
+                    icon: heart
+                    imageUrl: https://media.dreamer.app/library/your-ex.webp
+                    categories:
+                      - popular
+                      - love
+                      - people
+                  - slug: being-chased
+                    title: Being chased
+                    meaning: Avoiding something
+                    icon: person
+                    imageUrl: https://media.dreamer.app/library/being-chased.webp
+                    categories:
+                      - popular
+                      - fear
+                      - people
+                nextCursor: null
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/library/symbols/{slug}:
+    get:
+      operationId: getLibrarySymbol
+      tags:
+        - Library
+      summary: A library symbol
+      security:
+        - bearer: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-z0-9-]+$
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LibrarySymbol"
+              example:
+                slug: teeth-falling-out
+                title: Teeth falling out
+                meaning: Control and self-image
+                icon: person
+                imageUrl: https://media.dreamer.app/library/teeth-falling-out.webp
+                categories:
+                  - popular
+                  - fear
+                description: One of the most common dreams there is. Teeth are how we bite into the world and how we smile at it, so losing them often shows up when you feel you are losing grip on a situation, or worry about how others see you.
+                question: Where in your life do you feel less in control than you would like?
+                related:
+                  - falling
+                  - being-chased
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "404":
+          description: "Error: NOT_FOUND"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/subscription:
+    get:
+      operationId: getSubscription
+      tags:
+        - Subscription
+      summary: Premium status (RevenueCat is the source of truth)
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+              example:
+                status: trialing
+                isPremium: true
+                plan: yearly
+                store: appStore
+                expiresAt: 2026-10-01T07:12:00.000Z
+                willRenew: true
+                freeInterpretationsLeft: 0
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/devices:
+    post:
+      operationId: registerDevice
+      tags:
+        - Devices
+      summary: Register the APNs token of this device
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterDevice"
+            example:
+              token: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+              environment: production
+      responses:
+        "204":
+          description: Done, no body
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+    delete:
+      operationId: unregisterDevice
+      tags:
+        - Devices
+      summary: Stop sending push to this device
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UnregisterDevice"
+      responses:
+        "204":
+          description: Done, no body
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/webhooks/revenuecat:
+    post:
+      operationId: revenuecatWebhook
+      tags:
+        - Webhooks
+      summary: RevenueCat subscription events
+      description: Authorized by the shared Authorization header configured in RevenueCat. Idempotent by event id.
+      security:
+        - revenuecatWebhook: []
+      responses:
+        "200":
+          description: Accepted (also for duplicates and ignored event types)
+        "401":
+          description: "Error: AUTH_REQUIRED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/webhooks/kie:
+    post:
+      operationId: kieCallback
+      tags:
+        - Webhooks
+      summary: kie.ai task callbacks (images, voice)
+      security:
+        - kieCallback: []
+      responses:
+        "200":
+          description: Accepted
+        "401":
+          description: "Error: AUTH_REQUIRED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token, 15 minutes
+    revenuecatWebhook:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: The value configured in RevenueCat for the webhook
+    kieCallback:
+      type: apiKey
+      in: query
+      name: secret
+      description: KIE_CALLBACK_SECRET
+  schemas:
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              $ref: "#/components/schemas/ApiErrorCode"
+            message:
+              type: string
+            details:
+              type: object
+              propertyNames:
+                type: string
+              additionalProperties: {}
+          required:
+            - code
+            - message
+          additionalProperties: false
+      required:
+        - error
+      additionalProperties: false
+    ApiErrorCode:
+      type: string
+      enum:
+        - VALIDATION_FAILED
+        - AUTH_REQUIRED
+        - AUTH_INVALID_TOKEN
+        - AUTH_LINK_EXPIRED
+        - PREMIUM_REQUIRED
+        - RATE_LIMITED
+        - ATTESTATION_REQUIRED
+        - NOT_FOUND
+        - CONFLICT
+        - DREAM_FAILED
+        - TTS_UNAVAILABLE
+        - PROVIDER_UNAVAILABLE
+        - LIMIT_REACHED
+        - INTERNAL_ERROR
+    AppleSignIn:
+      type: object
+      properties:
+        identityToken:
+          type: string
+          minLength: 20
+        authorizationCode:
+          type: string
+          minLength: 1
+        nonce:
+          type: string
+          minLength: 1
+        fullName:
+          type: object
+          properties:
+            givenName:
+              type:
+                - string
+                - "null"
+            familyName:
+              type:
+                - string
+                - "null"
+      required:
+        - identityToken
+    AuthTokens:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        accessExpiresAt:
+          type: string
+          format: date-time
+        refreshToken:
+          type: string
+        refreshExpiresAt:
+          type: string
+          format: date-time
+        user:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            isNew:
+              type: boolean
+          required:
+            - id
+            - isNew
+          additionalProperties: false
+      required:
+        - accessToken
+        - accessExpiresAt
+        - refreshToken
+        - refreshExpiresAt
+        - user
+      additionalProperties: false
+    CreateDream:
+      type: object
+      properties:
+        clientId:
+          type: string
+          minLength: 8
+          maxLength: 64
+        text:
+          type: string
+          minLength: 3
+          maxLength: 6000
+        details:
+          type: object
+          properties:
+            emotions:
+              maxItems: 5
+              type: array
+              items:
+                $ref: "#/components/schemas/Emotion"
+            recurrence:
+              $ref: "#/components/schemas/Recurrence"
+            someoneSpecific:
+              type: boolean
+          required:
+            - emotions
+            - recurrence
+            - someoneSpecific
+        recordedAt:
+          type: string
+          format: date-time
+        recordingId:
+          type: string
+          format: uuid
+      required:
+        - clientId
+        - text
+    DreamAudio:
+      type: object
+      properties:
+        lens:
+          $ref: "#/components/schemas/Lens"
+        status:
+          $ref: "#/components/schemas/MediaStatus"
+        url:
+          anyOf:
+            - type: string
+              format: uri
+            - type: "null"
+        durationSec:
+          anyOf:
+            - type: number
+              exclusiveMinimum: 0
+            - type: "null"
+        wordTimings:
+          type: array
+          items:
+            type: object
+            properties:
+              word:
+                type: string
+              startSec:
+                type: number
+                minimum: 0
+              endSec:
+                type: number
+                minimum: 0
+            required:
+              - word
+              - startSec
+              - endSec
+            additionalProperties: false
+      required:
+        - lens
+        - status
+        - url
+        - durationSec
+        - wordTimings
+      additionalProperties: false
+    DreamDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        clientId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        recordedAt:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
+        title:
+          type:
+            - string
+            - "null"
+        text:
+          type: string
+        emotions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Emotion"
+        recurrence:
+          anyOf:
+            - $ref: "#/components/schemas/Recurrence"
+            - type: "null"
+        someoneSpecific:
+          type:
+            - boolean
+            - "null"
+        status:
+          $ref: "#/components/schemas/DreamStatus"
+        analysisStep:
+          type: integer
+          minimum: 0
+          maximum: 4
+        errorCode:
+          anyOf:
+            - $ref: "#/components/schemas/ApiErrorCode"
+            - type: "null"
+        mainLens:
+          $ref: "#/components/schemas/Lens"
+        interpretation:
+          anyOf:
+            - type: object
+              properties:
+                lenses:
+                  type: object
+                  properties:
+                    psychology:
+                      type: string
+                    spiritual:
+                      type: string
+                    dreamBook:
+                      type: string
+                  required:
+                    - psychology
+                    - spiritual
+                    - dreamBook
+                  additionalProperties: false
+                forYou:
+                  type: string
+                symbols:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                      meaning:
+                        type: string
+                      icon:
+                        $ref: "#/components/schemas/Glyph"
+                      keyword:
+                        type: string
+                    required:
+                      - name
+                      - meaning
+                      - icon
+                      - keyword
+                    additionalProperties: false
+                safetyFlag:
+                  type: boolean
+              required:
+                - lenses
+                - forYou
+                - symbols
+                - safetyFlag
+              additionalProperties: false
+            - type: "null"
+        image:
+          anyOf:
+            - type: object
+              properties:
+                status:
+                  $ref: "#/components/schemas/MediaStatus"
+                url:
+                  anyOf:
+                    - type: string
+                      format: uri
+                    - type: "null"
+                thumbnailUrl:
+                  anyOf:
+                    - type: string
+                      format: uri
+                    - type: "null"
+                width:
+                  anyOf:
+                    - type: integer
+                      exclusiveMinimum: 0
+                      maximum: 9007199254740991
+                    - type: "null"
+                height:
+                  anyOf:
+                    - type: integer
+                      exclusiveMinimum: 0
+                      maximum: 9007199254740991
+                    - type: "null"
+                version:
+                  type: integer
+                  minimum: 1
+                  maximum: 9007199254740991
+              required:
+                - status
+                - url
+                - thumbnailUrl
+                - width
+                - height
+                - version
+              additionalProperties: false
+            - type: "null"
+        audio:
+          type: object
+          properties:
+            psychology:
+              anyOf:
+                - type: object
+                  properties:
+                    status:
+                      $ref: "#/components/schemas/MediaStatus"
+                    url:
+                      anyOf:
+                        - type: string
+                          format: uri
+                        - type: "null"
+                    durationSec:
+                      anyOf:
+                        - type: number
+                          exclusiveMinimum: 0
+                        - type: "null"
+                  required:
+                    - status
+                    - url
+                    - durationSec
+                  additionalProperties: false
+                - type: "null"
+            spiritual:
+              anyOf:
+                - type: object
+                  properties:
+                    status:
+                      $ref: "#/components/schemas/MediaStatus"
+                    url:
+                      anyOf:
+                        - type: string
+                          format: uri
+                        - type: "null"
+                    durationSec:
+                      anyOf:
+                        - type: number
+                          exclusiveMinimum: 0
+                        - type: "null"
+                  required:
+                    - status
+                    - url
+                    - durationSec
+                  additionalProperties: false
+                - type: "null"
+            dreamBook:
+              anyOf:
+                - type: object
+                  properties:
+                    status:
+                      $ref: "#/components/schemas/MediaStatus"
+                    url:
+                      anyOf:
+                        - type: string
+                          format: uri
+                        - type: "null"
+                    durationSec:
+                      anyOf:
+                        - type: number
+                          exclusiveMinimum: 0
+                        - type: "null"
+                  required:
+                    - status
+                    - url
+                    - durationSec
+                  additionalProperties: false
+                - type: "null"
+          required:
+            - psychology
+            - spiritual
+            - dreamBook
+          additionalProperties: false
+        notes:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - clientId
+        - createdAt
+        - recordedAt
+        - title
+        - text
+        - emotions
+        - recurrence
+        - someoneSpecific
+        - status
+        - analysisStep
+        - errorCode
+        - mainLens
+        - interpretation
+        - image
+        - audio
+        - notes
+        - updatedAt
+      additionalProperties: false
+    DreamList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              createdAt:
+                type: string
+                format: date-time
+              weekOf:
+                type: string
+                format: date
+              title:
+                type:
+                  - string
+                  - "null"
+              status:
+                $ref: "#/components/schemas/DreamStatus"
+              emotions:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Emotion"
+              thumbnailUrl:
+                anyOf:
+                  - type: string
+                    format: uri
+                  - type: "null"
+              symbols:
+                type: array
+                items:
+                  type: string
+            required:
+              - id
+              - createdAt
+              - weekOf
+              - title
+              - status
+              - emotions
+              - thumbnailUrl
+              - symbols
+            additionalProperties: false
+        nextCursor:
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 200
+            - type: "null"
+      required:
+        - items
+        - nextCursor
+      additionalProperties: false
+    DreamStatus:
+      type: string
+      enum:
+        - analyzing
+        - ready
+        - failed
+    DreamStatusResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: "#/components/schemas/DreamStatus"
+        analysisStep:
+          type: integer
+          minimum: 0
+          maximum: 4
+        title:
+          type:
+            - string
+            - "null"
+        errorCode:
+          anyOf:
+            - $ref: "#/components/schemas/ApiErrorCode"
+            - type: "null"
+      required:
+        - id
+        - status
+        - analysisStep
+        - title
+        - errorCode
+      additionalProperties: false
+    EmailSent:
+      type: object
+      properties:
+        sent:
+          type: boolean
+          const: true
+      required:
+        - sent
+      additionalProperties: false
+    EmailSignInRequest:
+      type: object
+      properties:
+        email:
+          type: string
+      required:
+        - email
+    EmailSignInVerify:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 20
+          maxLength: 200
+      required:
+        - token
+    Emotion:
+      type: string
+      enum:
+        - fear
+        - joy
+        - anxiety
+        - calm
+        - confusion
+    Glyph:
+      type: string
+      enum:
+        - sparkle
+        - stairs
+        - heart
+        - moon
+        - house
+        - person
+        - water
+        - bird
+        - leaf
+        - eye
+    Goal:
+      type: string
+      enum:
+        - understand
+        - recurring
+        - someone
+        - remember
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+            - degraded
+        version:
+          type: string
+        uptimeSec:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        services:
+          type: object
+          properties:
+            database:
+              type: string
+              enum:
+                - up
+                - down
+            redis:
+              type: string
+              enum:
+                - up
+                - down
+          required:
+            - database
+            - redis
+          additionalProperties: false
+      required:
+        - status
+        - version
+        - uptimeSec
+        - services
+      additionalProperties: false
+    Lens:
+      type: string
+      enum:
+        - psychology
+        - spiritual
+        - dreamBook
+    LibraryCategory:
+      type: string
+      enum:
+        - popular
+        - love
+        - fear
+        - animals
+        - places
+        - people
+    LibrarySymbol:
+      type: object
+      properties:
+        slug:
+          type: string
+          pattern: ^[a-z0-9-]+$
+        title:
+          type: string
+        meaning:
+          type: string
+        icon:
+          $ref: "#/components/schemas/Glyph"
+        imageUrl:
+          anyOf:
+            - type: string
+              format: uri
+            - type: "null"
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/LibraryCategory"
+        description:
+          type: string
+        question:
+          type: string
+        related:
+          type: array
+          items:
+            type: string
+      required:
+        - slug
+        - title
+        - meaning
+        - icon
+        - imageUrl
+        - categories
+        - description
+        - question
+        - related
+      additionalProperties: false
+    LibrarySymbolList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              slug:
+                type: string
+                pattern: ^[a-z0-9-]+$
+              title:
+                type: string
+              meaning:
+                type: string
+              icon:
+                $ref: "#/components/schemas/Glyph"
+              imageUrl:
+                anyOf:
+                  - type: string
+                    format: uri
+                  - type: "null"
+              categories:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LibraryCategory"
+            required:
+              - slug
+              - title
+              - meaning
+              - icon
+              - imageUrl
+              - categories
+            additionalProperties: false
+        nextCursor:
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 200
+            - type: "null"
+      required:
+        - items
+        - nextCursor
+      additionalProperties: false
+    LogoutRequest:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+          minLength: 20
+          maxLength: 200
+    MediaStatus:
+      type: string
+      enum:
+        - pending
+        - ready
+        - failed
+    MonthInsight:
+      type: object
+      properties:
+        month:
+          type: string
+          pattern: ^\d{4}-\d{2}$
+        monthName:
+          type: string
+        dreamCount:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        nightsSoFar:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        topSymbol:
+          type:
+            - string
+            - "null"
+        emotions:
+          type: array
+          items:
+            type: object
+            properties:
+              emotion:
+                $ref: "#/components/schemas/Emotion"
+              share:
+                type: number
+                minimum: 0
+                maximum: 1
+            required:
+              - emotion
+              - share
+            additionalProperties: false
+        recurringSymbols:
+          type: array
+          items:
+            type: object
+            properties:
+              keyword:
+                type: string
+              count:
+                type: integer
+                minimum: 2
+                maximum: 9007199254740991
+            required:
+              - keyword
+              - count
+            additionalProperties: false
+      required:
+        - month
+        - monthName
+        - dreamCount
+        - nightsSoFar
+        - topSymbol
+        - emotions
+        - recurringSymbols
+      additionalProperties: false
+    MorningInsight:
+      anyOf:
+        - type: object
+          properties:
+            symbol:
+              type: string
+            count:
+              type: integer
+              minimum: 2
+              maximum: 9007199254740991
+            text:
+              type: string
+          required:
+            - symbol
+            - count
+            - text
+          additionalProperties: false
+        - type: "null"
+    PlanId:
+      type: string
+      enum:
+        - yearly
+        - weekly
+    Profile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          anyOf:
+            - type: string
+              format: email
+            - type: "null"
+        name:
+          type:
+            - string
+            - "null"
+        goal:
+          anyOf:
+            - $ref: "#/components/schemas/Goal"
+            - type: "null"
+        preferredLens:
+          $ref: "#/components/schemas/Lens"
+        reminder:
+          type: object
+          properties:
+            enabled:
+              type: boolean
+            time:
+              type: string
+              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          required:
+            - enabled
+            - time
+          additionalProperties: false
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: ^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)*$|^UTC$
+        nightMode:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - email
+        - name
+        - goal
+        - preferredLens
+        - reminder
+        - timezone
+        - nightMode
+        - createdAt
+      additionalProperties: false
+    RecordingUpload:
+      type: object
+      properties:
+        recordingId:
+          type: string
+          format: uuid
+        uploadUrl:
+          type: string
+          format: uri
+        expiresAt:
+          type: string
+          format: date-time
+      required:
+        - recordingId
+        - uploadUrl
+        - expiresAt
+      additionalProperties: false
+    RecordingUploadRequest:
+      type: object
+      properties:
+        contentType:
+          type: string
+          enum:
+            - audio/m4a
+            - audio/mp4
+            - audio/aac
+            - audio/mpeg
+            - audio/wav
+            - audio/webm
+        sizeBytes:
+          type: integer
+          exclusiveMinimum: 0
+          maximum: 20971520
+      required:
+        - contentType
+        - sizeBytes
+    Recurrence:
+      type: string
+      enum:
+        - never
+        - sometimes
+        - often
+    RefreshRequest:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+          minLength: 20
+          maxLength: 200
+      required:
+        - refreshToken
+    RegisterDevice:
+      type: object
+      properties:
+        token:
+          type: string
+          pattern: ^[0-9a-fA-F]{64,200}$
+        environment:
+          type: string
+          enum:
+            - sandbox
+            - production
+        platform:
+          default: ios
+          type: string
+          const: ios
+      required:
+        - token
+        - environment
+    ShareCard:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+        width:
+          type: number
+          const: 1080
+        height:
+          type: number
+          const: 1920
+      required:
+        - url
+        - width
+        - height
+      additionalProperties: false
+    Store:
+      type: string
+      enum:
+        - appStore
+        - playStore
+        - web
+        - promotional
+    Subscription:
+      type: object
+      properties:
+        status:
+          $ref: "#/components/schemas/SubscriptionStatus"
+        isPremium:
+          type: boolean
+        plan:
+          anyOf:
+            - $ref: "#/components/schemas/PlanId"
+            - type: "null"
+        store:
+          anyOf:
+            - $ref: "#/components/schemas/Store"
+            - type: "null"
+        expiresAt:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
+        willRenew:
+          type: boolean
+        freeInterpretationsLeft:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+      required:
+        - status
+        - isPremium
+        - plan
+        - store
+        - expiresAt
+        - willRenew
+        - freeInterpretationsLeft
+      additionalProperties: false
+    SubscriptionStatus:
+      type: string
+      enum:
+        - none
+        - trialing
+        - active
+        - gracePeriod
+        - billingIssue
+        - cancelled
+        - expired
+    Transcript:
+      type: object
+      properties:
+        recordingId:
+          type: string
+          format: uuid
+        text:
+          type: string
+      required:
+        - recordingId
+        - text
+      additionalProperties: false
+    UnregisterDevice:
+      type: object
+      properties:
+        token:
+          type: string
+          pattern: ^[0-9a-fA-F]{64,200}$
+      required:
+        - token
+    UpdateDream:
+      type: object
+      properties:
+        notes:
+          type: string
+          maxLength: 4000
+    UpdateProfile:
+      type: object
+      properties:
+        name:
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 60
+            - type: "null"
+        goal:
+          anyOf:
+            - $ref: "#/components/schemas/Goal"
+            - type: "null"
+        preferredLens:
+          $ref: "#/components/schemas/Lens"
+        reminder:
+          type: object
+          properties:
+            enabled:
+              type: boolean
+            time:
+              type: string
+              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: ^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)*$|^UTC$
+        nightMode:
+          type: boolean
+    WeekInsight:
+      type: object
+      properties:
+        days:
+          minItems: 7
+          maxItems: 7
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+                format: date
+              letter:
+                type: string
+                minLength: 1
+                maxLength: 1
+              caught:
+                type: boolean
+              isToday:
+                type: boolean
+            required:
+              - date
+              - letter
+              - caught
+              - isToday
+            additionalProperties: false
+        count:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+      required:
+        - days
+        - count
+      additionalProperties: false

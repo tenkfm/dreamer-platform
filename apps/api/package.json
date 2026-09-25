@@ -17,7 +17,10 @@
     "db:reset": "dotenv -e ../../.env -- prisma migrate reset",
     "postinstall": "prisma generate",
     "dev:worker": "dotenv -e ../../.env -- nest start --watch --entryFile worker",
-    "start:worker": "node dist/worker.js"
+    "start:worker": "node dist/worker.js",
+    "contract": "tsx scripts/openapi.ts",
+    "contract:check": "tsx scripts/openapi.ts --check",
+    "mock:api": "prism mock ../../openapi.yaml --port 4010 --host 127.0.0.1"
   },
   "dependencies": {
     "@dreamer/shared": "workspace:*",
@@ -41,6 +44,7 @@
     "@nestjs/cli": "^11.0.24",
     "@nestjs/schematics": "^11.1.0",
     "@nestjs/testing": "^11.2.6",
+    "@stoplight/prism-cli": "^5.16.0",
     "@swc/core": "^1.16.2",
     "@types/express": "^5.0.6",
     "@types/node": "^22.20.4",
@@ -53,6 +57,7 @@
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "unplugin-swc": "^2.0.0",
-    "vitest": "^3.2.7"
+    "vitest": "^3.2.7",
+    "yaml": "^2.9.1"
   }
 }
