@@ -131,3 +131,41 @@ a captured request cannot be replayed, and a signature for one body does not fit
 to see TestFlight and App Store devices pass), `enforce` (403 `ATTESTATION_REQUIRED`; production
 refuses to start in this mode without the root CA and team id), `off`. Keys are deleted with
 the account.
+
+## Dependencies and secrets (BE-10.4)
+
+- **Audit**: CI job `audit` runs `pnpm audit --audit-level high`; a high or critical advisory
+  fails the build. A fix in a transitive package goes through `pnpm.overrides` in the root
+  `package.json` (as in Creogen), then the affected tool is checked. Current overrides: lodash,
+  deepmerge-ts (Prisma CLI), @faker-js/faker (Prism mock server), tinymce (AdminJS editor -
+  unused by our resources; its prebuilt admin bundle is served to staff only).
+- **Updates**: Dependabot (`.github/dependabot.yml`) - weekly grouped minor/patch PRs for npm,
+  GitHub Actions and the Docker base image; security updates as soon as an advisory is out;
+  framework majors are planned by hand.
+- **Secrets in the repo**: gitleaks over the whole history on every PR (CI job `secrets`,
+  `pnpm scan:secrets` locally); `.env` is ignored, `.env.example` has names only.
+- **Containers**: the image runs as the unprivileged `node` user.
+
+### Rotating a key without downtime
+
+Every key is an env variable of the API and worker. The general pattern: create the new key
+at the provider, put it in the secret store, redeploy (the API and the worker pick it up at
+start), confirm traffic works, then revoke the old one.
+
+| Key                          | Env                                                                       | Notes                                                                                                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| kie.ai                       | `KIE_API_KEY`                                                             | kie.ai allows several keys: add, deploy, revoke. Tasks in flight finish (polling reads with the new key).                                                                 |
+| kie.ai callback secret       | `KIE_CALLBACK_SECRET`                                                     | Callbacks of tasks started before the deploy carry the old secret and are refused - polling finishes them.                                                                |
+| Google AI Studio             | `GOOGLE_AI_STUDIO_API_KEY`                                                | Add, deploy, delete.                                                                                                                                                      |
+| ElevenLabs                   | `ELEVENLABS_API_KEY`                                                      | Add, deploy, delete.                                                                                                                                                      |
+| RevenueCat secret key        | `REVENUECAT_SECRET_API_KEY`                                               | Add, deploy, delete.                                                                                                                                                      |
+| RevenueCat webhook           | `REVENUECAT_WEBHOOK_AUTH`                                                 | Change the value in RevenueCat and deploy together; RevenueCat retries deliveries refused in between.                                                                     |
+| Apple Sign in with Apple key | `APPLE_SIWA_KEY_ID`, `APPLE_SIWA_PRIVATE_KEY`                             | Create a second key (Apple allows two), deploy, revoke the old one.                                                                                                       |
+| APNs key                     | `APNS_KEY_ID`, `APNS_PRIVATE_KEY`                                         | Same: second key, deploy, revoke.                                                                                                                                         |
+| Resend                       | `RESEND_API_KEY`                                                          | Add, deploy, delete.                                                                                                                                                      |
+| PostHog                      | `POSTHOG_KEY` (project key, public by design), `POSTHOG_PERSONAL_API_KEY` | Personal key: add, update, delete.                                                                                                                                        |
+| R2                           | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`                                | New token with the same bucket scope, deploy, delete the old one.                                                                                                         |
+| JWT signing                  | `JWT_SECRET`                                                              | Rotating it signs everyone out of their access tokens (15 min) and invalidates nothing else: refresh tokens are random values checked by hash. Do it off-peak.            |
+| Encryption                   | `ENCRYPTION_KEY`                                                          | Not rotated in place: values carry a version prefix (`v1:`) for a later re-encryption job. A leak of this key means re-encrypting every dream - see the incident runbook. |
+| Admin                        | `ADMIN_BASIC_AUTH_*`, `ADMIN_SESSION_SECRET`                              | Change and deploy; admins sign in again.                                                                                                                                  |
+| Telegram alerts              | `ALERTS_TELEGRAM_BOT_TOKEN`                                               | Revoke with @BotFather, set the new one, deploy.                                                                                                                          |

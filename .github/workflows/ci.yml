@@ -1,6 +1,6 @@
 # Everything that has to be true before a change is allowed near production.
 # Push to main is a release (Creogen's rule), so it is all checked on the PR.
-# Branch protection on main requires both jobs to pass.
+# Branch protection on main requires the jobs to pass (secrets, audit, verify, image).
 
 name: CI
 
@@ -38,6 +38,20 @@ jobs:
           tar -xzf gitleaks.tar.gz gitleaks
       - name: Scan the history for secrets
         run: ./gitleaks git . --redact --no-banner
+
+  # Known vulnerabilities in the dependency tree. High and critical fail the
+  # build; they are closed by upgrading, or through pnpm.overrides in the root
+  # package.json when the fix is in a transitive package (Creogen's process).
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm audit --audit-level high
 
   verify:
     runs-on: ubuntu-latest

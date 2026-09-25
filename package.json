@@ -56,7 +56,11 @@
       "@tiptap/extension-list-item": "2.1.13",
       "@tiptap/extension-ordered-list": "2.1.13",
       "@tiptap/extension-paragraph": "2.1.13",
-      "@tiptap/extension-strike": "2.1.13"
+      "@tiptap/extension-strike": "2.1.13",
+      "lodash@<4.18.0": "^4.18.0",
+      "deepmerge-ts@<8.0.0": "^8.0.0",
+      "@faker-js/faker@<10.5.0": "^10.5.0",
+      "tinymce@<7.9.3": "^7.9.3"
     }
   },
   "devDependencies": {
