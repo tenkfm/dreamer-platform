@@ -1,7 +1,10 @@
 name: dreamer
 
-# Local infrastructure for the API (phase 2). Host ports are offset by 57000 so
-# Dreamer runs alongside Creogen (55432 / 56432 / 56379) and other local stacks.
+# Local infrastructure for the API. Host ports are offset (57xxx) so Dreamer runs
+# alongside Creogen (55432 / 56432 / 56379) and other local stacks.
+#
+#   DATABASE_URL -> pgbouncer :57433 (?pgbouncer=true) - what the app uses
+#   DIRECT_URL   -> postgres  :57432                  - what migrations use
 services:
   postgres:
     image: postgres:16-alpine
@@ -16,6 +19,8 @@ services:
       - '57432:5432'
     volumes:
       - postgres-data:/var/lib/postgresql/data
+      # Read-only debugging role, created on first start of the volume.
+      - ./infra/postgres/init-readonly.sh:/docker-entrypoint-initdb.d/10-readonly.sh:ro
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U dreamer -d dreamer']
       interval: 5s
