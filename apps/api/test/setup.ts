@@ -9,3 +9,4 @@ process.env.JWT_SECRET ??= 'test-secret-that-is-long-enough-to-pass';
 process.env.DATABASE_URL ??= 'postgresql://dreamer:dreamer@localhost:57433/dreamer?pgbouncer=true';
 process.env.REDIS_URL ??= 'redis://localhost:57379';
 process.env.RUN_WORKERS ??= 'false';
+process.env.DIRECT_URL ??= 'postgresql://dreamer:dreamer@localhost:57432/dreamer';

@@ -1,5 +1,14 @@
-// Dreamer data model. DATABASE_URL goes through PgBouncer (transaction mode);
-// migrations need a direct connection, hence DIRECT_URL.
+// Dreamer data model (docs/architecture.md has the ER diagram and field notes).
+//
+// DATABASE_URL goes through PgBouncer (transaction mode); migrations need a
+// direct connection, hence DIRECT_URL.
+//
+// Enum values are the exact strings of the API contract and the iOS models
+// (lowerCamelCase: `dreamBook`, `anxiety`), so a row read from the database is
+// already a valid DTO value - no mapping layer to keep in sync.
+//
+// Everything a user owns hangs off User with onDelete: Cascade: deleting the
+// account (App Review 5.1.1(v), GDPR) removes every row in one statement.
 
 generator client {
   provider = "prisma-client-js"
@@ -9,4 +18,393 @@ datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
+}
+
+// ---------- Enums ----------
+
+enum Lens {
+  psychology
+  spiritual
+  dreamBook
+}
+
+enum Emotion {
+  fear
+  joy
+  anxiety
+  calm
+  confusion
+}
+
+enum Recurrence {
+  never
+  sometimes
+  often
+}
+
+enum Goal {
+  understand
+  recurring
+  someone
+  remember
+}
+
+enum DreamStatus {
+  analyzing
+  ready
+  failed
+}
+
+/// State of a generated asset (image, voice-over).
+enum MediaStatus {
+  pending
+  ready
+  failed
+}
+
+enum AuthProvider {
+  apple
+  email
+}
+
+/// RevenueCat is the source of truth; this mirrors its view of the entitlement.
+enum SubscriptionStatus {
+  none
+  trialing
+  active
+  /// Payment failed, store is retrying, access kept (grace period).
+  gracePeriod
+  /// Payment failed, access paused until billing is fixed.
+  billingIssue
+  /// Auto-renew turned off; access continues until expiresAt.
+  cancelled
+  expired
+}
+
+enum Plan {
+  yearly
+  weekly
+}
+
+enum Store {
+  appStore
+  playStore
+  web
+  promotional
+}
+
+enum ApnsEnvironment {
+  sandbox
+  production
+}
+
+/// What an AI call was for - the key of the cost reports.
+enum AiKind {
+  interpret
+  image
+  tts
+  stt
+  library
+  eval
+}
+
+// ---------- Account ----------
+
+model User {
+  id              String    @id @default(uuid()) @db.Uuid
+  /// Lower-cased. Null for an Apple account that hid its email and never shared one.
+  email           String?   @unique
+  emailVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  lastSeenAt      DateTime?
+  /// A/B cohort of the "one free interpretation" experiment (BE-06.3).
+  abVariant       String?
+  /// Interpretations done without a subscription (free-tier accounting).
+  freeInterpretationsUsed Int @default(0)
+
+  identities    AuthIdentity[]
+  refreshTokens RefreshToken[]
+  profile       Profile?
+  dreams        Dream[]
+  subscription  Subscription?
+  devices       DeviceToken[]
+  aiUsage       AiUsage[]
+
+  @@map("users")
+}
+
+/// One way of signing in: an Apple ID (`sub`) or a verified email address.
+model AuthIdentity {
+  id        String       @id @default(uuid()) @db.Uuid
+  userId    String       @db.Uuid
+  provider  AuthProvider
+  /// Apple `sub`, or the lower-cased email for magic links.
+  subject   String
+  email     String?
+  /// Apple refresh token, encrypted - needed to revoke the Apple grant on account deletion.
+  appleRefreshTokenEnc String?
+  createdAt DateTime     @default(now())
+  lastUsedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, subject])
+  @@index([userId])
+  @@map("auth_identities")
+}
+
+/// Single-use sign-in link. Only the hash of the token is stored.
+model MagicLinkToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  email     String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([email, createdAt])
+  @@map("magic_link_tokens")
+}
+
+/// Rotating refresh token. Reuse of a rotated token revokes its whole family.
+model RefreshToken {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @db.Uuid
+  tokenHash    String    @unique
+  /// Every token descending from one sign-in shares a family.
+  familyId     String    @db.Uuid
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  replacedById String?   @db.Uuid
+  createdAt    DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+model Profile {
+  userId          String   @id @db.Uuid
+  name            String?
+  /// Quiz 1 answer.
+  goal            Goal?
+  /// Quiz 2 answer; the main lens of every interpretation.
+  preferredLens   Lens     @default(psychology)
+  reminderEnabled Boolean  @default(true)
+  /// Local wall-clock time, "07:30".
+  reminderTime    String   @default("07:30")
+  /// IANA zone, e.g. "Europe/Warsaw" - reminders and insights use the user's calendar.
+  timezone        String   @default("UTC")
+  nightMode       Boolean  @default(true)
+  locale          String   @default("en-US")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+// ---------- Dreams ----------
+
+model Dream {
+  id              String      @id @default(uuid()) @db.Uuid
+  userId          String      @db.Uuid
+  /// Generated by the app before sending: a retried POST creates nothing new.
+  clientId        String
+  /// What the user told (encrypted at rest - BE-10.2).
+  text            String
+  title           String?
+  emotions        Emotion[]
+  recurrence      Recurrence?
+  someoneSpecific Boolean?
+  status          DreamStatus @default(analyzing)
+  /// Completed steps of the Analysis screen, 0..4.
+  analysisStep    Int         @default(0)
+  /// API error code of the last failure (DREAM_FAILED, PROVIDER_UNAVAILABLE).
+  errorCode       String?
+  /// Private notes ("Your thoughts"), encrypted at rest.
+  notes           String      @default("")
+  /// When the dream happened / was told, if the app sends it (offline capture).
+  recordedAt      DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interpretation Interpretation?
+  symbols        DreamSymbol[]
+  images         DreamImage[]
+  audio          DreamAudio[]
+  aiUsage        AiUsage[]
+
+  @@unique([userId, clientId])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("dreams")
+}
+
+/// The LLM result. `content` is validated by the zod schema of the version it was written with.
+model Interpretation {
+  id            String   @id @default(uuid()) @db.Uuid
+  dreamId       String   @unique @db.Uuid
+  /// Version of the zod schema `content` follows.
+  schemaVersion Int
+  promptVersion String
+  provider      String
+  model         String
+  /// { lenses: { psychology, spiritual, dreamBook }, forYou, imagePrompt }
+  content       Json
+  /// Crisis content: the app shows the support screen instead of an interpretation.
+  safetyFlag    Boolean  @default(false)
+  latencyMs     Int?
+  createdAt     DateTime @default(now())
+
+  dream Dream @relation(fields: [dreamId], references: [id], onDelete: Cascade)
+
+  @@map("interpretations")
+}
+
+model DreamSymbol {
+  id       String @id @default(uuid()) @db.Uuid
+  dreamId  String @db.Uuid
+  position Int
+  /// "Staircase down"
+  name     String
+  /// "Progress you can't see yet"
+  meaning  String
+  /// Glyph id the app renders (sparkle, stairs, heart, ...).
+  icon     String
+  /// Normalized noun for patterns across dreams ("stairs").
+  keyword  String
+
+  dream Dream @relation(fields: [dreamId], references: [id], onDelete: Cascade)
+
+  @@unique([dreamId, position])
+  @@index([keyword])
+  @@map("dream_symbols")
+}
+
+/// One generation of the dream image. Regeneration adds a version; the latest ready one is shown.
+model DreamImage {
+  id             String      @id @default(uuid()) @db.Uuid
+  dreamId        String      @db.Uuid
+  version        Int         @default(1)
+  status         MediaStatus @default(pending)
+  provider       String
+  model          String
+  /// kie.ai task id, matched by the callback.
+  providerTaskId String?     @unique
+  prompt         String
+  /// R2 object key of the full image (thumbnails are derived by URL).
+  r2Key          String?
+  width          Int?
+  height         Int?
+  error          String?
+  createdAt      DateTime    @default(now())
+  completedAt    DateTime?
+
+  dream Dream @relation(fields: [dreamId], references: [id], onDelete: Cascade)
+
+  @@unique([dreamId, version])
+  @@map("dream_images")
+}
+
+/// Voice-over of one lens of a dream.
+model DreamAudio {
+  id             String      @id @default(uuid()) @db.Uuid
+  dreamId        String      @db.Uuid
+  lens           Lens
+  status         MediaStatus @default(pending)
+  provider       String
+  voiceId        String?
+  providerTaskId String?     @unique
+  /// Hash of the text read - a changed text never reuses stale audio.
+  textHash       String
+  r2Key          String?
+  durationSec    Float?
+  /// [{ word, startSec, endSec }] for the progress bar.
+  wordTimings    Json?
+  error          String?
+  createdAt      DateTime    @default(now())
+  completedAt    DateTime?
+
+  dream Dream @relation(fields: [dreamId], references: [id], onDelete: Cascade)
+
+  @@unique([dreamId, lens])
+  @@map("dream_audio")
+}
+
+// ---------- Billing ----------
+
+model Subscription {
+  id                    String             @id @default(uuid()) @db.Uuid
+  userId                String             @unique @db.Uuid
+  status                SubscriptionStatus @default(none)
+  plan                  Plan?
+  productId             String?
+  store                 Store?
+  entitlement           String             @default("premium")
+  /// "trial" | "normal" | "intro" as RevenueCat reports it.
+  periodType            String?
+  expiresAt             DateTime?
+  willRenew             Boolean            @default(false)
+  originalTransactionId String?
+  /// Timestamp of the RevenueCat event that set this state - older events never overwrite newer ones.
+  lastEventAt           DateTime?
+  updatedAt             DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+}
+
+// ---------- Devices ----------
+
+model DeviceToken {
+  id            String          @id @default(uuid()) @db.Uuid
+  userId        String          @db.Uuid
+  /// APNs device token (hex).
+  token         String          @unique
+  platform      String          @default("ios")
+  environment   ApnsEnvironment @default(production)
+  createdAt     DateTime        @default(now())
+  lastSeenAt    DateTime        @default(now())
+  /// Set when APNs answers 410 / BadDeviceToken; never used again.
+  invalidatedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("device_tokens")
+}
+
+// ---------- AI cost ----------
+
+/// One provider call. The basis of the per-user limits and the daily cost report.
+model AiUsage {
+  id           String   @id @default(uuid()) @db.Uuid
+  /// Kept (set null) when the user is deleted: cost history is aggregate, not personal.
+  userId       String?  @db.Uuid
+  dreamId      String?  @db.Uuid
+  kind         AiKind
+  provider     String
+  model        String
+  inputTokens  Int?
+  outputTokens Int?
+  /// Provider credits (kie.ai) when that is what the provider reports.
+  credits      Decimal? @db.Decimal(12, 4)
+  costUsd      Decimal  @default(0) @db.Decimal(12, 6)
+  latencyMs    Int
+  success      Boolean
+  errorCode    String?
+  createdAt    DateTime @default(now())
+
+  user  User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  dream Dream? @relation(fields: [dreamId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([userId, kind, createdAt])
+  @@map("ai_usage")
 }
