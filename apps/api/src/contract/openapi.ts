@@ -1,6 +1,6 @@
 import { API_ERROR_STATUS, type ApiErrorCode } from '@dreamer/shared';
 import { z } from 'zod';
-import { API_VERSION } from '../version';
+import { CONTRACT_VERSION } from './contract-version';
 import { ENDPOINTS, ENUM_SCHEMAS, REQUEST_SCHEMAS, SCHEMAS, type Endpoint } from './endpoints';
 import { examples } from './examples';
 
@@ -220,22 +220,23 @@ export function buildOpenApi() {
     openapi: '3.1.0',
     info: {
       title: 'Dreamer API',
-      version: API_VERSION,
+      version: CONTRACT_VERSION,
       description: [
         'API of the Dreamer iOS app (phase 1, app2app). Generated from the zod schemas in packages/shared - do not edit by hand; run `pnpm contract`.',
         '',
         'Errors always have the shape `{ "error": { "code", "message", "details" } }`; branch on `code`.',
         '`RATE_LIMITED` (429) comes with a `Retry-After` header and `RateLimitDetails`; a daily AI limit (N interpretations a day) names the `limit` and its `resetAt`.',
-        'Breaking changes go to `/v2` only.',
+        'Breaking changes go to `/v2` only. `info.version` is the contract version (semver): minor for additions, patch for descriptions.',
+        'The guide - auth, pagination, the event stream, idempotency, limits, webhooks: docs/api.md.',
       ].join('\n'),
     },
     servers: [
       {
-        // The product domain is not decided yet (docs/03-external-setup): api.<domain> / staging-api.<domain>.
+        // The product domain is not decided yet (blocker BE-12.2): a placeholder, never a guess.
         url: 'https://{host}',
         description: 'Production or staging',
         variables: {
-          host: { default: 'api.dreamer.app', description: 'api.<domain> or staging-api.<domain>' },
+          host: { default: 'api.example.com', description: 'api.<domain> or staging-api.<domain>' },
         },
       },
       { url: 'http://localhost:3100', description: 'Local API (pnpm dev:api)' },

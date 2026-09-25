@@ -31,7 +31,7 @@ const USER_ID = '6f1d2c3b-4a5e-4f60-8a7b-9c0d1e2f3a4b';
 const DREAM_ID = '0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f';
 /** The library example is the real first entry, so the two never drift apart. */
 const TEETH = LIBRARY_CONTENT[0]!;
-const MEDIA = 'https://media.dreamer.app';
+const MEDIA = 'https://media.example.com';
 
 export const EXAMPLE_TEXT =
   'I was back in my grandmother’s house, but the hallway kept getting longer. Every door opened onto another staircase going down, and someone was calling my name from below.';

@@ -91,8 +91,8 @@ describe('R2Storage', () => {
   });
 
   it('public media domain for files, signed links otherwise, and signed uploads bound to their size', async () => {
-    const pub = new R2Storage({ ...options, publicBaseUrl: 'https://media.dreamer.app/' });
-    expect(await pub.url('users/u/a.webp')).toBe('https://media.dreamer.app/users/u/a.webp');
+    const pub = new R2Storage({ ...options, publicBaseUrl: 'https://media.example.com/' });
+    expect(await pub.url('users/u/a.webp')).toBe('https://media.example.com/users/u/a.webp');
     const signed = await new R2Storage(options).url('users/u/a.webp');
     expect(signed).toMatch(/^https:\/\/.*users\/u\/a\.webp\?.*X-Amz-Signature=/);
     expect(signed).toContain('X-Amz-Expires=3600');

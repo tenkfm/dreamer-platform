@@ -2,19 +2,20 @@
 openapi: 3.1.0
 info:
   title: Dreamer API
-  version: 0.1.0
+  version: 1.0.0
   description: |-
     API of the Dreamer iOS app (phase 1, app2app). Generated from the zod schemas in packages/shared - do not edit by hand; run `pnpm contract`.
 
     Errors always have the shape `{ "error": { "code", "message", "details" } }`; branch on `code`.
     `RATE_LIMITED` (429) comes with a `Retry-After` header and `RateLimitDetails`; a daily AI limit (N interpretations a day) names the `limit` and its `resetAt`.
-    Breaking changes go to `/v2` only.
+    Breaking changes go to `/v2` only. `info.version` is the contract version (semver): minor for additions, patch for descriptions.
+    The guide - auth, pagination, the event stream, idempotency, limits, webhooks: docs/api.md.
 servers:
   - url: https://{host}
     description: Production or staging
     variables:
       host:
-        default: api.dreamer.app
+        default: api.example.com
         description: api.<domain> or staging-api.<domain>
   - url: http://localhost:3100
     description: Local API (pnpm dev:api)
@@ -748,16 +749,16 @@ paths:
                   safetyFlag: false
                 image:
                   status: ready
-                  url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
-                  previewUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-540.webp
-                  thumbnailUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-270.webp
+                  url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
+                  previewUrl: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-540.webp
+                  thumbnailUrl: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-270.webp
                   width: 1080
                   height: 1920
                   version: 1
                 audio:
                   psychology:
                     status: ready
-                    url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/audio-psychology.mp3
+                    url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/audio-psychology.mp3
                     durationSec: 72
                   spiritual: null
                   dreamBook: null
@@ -912,7 +913,7 @@ paths:
                     emotions:
                       - anxiety
                       - confusion
-                    thumbnailUrl: https://media.dreamer.app/dreams/example-1/image-v1-270.webp
+                    thumbnailUrl: https://media.example.com/dreams/example-1/image-v1-270.webp
                     symbols:
                       - stairs
                       - house
@@ -925,7 +926,7 @@ paths:
                     status: ready
                     emotions:
                       - joy
-                    thumbnailUrl: https://media.dreamer.app/dreams/example-2/image-v1-270.webp
+                    thumbnailUrl: https://media.example.com/dreams/example-2/image-v1-270.webp
                     symbols:
                       - flying
                       - lake
@@ -938,7 +939,7 @@ paths:
                     status: ready
                     emotions:
                       - anxiety
-                    thumbnailUrl: https://media.dreamer.app/dreams/example-3/image-v1-270.webp
+                    thumbnailUrl: https://media.example.com/dreams/example-3/image-v1-270.webp
                     symbols:
                       - exam
                       - stairs
@@ -951,7 +952,7 @@ paths:
                     status: ready
                     emotions:
                       - calm
-                    thumbnailUrl: https://media.dreamer.app/dreams/example-4/image-v1-270.webp
+                    thumbnailUrl: https://media.example.com/dreams/example-4/image-v1-270.webp
                     symbols:
                       - dog
                       - garden
@@ -964,7 +965,7 @@ paths:
                     status: ready
                     emotions:
                       - fear
-                    thumbnailUrl: https://media.dreamer.app/dreams/example-5/image-v1-270.webp
+                    thumbnailUrl: https://media.example.com/dreams/example-5/image-v1-270.webp
                     symbols:
                       - chase
                       - market
@@ -1071,16 +1072,16 @@ paths:
                   safetyFlag: false
                 image:
                   status: ready
-                  url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
-                  previewUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-540.webp
-                  thumbnailUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-270.webp
+                  url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
+                  previewUrl: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-540.webp
+                  thumbnailUrl: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-270.webp
                   width: 1080
                   height: 1920
                   version: 1
                 audio:
                   psychology:
                     status: ready
-                    url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/audio-psychology.mp3
+                    url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/audio-psychology.mp3
                     durationSec: 72
                   spiritual: null
                   dreamBook: null
@@ -1204,16 +1205,16 @@ paths:
                   safetyFlag: false
                 image:
                   status: ready
-                  url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
-                  previewUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-540.webp
-                  thumbnailUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-270.webp
+                  url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
+                  previewUrl: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-540.webp
+                  thumbnailUrl: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-270.webp
                   width: 1080
                   height: 1920
                   version: 1
                 audio:
                   psychology:
                     status: ready
-                    url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/audio-psychology.mp3
+                    url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/audio-psychology.mp3
                     durationSec: 72
                   spiritual: null
                   dreamBook: null
@@ -1665,16 +1666,16 @@ paths:
                   safetyFlag: false
                 image:
                   status: pending
-                  url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
-                  previewUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-540.webp
-                  thumbnailUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-270.webp
+                  url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
+                  previewUrl: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-540.webp
+                  thumbnailUrl: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-270.webp
                   width: 1080
                   height: 1920
                   version: 2
                 audio:
                   psychology:
                     status: ready
-                    url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/audio-psychology.mp3
+                    url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/audio-psychology.mp3
                     durationSec: 72
                   spiritual: null
                   dreamBook: null
@@ -1774,7 +1775,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ShareCard"
               example:
-                url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/share-card.png
+                url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/share-card.png
                 width: 1080
                 height: 1920
         "202":
@@ -1874,7 +1875,7 @@ paths:
               example:
                 lens: psychology
                 status: ready
-                url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/audio-psychology.mp3
+                url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/audio-psychology.mp3
                 durationSec: 72
                 wordTimings:
                   - word: Endless
@@ -1992,7 +1993,7 @@ paths:
               example:
                 lens: psychology
                 status: ready
-                url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/audio-psychology.mp3
+                url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/audio-psychology.mp3
                 durationSec: 72
                 wordTimings:
                   - word: Endless
@@ -2541,7 +2542,7 @@ paths:
                     title: Teeth falling out
                     meaning: Control and self-image
                     icon: person
-                    imageUrl: https://media.dreamer.app/library/teeth-falling-out.webp
+                    imageUrl: https://media.example.com/library/teeth-falling-out.webp
                     categories:
                       - popular
                       - fear
@@ -2549,7 +2550,7 @@ paths:
                     title: Falling
                     meaning: Losing your footing
                     icon: bird
-                    imageUrl: https://media.dreamer.app/library/falling.webp
+                    imageUrl: https://media.example.com/library/falling.webp
                     categories:
                       - popular
                       - fear
@@ -2557,7 +2558,7 @@ paths:
                     title: Your ex
                     meaning: Unfinished feelings
                     icon: heart
-                    imageUrl: https://media.dreamer.app/library/your-ex.webp
+                    imageUrl: https://media.example.com/library/your-ex.webp
                     categories:
                       - popular
                       - love
@@ -2566,7 +2567,7 @@ paths:
                     title: Being chased
                     meaning: Avoiding something
                     icon: person
-                    imageUrl: https://media.dreamer.app/library/being-chased.webp
+                    imageUrl: https://media.example.com/library/being-chased.webp
                     categories:
                       - popular
                       - fear
@@ -2639,7 +2640,7 @@ paths:
                 title: Teeth falling out
                 meaning: Control and self-image
                 icon: person
-                imageUrl: https://media.dreamer.app/library/teeth-falling-out.webp
+                imageUrl: https://media.example.com/library/teeth-falling-out.webp
                 categories:
                   - popular
                   - fear

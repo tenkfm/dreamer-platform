@@ -169,3 +169,21 @@ jobs:
           tags: dreamer-api:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # What a pull request does to the contract iOS builds against: no breaking
+  # change on /v1, and a changed contract carries a higher version. (That the
+  # file matches the code is checked in verify, contract:check.)
+  contract:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compare with the base branch
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git show "origin/${BASE_REF}:openapi.yaml" > /tmp/base-openapi.yaml
+          apps/api/scripts/contract-guard.sh /tmp/base-openapi.yaml openapi.yaml

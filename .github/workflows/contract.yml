@@ -1,0 +1,72 @@
+# Publishes the contract when it changes on main (BE-13.3): a GitHub release
+# `contract-v<version>` with openapi.yaml attached, and - once the iOS repo is
+# set up - a pull request with the file into it. The iOS team reviews and
+# merges that PR; nothing lands in their repo without it.
+#
+# Setup (Tony; names only): repository variables IOS_REPO (owner/dreamer-ios)
+# and IOS_CONTRACT_PATH (where the file lives there), secret IOS_REPO_TOKEN (a
+# fine-grained token: contents and pull requests, write, on that repo only).
+
+name: Contract
+
+on:
+  push:
+    branches: [main]
+    paths: [openapi.yaml]
+  workflow_dispatch:
+
+concurrency:
+  group: contract
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version
+        id: version
+        run: |
+          echo "version=$(sed -n 's/^  version: *//p' openapi.yaml | head -1)" >> "$GITHUB_OUTPUT"
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if gh release view "contract-v$VERSION" >/dev/null 2>&1; then
+            echo "contract-v$VERSION is already released"
+          else
+            gh release create "contract-v$VERSION" openapi.yaml \
+              --title "API contract $VERSION" \
+              --notes "openapi.yaml for the iOS app, from ${GITHUB_SHA::7}. Guide: docs/api.md."
+          fi
+
+      - name: Pull request into the iOS repo
+        if: vars.IOS_REPO != ''
+        env:
+          GH_TOKEN: ${{ secrets.IOS_REPO_TOKEN }}
+          IOS_REPO: ${{ vars.IOS_REPO }}
+          TARGET: ${{ vars.IOS_CONTRACT_PATH }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          branch="contract/v$VERSION"
+          if gh pr list --repo "$IOS_REPO" --head "$branch" --json number --jq '.[0].number' | grep -q .; then
+            echo "A pull request for $VERSION is already open"; exit 0
+          fi
+          gh repo clone "$IOS_REPO" ios -- --depth 1
+          cd ios
+          git checkout -b "$branch"
+          mkdir -p "$(dirname "$TARGET")"
+          cp ../openapi.yaml "$TARGET"
+          git add "$TARGET"
+          git -c user.name="dreamer-contract-bot" -c user.email="dreamer-contract-bot@users.noreply.github.com" \
+            commit -m "API contract $VERSION"
+          git push origin "$branch"
+          gh pr create --repo "$IOS_REPO" --head "$branch" \
+            --title "API contract $VERSION" \
+            --body "openapi.yaml $VERSION from the backend (release contract-v$VERSION). Guide: docs/api.md in the backend repo."
