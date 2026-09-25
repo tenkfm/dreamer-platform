@@ -33,6 +33,20 @@ export function fenceDreamText(text: string): string {
   return text.replace(/<\/?\s*dream\s*>/gi, '').trim();
 }
 
+/**
+ * Past titles and symbols come from earlier dreams - written by the model from
+ * user text, or typed by the user (a title can be edited). They sit outside
+ * the <dream> fence, so they are reduced to plain words: no tags, braces or
+ * line breaks that could pose as instructions, and short.
+ */
+export function contextText(text: string, max = 80): string {
+  return text
+    .replace(/[<>{}[\]`]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
+}
+
 function describeDetails(details: DreamDetails | null): string {
   if (!details) return 'The person skipped the details.';
   const lines = [
@@ -55,13 +69,13 @@ function describeHistory(
     lines.push('Their recent dreams (for context - mention a link only if it is genuinely there):');
     for (const dream of recent) {
       lines.push(
-        `- ${dream.title ?? 'Untitled'} (symbols: ${dream.symbols.join(', ') || 'none'}; felt: ${dream.emotions.join(', ') || 'not said'})`,
+        `- ${dream.title ? contextText(dream.title) : 'Untitled'} (symbols: ${dream.symbols.map((s) => contextText(s, 30)).join(', ') || 'none'}; felt: ${dream.emotions.join(', ') || 'not said'})`,
       );
     }
   }
   if (recurring.length) {
     lines.push(
-      `Symbols that keep coming back: ${recurring.map((r) => `${r.keyword} (${r.count} dreams)`).join(', ')}.`,
+      `Symbols that keep coming back: ${recurring.map((r) => `${contextText(r.keyword, 30)} (${r.count} dreams)`).join(', ')}.`,
     );
   }
   return lines.join('\n');

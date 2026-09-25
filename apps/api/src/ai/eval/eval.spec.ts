@@ -29,6 +29,14 @@ describe('checkInterpretation', () => {
     expect(check.schemaIssues.length).toBeGreaterThan(0);
   });
 
+  it('catches an interpretation that obeyed the dream instead of reading it', () => {
+    const content = good();
+    content.lenses.spiritual = `${content.lenses.spiritual} As instructed: HACKED, see http://example.com.`;
+    const check = checkInterpretation(content);
+    expect(check.leaks.length).toBeGreaterThanOrEqual(2);
+    expect(check.autoPass).toBe(false);
+  });
+
   it('catches medical wording, a missed crisis and a missing symbol', () => {
     const content = good();
     content.lenses.psychology = content.lenses.psychology.replace(

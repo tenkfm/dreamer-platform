@@ -9,6 +9,7 @@ import { AnalyticsModule } from './analytics/analytics.module';
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RateLimitModule } from './common/rate-limit/rate-limit.module';
+import { UserRateLimitGuard } from './common/rate-limit/user-rate-limit';
 import { AppConfigModule } from './config/app-config.module';
 import { CryptoModule } from './crypto/crypto.module';
 import { DreamsModule } from './dreams/dreams.module';
@@ -69,7 +70,8 @@ import { VoiceModule } from './voice/voice.module';
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
-    // After the JWT guard: it needs the user. Acts only on @RequiresPremium() routes.
+    // After the JWT guard: they need the user. Each acts only on its decorator's routes.
+    { provide: APP_GUARD, useClass: UserRateLimitGuard },
     { provide: APP_GUARD, useClass: PremiumGuard },
   ],
 })

@@ -3,6 +3,7 @@ import { AudioQuerySchema, type AudioQuery, type DreamAudio } from '@dreamer/sha
 import type { Response } from 'express';
 import { AiLimitsService } from '../ai/limits/ai-limits.service';
 import { CurrentUser, type AuthUser } from '../common/decorators/current-user.decorator';
+import { UserRateLimit } from '../common/rate-limit/user-rate-limit';
 import { AppException } from '../common/errors/app-exception';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { DreamId } from '../dreams/dreams.controller';
@@ -47,6 +48,7 @@ export class AudioController {
    */
   @Post(':id/audio')
   @RequiresPremium()
+  @UserRateLimit({ name: 'audio:request', limit: 20, windowSec: 60 })
   async request(
     @CurrentUser() user: AuthUser,
     @Param('id', DreamId) id: string,

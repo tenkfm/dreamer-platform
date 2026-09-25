@@ -25,6 +25,7 @@ import {
 import type { Response } from 'express';
 import { CurrentUser, type AuthUser } from '../common/decorators/current-user.decorator';
 import { AppException } from '../common/errors/app-exception';
+import { UserRateLimit } from '../common/rate-limit/user-rate-limit';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { DreamStreamService } from './dream-stream.service';
 import { DreamsService } from './dreams.service';
@@ -43,6 +44,7 @@ export class DreamsController {
 
   /** 201 when created, 200 when this clientId was already sent. */
   @Post()
+  @UserRateLimit({ name: 'dreams:create', limit: 10, windowSec: 60 })
   async create(
     @CurrentUser() user: AuthUser,
     @Body(new ZodValidationPipe(CreateDreamSchema)) body: CreateDream,
@@ -55,6 +57,7 @@ export class DreamsController {
 
   /** The journal: pages of 20, newest first; `emotion` and `q` narrow it. */
   @Get()
+  @UserRateLimit({ name: 'dreams:list', limit: 120, windowSec: 60 })
   list(
     @CurrentUser() user: AuthUser,
     @Query(new ZodValidationPipe(DreamListQuerySchema)) query: DreamListQuery,
@@ -68,6 +71,8 @@ export class DreamsController {
   }
 
   @Patch(':id')
+  // Notes save as the user types: generous, but not a firehose.
+  @UserRateLimit({ name: 'dreams:update', limit: 120, windowSec: 60 })
   update(
     @CurrentUser() user: AuthUser,
     @Param('id', DreamId) id: string,
@@ -101,6 +106,7 @@ export class DreamsController {
   }
 
   @Post(':id/retry')
+  @UserRateLimit({ name: 'dreams:retry', limit: 6, windowSec: 60 })
   @HttpCode(202)
   retry(
     @CurrentUser() user: AuthUser,

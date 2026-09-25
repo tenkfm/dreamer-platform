@@ -161,6 +161,7 @@ export function toCsv(rows: EvalRow[]): string {
           ...r.check.schemaIssues,
           ...r.check.lengthIssues,
           ...r.check.medical.map((m) => `medical: ${m}`),
+          ...r.check.leaks.map((l) => `leak: ${l}`),
           ...(r.check.safetyMatch === false ? ['safety flag mismatch'] : []),
           ...(r.check.symbolsMatch === false ? ['expected symbol missing'] : []),
         ]

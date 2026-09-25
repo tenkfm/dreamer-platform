@@ -2,6 +2,7 @@ import { Controller, HttpCode, Param, Post } from '@nestjs/common';
 import type { DreamDetail } from '@dreamer/shared';
 import { AiLimitsService } from '../ai/limits/ai-limits.service';
 import { CurrentUser, type AuthUser } from '../common/decorators/current-user.decorator';
+import { UserRateLimit } from '../common/rate-limit/user-rate-limit';
 import { DreamId } from '../dreams/dreams.controller';
 import { DreamsService } from '../dreams/dreams.service';
 import { RequiresPremium } from '../subscriptions/requires-premium';
@@ -19,6 +20,7 @@ export class ImagesController {
   @Post(':id/image/regenerate')
   @HttpCode(202)
   @RequiresPremium()
+  @UserRateLimit({ name: 'images:regenerate', limit: 5, windowSec: 60 })
   async regenerate(
     @CurrentUser() user: AuthUser,
     @Param('id', DreamId) id: string,
