@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { posthogAppHost } from '../analytics/posthog-host';
 import { AppConfigService } from '../config/app-config.service';
 
 /**
@@ -20,7 +21,7 @@ export class PostHogAdminClient {
 
   async deletePerson(distinctId: string): Promise<'done' | 'skipped'> {
     if (!this.configured) return 'skipped';
-    const base = `${this.config.get('POSTHOG_HOST').replace(/\/$/, '')}/api/projects/${this.config.get('POSTHOG_PROJECT_ID')}/persons`;
+    const base = `${posthogAppHost(this.config.get('POSTHOG_HOST'))}/api/projects/${this.config.get('POSTHOG_PROJECT_ID')}/persons`;
     const headers = { Authorization: `Bearer ${this.config.get('POSTHOG_PERSONAL_API_KEY')}` };
     const found = await fetch(`${base}/?distinct_id=${encodeURIComponent(distinctId)}`, {
       headers,

@@ -108,7 +108,21 @@ jobs:
       # The share card test renders with a real headless Chromium (playwright-core ships none).
       - name: Install Chromium for the share card
         run: pnpm --filter @dreamer/api exec playwright-core install --with-deps chromium
-      - run: pnpm test
+      - run: pnpm build:shared
+      - run: pnpm --filter @dreamer/shared test
+      - run: pnpm --filter @dreamer/web test
+      # With coverage: below the thresholds (vitest.config.ts) the job fails.
+      - run: pnpm --filter @dreamer/api test:coverage
+      - name: Coverage summary
+        if: always()
+        run: |
+          echo '### API coverage' >> "$GITHUB_STEP_SUMMARY"
+          node -e "const t=require('./apps/api/coverage/coverage-summary.json').total; for (const k of ['lines','statements','branches','functions']) console.log('- ' + k + ': ' + t[k].pct + '%')" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-coverage
+          path: apps/api/coverage/coverage-summary.json
 
       # Does it start? Unit tests assemble services by hand; only a real boot
       # proves Nest can build the whole graph.

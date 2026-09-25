@@ -30,7 +30,8 @@
     "ad-spend:import": "dotenv -e ../../.env -- node -r @swc-node/register scripts/import-ad-spend.ts",
     "posthog:dashboard": "dotenv -e ../../.env -- tsx scripts/posthog-dashboard.ts",
     "db:encrypt-dreams": "dotenv -e ../../.env -- node -r @swc-node/register scripts/encrypt-dreams.ts",
-    "db:record-access": "dotenv -e ../../.env -- tsx scripts/record-access.ts"
+    "db:record-access": "dotenv -e ../../.env -- tsx scripts/record-access.ts",
+    "test:coverage": "vitest run --coverage --coverage.reporter=text-summary --coverage.reporter=json-summary"
   },
   "dependencies": {
     "@adminjs/express": "^6.1.1",

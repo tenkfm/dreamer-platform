@@ -1,4 +1,5 @@
 import { GATE1_DASHBOARD } from '../src/analytics/gate1-dashboard';
+import { posthogAppHost } from '../src/analytics/posthog-host';
 
 /**
  * BE-09.4: the Gate 1 dashboard in PostHog.

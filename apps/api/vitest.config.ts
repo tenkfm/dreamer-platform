@@ -22,7 +22,16 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text-summary', 'text'],
       include: ['src/**/*.ts'],
-      exclude: ['src/main.ts', 'src/**/*.module.ts', 'src/**/*.spec.ts'],
+      exclude: ['src/main.ts', 'src/worker.ts', 'src/**/*.module.ts', 'src/**/*.spec.ts'],
+      // The build fails below these. The four modules a user's money and
+      // dreams go through are held to 80% each (BE-11.1).
+      thresholds: {
+        lines: 85,
+        'src/auth/**': { lines: 80 },
+        'src/dreams/**': { lines: 80 },
+        'src/subscriptions/**': { lines: 80 },
+        'src/interpretation/**': { lines: 80 },
+      },
     },
   },
 });
