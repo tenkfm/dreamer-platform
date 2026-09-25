@@ -25,6 +25,17 @@ what the contract cannot say: how the pieces behave together.
   (`contract-v<version>`) and a pull request into the iOS repo.
 - Enum values are the same strings as the iOS models (`psychology`, `dreamBook`, `anxiety`, ...).
 
+## Testing against staging
+
+- Sign in with Apple works on staging (bundle id `com.braincode.dreamer`); the email link needs
+  Resend, which is not connected yet.
+- Premium: the paywall is hard (a new account gets `402` on `POST /v1/dreams`). Until RevenueCat
+  sandbox is connected, send the backend your user id (`GET /v1/me` -> `id`) and it is granted
+  for 30 days.
+- Real models answer: interpretations in about 8 s, images take about a minute, voice-overs a
+  few seconds after the interpretation. Speech-to-text of recordings is not configured yet
+  (`503 PROVIDER_UNAVAILABLE`); push notifications are recorded but not sent.
+
 ## Authentication
 
 Two ways in, one session model.

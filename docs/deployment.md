@@ -51,6 +51,14 @@ SkillUnits_Projects); the Hetzner scheme below stays the plan for production.
 - Checked: `/health` with the database and Redis up, all 12 migrations applied, the worker
   consuming its 7 queues, `smoke:edge` 9 of 10 (AASA waits for `APPLE_TEAM_ID`).
 - `deploy.yml`'s staging job targets the Hetzner server and fails until that exists.
+- The library: `SEED_LIBRARY_ON_START=true` on `api` adds missing symbols after the migrations
+  (60 on the first start; the admin's edits are never overwritten).
+- Models: LLM `gemini-3-6-flash` through kie.ai's Gemini API, fallback `gemini-3.6-flash` on
+  Google AI Studio, images `grok-imagine/text-to-image`, voice ElevenLabs directly (Sarah).
+  `APP_ATTEST_ROOT_CA` holds Apple's App Attestation root (from apple.com, valid to 2045);
+  key registration also needs `APPLE_TEAM_ID`.
+- Premium for a test account until RevenueCat is connected:
+  `railway run -s api -e staging -- pnpm --filter @dreamer/api staging:grant-premium --user <id> [--days 30] [--revoke]`.
 
 ## The image and the stack (BE-12.1)
 
