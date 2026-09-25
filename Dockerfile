@@ -17,7 +17,9 @@ COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
 COPY apps/api/prisma apps/api/prisma
 # The API and what it depends on only - the web app's toolchain stays out.
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --filter @dreamer/api...
+# No BuildKit cache mount: Railway's builder refuses one without its own
+# per-service id prefix; the layer cache does the job.
+RUN pnpm install --frozen-lockfile --filter @dreamer/api...
 COPY tsconfig.base.json ./
 COPY packages/shared packages/shared
 COPY apps/api apps/api
@@ -25,7 +27,7 @@ RUN pnpm build:shared && pnpm --filter @dreamer/api build
 # AdminJS's frontend, bundled here rather than at every start.
 RUN cd apps/api && node scripts/bundle-admin.mjs
 # Production dependencies only, then the Prisma client again (the reinstall drops it).
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store rm -rf node_modules apps/api/node_modules packages/shared/node_modules \
+RUN rm -rf node_modules apps/api/node_modules packages/shared/node_modules \
   && pnpm install --frozen-lockfile --prod --filter @dreamer/api... \
   && pnpm --filter @dreamer/api exec prisma generate
 
