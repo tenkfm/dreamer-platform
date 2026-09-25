@@ -8,3 +8,6 @@ import type { ThrottlerModuleOptions } from '@nestjs/throttler';
 export const DEFAULT_THROTTLE: ThrottlerModuleOptions = {
   throttlers: [{ name: 'default', ttl: 60_000, limit: 120 }],
 };
+
+/** Sign-in endpoints: guessable, so a tighter budget per IP. */
+export const AUTH_THROTTLE = { default: { limit: 10, ttl: 60_000 } };

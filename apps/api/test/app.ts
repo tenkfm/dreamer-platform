@@ -13,8 +13,14 @@ export interface TestAppOptions {
   /** Provider overrides: `[[PrismaService, fake]]`. */
   overrides?: Array<[unknown, unknown]>;
   providers?: Provider[];
-  /** Keep the real Prisma and Redis (integration tests against the dev stack). */
+  /**
+   * Keep the real Prisma and Redis - the test database and Redis db 1 (see
+   * test/setup.ts). The queue stays a recorder either way: HTTP tests check
+   * what was enqueued, workers are tested on their own.
+   */
   real?: boolean;
+  /** The queue recorder to use (pass one to assert on it). */
+  queue?: ReturnType<typeof fakeQueue>;
 }
 
 /** Stand-ins for the two connections, so an HTTP-level test needs no infrastructure. */
@@ -59,14 +65,13 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<INest
     controllers: options.controllers ?? [NoopController],
     providers: options.providers ?? [],
   });
+  builder = builder.overrideProvider(QueueService).useValue(options.queue ?? fakeQueue());
   if (!options.real) {
     builder = builder
       .overrideProvider(PrismaService)
       .useValue(fakePrisma())
       .overrideProvider(RedisService)
-      .useValue(fakeRedis())
-      .overrideProvider(QueueService)
-      .useValue(fakeQueue());
+      .useValue(fakeRedis());
   }
   for (const [token, value] of options.overrides ?? []) {
     builder = builder.overrideProvider(token).useValue(value);

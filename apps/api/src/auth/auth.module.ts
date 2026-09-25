@@ -1,0 +1,31 @@
+import { Module } from '@nestjs/common';
+import { JwtModule } from '@nestjs/jwt';
+import { AppConfigService } from '../config/app-config.service';
+import { AccountsService } from './accounts.service';
+import { AppleAuthClient } from './apple/apple-auth.client';
+import { AppleIdentityVerifier, appleJwksProvider } from './apple/apple-identity.verifier';
+import { AuthController } from './auth.controller';
+import { TokenService } from './token.service';
+
+@Module({
+  imports: [
+    JwtModule.registerAsync({
+      inject: [AppConfigService],
+      useFactory: (config: AppConfigService) => ({
+        secret: config.get('JWT_SECRET'),
+        signOptions: { algorithm: 'HS256', issuer: 'dreamer-api' },
+        verifyOptions: { algorithms: ['HS256'], issuer: 'dreamer-api' },
+      }),
+    }),
+  ],
+  controllers: [AuthController],
+  providers: [
+    TokenService,
+    AccountsService,
+    AppleIdentityVerifier,
+    appleJwksProvider,
+    AppleAuthClient,
+  ],
+  exports: [TokenService, AccountsService, AppleAuthClient],
+})
+export class AuthModule {}

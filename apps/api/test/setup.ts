@@ -1,12 +1,30 @@
+import { testDatabaseUrl } from './database';
+
 /*
-  Tests run with NODE_ENV=test and a known, throwaway configuration. Values in
-  the environment win (CI provides its own URLs); loggers stay silent unless a
-  test opts in, so a failing assertion is not buried under request logs.
+  Tests run with NODE_ENV=test and a throwaway configuration of their own:
+  the test database (dreamer_test, direct connection), Redis database 1 (the
+  dev app uses 0) and silent logs. Values already in the environment win for
+  the infrastructure URLs (CI provides its own services).
 */
 process.env.NODE_ENV = 'test';
 process.env.LOG_LEVEL ??= 'silent';
 process.env.JWT_SECRET ??= 'test-secret-that-is-long-enough-to-pass';
-process.env.DATABASE_URL ??= 'postgresql://dreamer:dreamer@localhost:57433/dreamer?pgbouncer=true';
-process.env.REDIS_URL ??= 'redis://localhost:57379';
 process.env.RUN_WORKERS ??= 'false';
 process.env.DIRECT_URL ??= 'postgresql://dreamer:dreamer@localhost:57432/dreamer';
+process.env.REDIS_URL = `${(process.env.REDIS_URL ?? 'redis://localhost:57379').replace(/\/\d+$/, '')}/1`;
+process.env.DATABASE_URL = testDatabaseUrl();
+// Provider keys are never used by tests, even if a developer's .env has them.
+for (const key of [
+  'KIE_API_KEY',
+  'RESEND_API_KEY',
+  'REVENUECAT_SECRET_API_KEY',
+  'POSTHOG_KEY',
+  'GOOGLE_AI_STUDIO_API_KEY',
+  'ELEVENLABS_API_KEY',
+  'R2_ACCESS_KEY_ID',
+  'APNS_PRIVATE_KEY',
+  'APPLE_SIWA_PRIVATE_KEY',
+  'ALERTS_TELEGRAM_BOT_TOKEN',
+]) {
+  process.env[key] = '';
+}
