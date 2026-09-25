@@ -1,0 +1,86 @@
+# Push to main is a release (Creogen's rule): CI runs again on the merged
+# commit, staging follows by itself, and production waits for a person.
+#
+# GitHub setup (Tony; names only - values live in GitHub, never in the repo):
+#   environment "staging"     secrets DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS; variables DEPLOY_HOST, API_URL
+#   environment "production"  the same names, plus required reviewers: Tony.
+#                             That approval is the "yes" a production deploy needs.
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Where to deploy the selected commit
+        type: choice
+        options: [staging, production]
+        default: staging
+      services:
+        description: What to replace
+        type: choice
+        options: [all, api, worker]
+        default: all
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  staging:
+    needs: ci
+    if: github.event_name == 'push' || github.event.inputs.stage == 'staging'
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: ${{ vars.API_URL }}
+    # One deploy per stage at a time - push and manual runs alike - and a
+    # running one is never cancelled halfway.
+    concurrency: { group: deploy-staging, cancel-in-progress: false }
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ssh-setup
+        with:
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      - name: Deploy
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          SERVICES: ${{ github.event.inputs.services || 'all' }}
+        run: deploy/deploy.sh staging "--$SERVICES"
+      - name: Smoke - /health from outside
+        run: curl -fsS --retry 5 --retry-delay 3 "${{ vars.API_URL }}/health"
+
+  production:
+    needs: [ci, staging]
+    # After a staging deploy of the same commit, or chosen by hand; in both
+    # cases the environment holds the job until a reviewer approves it.
+    if: >-
+      always() && needs.ci.result == 'success' &&
+      (github.event_name == 'push' && needs.staging.result == 'success' ||
+       github.event.inputs.stage == 'production')
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.API_URL }}
+    concurrency: { group: deploy-production, cancel-in-progress: false }
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ssh-setup
+        with:
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      - name: Deploy
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          SERVICES: ${{ github.event.inputs.services || 'all' }}
+        # --confirm-prod: the environment's approval has already been given.
+        run: deploy/deploy.sh prod --confirm-prod "--$SERVICES"
+      - name: Smoke - /health from outside
+        run: curl -fsS --retry 5 --retry-delay 3 "${{ vars.API_URL }}/health"

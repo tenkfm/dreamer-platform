@@ -1,0 +1,20 @@
+name: SSH to the server
+description: The deploy key and the pinned host key, for deploy/deploy.sh
+inputs:
+  key:
+    description: Private key of dreamer-deploy
+    required: true
+  known-hosts:
+    description: The server's host key line(s) - pinned, never ssh-keyscan at deploy time
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        KEY: ${{ inputs.key }}
+        KNOWN_HOSTS: ${{ inputs.known-hosts }}
+      run: |
+        install -d -m 700 ~/.ssh
+        printf '%s\n' "$KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+        printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts

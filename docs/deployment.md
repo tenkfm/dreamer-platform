@@ -110,6 +110,69 @@ iOS app's entitlement: `applinks:api.<domain>` (and `applinks:staging-api.<domai
 staging build). Check after DNS: `curl -sI https://api.<domain>/.well-known/apple-app-site-association`
 -> 200, `application/json`; and `https://app-site-association.cdn-apple.com/a/v1/api.<domain>`.
 
+## Deploying (BE-12.3)
+
+```bash
+DEPLOY_HOST=<server> deploy/deploy.sh staging            # api and worker
+DEPLOY_HOST=<server> deploy/deploy.sh staging --api      # only the API (or --worker)
+DEPLOY_HOST=<server> deploy/deploy.sh prod --confirm-prod  # only after Tony's explicit yes
+```
+
+`deploy/deploy.sh` (laptop or CI) refuses a dirty tree - the image is tagged with the commit - then
+rsyncs the tree (`.gitignore` as the filter: no `.env`, `node_modules` or build output) to
+`/srv/dreamer/<stage>/src` as `dreamer-deploy`, and runs `deploy/remote-deploy.sh` there:
+
+1. `check-env.sh` on `/srv/dreamer/<stage>/.env` (mode 600, required names);
+2. `docker build -t dreamer-api:<sha>` - the running containers are untouched meanwhile;
+3. Postgres, PgBouncer, Redis up (no-ops when running);
+4. `dreamer-migrate` once - **a failed migration ends the deploy, nothing is restarted**;
+5. the chosen services replaced (`up -d --no-deps`);
+6. health: the API's `/health` (database and Redis up) within 90 s; the worker still running,
+   without restarts, 20 s after the start;
+7. on failure the previous image (`current-tag`) comes back and the deploy exits 1; on success
+   `current-tag` and `deploys.log` are updated and old `dreamer-api` images pruned (the running
+   one, the previous one and two more stay).
+
+A lock (`flock`) keeps two deploys of one stage apart on the server; GitHub runs one deploy per
+stage at a time.
+
+Checked locally (2026-09-25) with a scratch `/srv` and stage `localtest`: first deploy 120 s
+(cold build cache), a redeploy 36 s; a release whose API does not start rolled back to the
+previous image in 7 s after the 30 s health window; a failing migration exited 1 with the API and
+worker still on the previous image.
+
+### Migrations and rollbacks
+
+A rollback swaps the image only; the database keeps the new schema. So every migration must work
+with the release before it: add columns and tables first, stop using them in one release, drop
+them in a later one. A failed migration stays recorded in `_prisma_migrations` and blocks the next
+deploy (P3009) until it is fixed and marked:
+
+```bash
+cd /srv/dreamer/<stage>/src
+STAGE=<stage> DREAMER_ENV_FILE=../.env IMAGE_TAG=$(cat ../current-tag) \
+  docker compose -p dreamer-<stage> -f docker-compose.prod.yml run --rm --no-deps dreamer-migrate \
+  node node_modules/prisma/build/index.js migrate resolve --rolled-back <migration name>
+```
+
+(checked the same way: after `resolve --rolled-back`, the next deploy applied cleanly).
+
+### The deploy user
+
+`deploy/setup-server.sh <public key>` - once, as root, by Tony: `dreamer-deploy` with no password
+and no sudo, SSH key only, in the `docker` group (root-equivalent on the host - the same trade as
+Creogen's deploy user, so the private key lives only in GitHub's environment secrets), and
+`/srv/dreamer/{staging,prod}/{src,backups}` plus an empty `.env` (mode 600).
+
+### GitHub Actions
+
+`.github/workflows/deploy.yml`: on push to `main`, CI (`ci.yml` through `workflow_call`) runs on
+the merged commit, then **staging** deploys by itself and `/health` is checked from outside; then
+**production** waits on the `production` environment's required reviewer (Tony) - that approval is
+the yes a prod deploy needs. `workflow_dispatch` redeploys a commit to either stage, all or one
+service. Per environment: secrets `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS` (pinned host key, no
+`ssh-keyscan` at deploy time), variables `DEPLOY_HOST`, `API_URL`. The workflow passes actionlint.
+
 ## Load test (BE-11.3)
 
 ### How to run
