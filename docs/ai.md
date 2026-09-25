@@ -188,3 +188,29 @@ Over a limit: `429 RATE_LIMITED`, a `Retry-After` header and
 (user id, limit - no content) and sent as `limit_reached`. Counters live in Redis
 (`rl:ai:<limit>:<userId>:<local day>`) and expire at the local midnight. A replayed
 `POST /v1/dreams` (same `clientId`) and a retry of a failed interpretation never count.
+
+## kie.ai tasks: images and voice (BE-04.1)
+
+Images and voice-overs are asynchronous kie.ai jobs, all through one client
+(`src/ai/kie`): `POST /api/v1/jobs/createTask` with the model from env (`KIE_IMAGE_MODEL`,
+`KIE_TTS_MODEL`), then `GET /api/v1/jobs/recordInfo` for the state (`waiting` / `queuing` /
+`generating` -> pending, `success`, `fail`) and `resultJson.resultUrls`.
+
+Every task is a row in `kie_tasks` and finishes exactly once, by whichever comes first:
+
+- **Callback** - `POST /v1/webhooks/kie?secret=<KIE_CALLBACK_SECRET>`; the API adds the secret
+  to `KIE_CALLBACK_URL` (the full public URL of the endpoint; locally a tunnel, or leave it
+  empty for polling only). The callback only queues a check: the result is always read back
+  from kie.ai, so a forged callback cannot inject a file.
+- **Polling** - a `kie-poll` job in the kind's queue (`dream-image`, `tts`): first after
+  `KIE_POLL_AFTER_SEC` (at once without a callback URL), then every `KIE_POLL_EVERY_SEC`. A task
+  unfinished after `KIE_TASK_TIMEOUT_SEC` is failed (`timeout`).
+
+A Redis lock per task and the `pending` state make finishing idempotent: a repeated callback
+or a late poll changes nothing. The handler of the kind (image, voice) runs first; if it
+throws (the download failed), the task stays pending and the next check retries. Finishing
+records one `ai_usage` row (kind `image` / `tts`, cost from `AI_PRICES.perCall[model]`),
+successful or not - a failed generation is billed too.
+
+Result files are downloaded only over https, at most 25 MB, and copied to R2 - kie.ai's URLs
+are short-lived. Without `KIE_API_KEY` a mock finishes tasks at once with local pastel images.

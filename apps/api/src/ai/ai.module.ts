@@ -3,6 +3,9 @@ import { AppConfigService } from '../config/app-config.service';
 import { AiCostService } from './ai-cost.service';
 import { AiUsageService } from './ai-usage.service';
 import { AiLimitsService } from './limits/ai-limits.service';
+import { KieCallbackController } from './kie/kie-callback.controller';
+import { KieTasksService } from './kie/kie-tasks.service';
+import { HttpKieClient, KIE_CLIENT, MockKieClient, type KieClient } from './kie/kie.client';
 import { LLM_PROVIDERS, LlmService } from './llm/llm.service';
 import type { LlmProvider } from './llm/llm.types';
 import { MockLlmProvider } from './llm/mock.provider';
@@ -66,9 +69,19 @@ export function llmProviders(config: AppConfigService): LlmProvider[] {
   return providers;
 }
 
+/** kie.ai jobs client; the mock (local gradients) without a key. */
+export function kieClient(config: AppConfigService): KieClient {
+  if (!config.warnIfMissing('kie.ai tasks (images, voice)', 'KIE_API_KEY'))
+    return new MockKieClient();
+  return new HttpKieClient(config.get('KIE_BASE_URL'), config.get('KIE_API_KEY'));
+}
+
 @Global()
 @Module({
+  controllers: [KieCallbackController],
   providers: [
+    KieTasksService,
+    { provide: KIE_CLIENT, inject: [AppConfigService], useFactory: kieClient },
     AiUsageService,
     AiCostService,
     AiLimitsService,
@@ -76,6 +89,14 @@ export function llmProviders(config: AppConfigService): LlmProvider[] {
     PromptService,
     { provide: LLM_PROVIDERS, inject: [AppConfigService], useFactory: llmProviders },
   ],
-  exports: [AiUsageService, AiCostService, AiLimitsService, LlmService, PromptService],
+  exports: [
+    AiUsageService,
+    AiCostService,
+    AiLimitsService,
+    LlmService,
+    PromptService,
+    KieTasksService,
+    KIE_CLIENT,
+  ],
 })
 export class AiModule {}

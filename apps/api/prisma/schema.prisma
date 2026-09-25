@@ -131,6 +131,7 @@ model User {
   devices          DeviceToken[]
   aiUsage          AiUsage[]
   revenueCatEvents RevenueCatEvent[]
+  kieTasks         KieTask[]
 
   @@map("users")
 }
@@ -240,6 +241,7 @@ model Dream {
   images         DreamImage[]
   audio          DreamAudio[]
   aiUsage        AiUsage[]
+  kieTasks       KieTask[]
 
   @@unique([userId, clientId])
   @@index([userId, createdAt(sort: Desc)])
@@ -407,6 +409,36 @@ model DeviceToken {
 
   @@index([userId])
   @@map("device_tokens")
+}
+
+// ---------- kie.ai tasks ----------
+
+/// One asynchronous generation at kie.ai (image, voice-over). Finished exactly
+/// once - by the callback or by polling, whichever comes first - which is where
+/// its cost is recorded.
+model KieTask {
+  /// kie.ai task id.
+  id         String    @id
+  /// image | tts | video - picks the handler of the result.
+  kind       String
+  model      String
+  userId     String?   @db.Uuid
+  dreamId    String?   @db.Uuid
+  /// pending | success | fail
+  state      String    @default("pending")
+  failCode   String?
+  failMsg    String?
+  /// Result URLs at kie.ai (short-lived; the file itself is copied to R2).
+  resultUrls String[]
+  pollCount  Int       @default(0)
+  createdAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  user  User?  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dream Dream? @relation(fields: [dreamId], references: [id], onDelete: Cascade)
+
+  @@index([state, createdAt])
+  @@map("kie_tasks")
 }
 
 // ---------- AI cost ----------

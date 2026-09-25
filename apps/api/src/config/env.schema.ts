@@ -94,6 +94,11 @@ export const envSchema = z
     KIE_VIDEO_MODEL: optional,
     KIE_CALLBACK_URL: optional,
     KIE_CALLBACK_SECRET: optional,
+    /** Polling fallback: first check after this long without a callback, then every KIE_POLL_EVERY_SEC. */
+    KIE_POLL_AFTER_SEC: positiveInt(15),
+    KIE_POLL_EVERY_SEC: positiveInt(5),
+    /** A task still unfinished after this is failed. */
+    KIE_TASK_TIMEOUT_SEC: positiveInt(180),
     /** kie.ai has no response_format for Gemini: `tools` (tool calling) or `json` (JSON in the prompt + zod). */
     KIE_LLM_STRUCTURED: z.enum(['tools', 'json']).default('tools'),
     GOOGLE_AI_STUDIO_API_KEY: optional,

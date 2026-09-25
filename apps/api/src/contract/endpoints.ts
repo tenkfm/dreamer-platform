@@ -3,6 +3,8 @@ import {
   RateLimitDetailsSchema,
   RevenueCatWebhookResultSchema,
   RevenueCatWebhookSchema,
+  KieCallbackSchema,
+  KieCallbackResultSchema,
   ApiErrorCodeSchema,
   DreamStatusSchema,
   EmotionSchema,
@@ -124,6 +126,8 @@ export const SCHEMAS = {
   RateLimitDetails: RateLimitDetailsSchema,
   RevenueCatWebhook: RevenueCatWebhookSchema,
   RevenueCatWebhookResult: RevenueCatWebhookResultSchema,
+  KieCallback: KieCallbackSchema,
+  KieCallbackResult: KieCallbackResultSchema,
   AppleSignIn: AppleSignInSchema,
   EmailSignInRequest: EmailSignInRequestSchema,
   EmailSignInVerify: EmailSignInVerifySchema,
@@ -167,6 +171,7 @@ export const REQUEST_SCHEMAS = new Set<keyof typeof SCHEMAS>([
   'UnregisterDevice',
   'RecordingUploadRequest',
   'RevenueCatWebhook',
+  'KieCallback',
 ]);
 
 const IdParams = z.object({ id: z.uuid() });
@@ -672,8 +677,16 @@ export const ENDPOINTS: Endpoint[] = [
     operationId: 'kieCallback',
     tag: 'Webhooks',
     summary: 'kie.ai task callbacks (images, voice)',
+    description:
+      'Called by kie.ai when a task ends; the secret is in the query (added to KIE_CALLBACK_URL by the API). Only `data.taskId` is read - the result is fetched from kie.ai, never taken from the body. A repeated callback changes nothing; an unknown task answers `accepted: false`.',
     auth: 'kie',
-    responses: { 200: { description: 'Accepted' } },
+    body: 'KieCallback',
+    bodyExample: {
+      code: 200,
+      msg: 'Playground task completed successfully.',
+      data: { taskId: 'e989621f54392584b05867f87b160672', state: 'success' },
+    },
+    responses: { 200: ok('KieCallbackResult', { accepted: true }, 'Accepted') },
     errors: ['AUTH_REQUIRED'],
   },
 ];

@@ -2837,11 +2837,40 @@ paths:
       tags:
         - Webhooks
       summary: kie.ai task callbacks (images, voice)
+      description: "Called by kie.ai when a task ends; the secret is in the query (added to KIE_CALLBACK_URL by the API). Only `data.taskId` is read - the result is fetched from kie.ai, never taken from the body. A repeated callback changes nothing; an unknown task answers `accepted: false`."
       security:
         - kieCallback: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KieCallback"
+            example:
+              code: 200
+              msg: Playground task completed successfully.
+              data:
+                taskId: e989621f54392584b05867f87b160672
+                state: success
       responses:
         "200":
           description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KieCallbackResult"
+              example:
+                accepted: true
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
         "401":
           description: "Error: AUTH_REQUIRED"
           content:
@@ -3476,6 +3505,34 @@ components:
         - version
         - uptimeSec
         - services
+      additionalProperties: false
+    KieCallback:
+      type: object
+      properties:
+        code:
+          type: number
+        msg:
+          type: string
+        data:
+          type: object
+          properties:
+            taskId:
+              type: string
+              minLength: 1
+              maxLength: 200
+          required:
+            - taskId
+          additionalProperties: {}
+      required:
+        - data
+      additionalProperties: {}
+    KieCallbackResult:
+      type: object
+      properties:
+        accepted:
+          type: boolean
+      required:
+        - accepted
       additionalProperties: false
     Lens:
       type: string
