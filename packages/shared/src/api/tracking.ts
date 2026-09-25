@@ -201,6 +201,12 @@ export const TRACKING_PLAN = {
       usedFallback: z.boolean(),
     }),
   ),
+  audio_failed: event(
+    'server',
+    ['posthog'],
+    'A lens voice-over failed on both providers; the app reads it with the system voice.',
+    z.object({ lens: LensSchema, reason: z.string().max(60) }),
+  ),
   interpretation_viewed: event(
     'client',
     ['posthog'],

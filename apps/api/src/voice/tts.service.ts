@@ -52,6 +52,11 @@ export class TtsService {
     );
   }
 
+  /** The model of the direct fallback (for its price). */
+  get directModel(): string {
+    return this.elevenLabs.model;
+  }
+
   get fallbackAvailable(): boolean {
     return this.elevenLabs.configured;
   }
