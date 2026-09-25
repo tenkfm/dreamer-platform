@@ -33,7 +33,7 @@ const RECURRING_WINDOW_DAYS = 30;
 export interface FollowUpJobs {
   image: { dreamId: string };
   tts: { dreamId: string; lens: Lens };
-  push: { userId: string; dreamId: string; type: 'interpretation_ready' };
+  push: { userId: string; dreamId: string; type: 'interpretation_ready' | 'image_ready' };
 }
 
 /**

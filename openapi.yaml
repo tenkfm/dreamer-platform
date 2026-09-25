@@ -699,9 +699,10 @@ paths:
                 image:
                   status: ready
                   url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
-                  thumbnailUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-thumb.webp
-                  width: 1024
-                  height: 1536
+                  previewUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-540.webp
+                  thumbnailUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-270.webp
+                  width: 1080
+                  height: 1920
                   version: 1
                 audio:
                   psychology:
@@ -860,7 +861,7 @@ paths:
                     emotions:
                       - anxiety
                       - confusion
-                    thumbnailUrl: https://media.dreamer.app/dreams/example-1-thumb.webp
+                    thumbnailUrl: https://media.dreamer.app/dreams/example-1/image-v1-270.webp
                     symbols:
                       - stairs
                       - house
@@ -872,7 +873,7 @@ paths:
                     status: ready
                     emotions:
                       - joy
-                    thumbnailUrl: https://media.dreamer.app/dreams/example-2-thumb.webp
+                    thumbnailUrl: https://media.dreamer.app/dreams/example-2/image-v1-270.webp
                     symbols:
                       - flying
                       - lake
@@ -884,7 +885,7 @@ paths:
                     status: ready
                     emotions:
                       - anxiety
-                    thumbnailUrl: https://media.dreamer.app/dreams/example-3-thumb.webp
+                    thumbnailUrl: https://media.dreamer.app/dreams/example-3/image-v1-270.webp
                     symbols:
                       - exam
                       - stairs
@@ -896,7 +897,7 @@ paths:
                     status: ready
                     emotions:
                       - calm
-                    thumbnailUrl: https://media.dreamer.app/dreams/example-4-thumb.webp
+                    thumbnailUrl: https://media.dreamer.app/dreams/example-4/image-v1-270.webp
                     symbols:
                       - dog
                       - garden
@@ -908,7 +909,7 @@ paths:
                     status: ready
                     emotions:
                       - fear
-                    thumbnailUrl: https://media.dreamer.app/dreams/example-5-thumb.webp
+                    thumbnailUrl: https://media.dreamer.app/dreams/example-5/image-v1-270.webp
                     symbols:
                       - chase
                       - market
@@ -1015,9 +1016,10 @@ paths:
                 image:
                   status: ready
                   url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
-                  thumbnailUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-thumb.webp
-                  width: 1024
-                  height: 1536
+                  previewUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-540.webp
+                  thumbnailUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-270.webp
+                  width: 1080
+                  height: 1920
                   version: 1
                 audio:
                   psychology:
@@ -1146,9 +1148,10 @@ paths:
                 image:
                   status: ready
                   url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
-                  thumbnailUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-thumb.webp
-                  width: 1024
-                  height: 1536
+                  previewUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-540.webp
+                  thumbnailUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-270.webp
+                  width: 1080
+                  height: 1920
                   version: 1
                 audio:
                   psychology:
@@ -1592,9 +1595,10 @@ paths:
                 image:
                   status: pending
                   url: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
-                  thumbnailUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-thumb.webp
-                  width: 1024
-                  height: 1536
+                  previewUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-540.webp
+                  thumbnailUrl: https://media.dreamer.app/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1-270.webp
+                  width: 1080
+                  height: 1920
                   version: 2
                 audio:
                   psychology:
@@ -3198,6 +3202,11 @@ components:
                     - type: string
                       format: uri
                     - type: "null"
+                previewUrl:
+                  anyOf:
+                    - type: string
+                      format: uri
+                    - type: "null"
                 thumbnailUrl:
                   anyOf:
                     - type: string
@@ -3222,6 +3231,7 @@ components:
               required:
                 - status
                 - url
+                - previewUrl
                 - thumbnailUrl
                 - width
                 - height

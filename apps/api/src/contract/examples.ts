@@ -111,9 +111,10 @@ export const examples = {
     image: {
       status: 'ready',
       url: `${MEDIA}/dreams/${DREAM_ID}/image-v1.webp`,
-      thumbnailUrl: `${MEDIA}/dreams/${DREAM_ID}/image-v1-thumb.webp`,
-      width: 1024,
-      height: 1536,
+      previewUrl: `${MEDIA}/dreams/${DREAM_ID}/image-v1-540.webp`,
+      thumbnailUrl: `${MEDIA}/dreams/${DREAM_ID}/image-v1-270.webp`,
+      width: 1080,
+      height: 1920,
       version: 1,
     },
     audio: {
@@ -173,7 +174,7 @@ export const examples = {
       title: title as string,
       status: 'ready' as const,
       emotions: emotions as DreamList['items'][number]['emotions'],
-      thumbnailUrl: `${MEDIA}/dreams/example-${i + 1}-thumb.webp`,
+      thumbnailUrl: `${MEDIA}/dreams/example-${i + 1}/image-v1-270.webp`,
       symbols: symbols as string[],
     })),
     nextCursor: null,

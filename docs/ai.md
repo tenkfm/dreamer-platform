@@ -214,3 +214,27 @@ successful or not - a failed generation is billed too.
 
 Result files are downloaded only over https, at most 25 MB, and copied to R2 - kie.ai's URLs
 are short-lived. Without `KIE_API_KEY` a mock finishes tasks at once with local pastel images.
+
+## Dream image (BE-04.2)
+
+After a ready interpretation (not for a safety-flagged dream) the worker queues
+`dream-image/generate`:
+
+1. The scene is the interpretation's `imagePrompt`; `src/images/image-style.ts` wraps it in the
+   brand style (pastel morning sky, airy, soft light, vertical 9:16) and a negative list (text,
+   letters, watermarks, real-person likeness, violence, nudity) - in the prompt, and as
+   `negative_prompt` for models that take one. `imageInput()` maps the format field per model
+   family (`image_size` for nano-banana / seedream, `aspect_ratio` otherwise) - check it against
+   the chosen `KIE_IMAGE_MODEL`'s page on kie.ai.
+2. A `dream_images` row (version 1, pending) and a kie.ai task (see above).
+3. When the task finishes: the file is downloaded, turned into WebP at three widths and put in
+   R2 under the user's prefix: `image-v<n>.webp` (1080), `-540` (cards), `-270` (journal rows).
+   The row becomes ready with the size; `image_ready` goes to analytics and a `push/image_ready`
+   job is queued (BE-08).
+4. The app reads `image { status, url, previewUrl, thumbnailUrl, width, height, version }` in
+   the dream (`GET /v1/dreams/:id`), polling while it is `pending`. URLs are the R2 public media
+   domain (`R2_PUBLIC_BASE_URL`) or signed (`R2_SIGNED_URL_TTL_SECONDS`).
+
+The two newest ready versions are kept (the current one and the one before a regeneration);
+older files and rows are deleted. A failed generation leaves the version `failed` and sends
+`image_failed`.

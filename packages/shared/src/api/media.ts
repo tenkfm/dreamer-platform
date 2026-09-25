@@ -4,11 +4,15 @@ import { LensSchema, MediaStatusSchema } from './enums';
 /** The dream image as the app shows it. `url` appears once status is ready. */
 export const DreamImageSchema = z.object({
   status: MediaStatusSchema,
+  /** Full size, 1080 wide (9:16). */
   url: z.string().url().nullable(),
+  /** 540 wide - cards (Home, the interpretation header). */
+  previewUrl: z.string().url().nullable(),
+  /** 270 wide - journal rows. */
   thumbnailUrl: z.string().url().nullable(),
   width: z.number().int().positive().nullable(),
   height: z.number().int().positive().nullable(),
-  /** Regenerations used today / allowed (BE-04.3). */
+  /** The newest generation (1, then +1 per regeneration). */
   version: z.number().int().min(1),
 });
 export type DreamImage = z.infer<typeof DreamImageSchema>;

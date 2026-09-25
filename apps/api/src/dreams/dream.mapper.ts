@@ -16,6 +16,8 @@ import {
   type DreamListItem,
 } from '@dreamer/shared';
 import { z } from 'zod';
+import { IMAGE_WIDTHS } from '../images/image-style';
+import { storageKeys } from '../storage/object-storage';
 
 export type DreamWithRelations = Dream & {
   interpretation: InterpretationRow | null;
@@ -44,7 +46,8 @@ type UrlOf = (key: string) => Promise<string>;
 async function image(rows: ImageRow[], urlOf: UrlOf): Promise<DreamImage | null> {
   const shown = rows.find((row) => row.status === 'ready') ?? rows[0];
   if (!shown) return null;
-  const url = shown.status === 'ready' && shown.r2Key ? await urlOf(shown.r2Key) : null;
+  const key = shown.status === 'ready' ? shown.r2Key : null;
+  const url = key ? await urlOf(key) : null;
   const latest = rows[0]!;
   return {
     status:
@@ -52,7 +55,8 @@ async function image(rows: ImageRow[], urlOf: UrlOf): Promise<DreamImage | null>
         ? 'pending'
         : shown.status,
     url,
-    thumbnailUrl: url,
+    previewUrl: key ? await urlOf(storageKeys.imageVariant(key, IMAGE_WIDTHS.preview)) : null,
+    thumbnailUrl: key ? await urlOf(storageKeys.imageVariant(key, IMAGE_WIDTHS.thumbnail)) : null,
     width: shown.width,
     height: shown.height,
     version: latest.version,
@@ -146,7 +150,9 @@ export async function toDreamListItem(
     title: dream.title,
     status: dream.status,
     emotions: dream.emotions,
-    thumbnailUrl: ready?.r2Key ? await urlOf(ready.r2Key) : null,
+    thumbnailUrl: ready?.r2Key
+      ? await urlOf(storageKeys.imageVariant(ready.r2Key, IMAGE_WIDTHS.thumbnail))
+      : null,
     symbols: dream.symbols.map((s) => s.name),
   };
 }

@@ -17,6 +17,7 @@ process.env.DATABASE_URL = testDatabaseUrl();
 process.env.REVENUECAT_WEBHOOK_AUTH = 'Bearer test-revenuecat-webhook';
 process.env.KIE_CALLBACK_URL = 'https://api.dreamer.test/v1/webhooks/kie';
 process.env.KIE_CALLBACK_SECRET = 'test-kie-callback-secret';
+process.env.KIE_IMAGE_MODEL = 'google/nano-banana';
 // Provider keys are never used by tests, even if a developer's .env has them.
 for (const key of [
   'KIE_API_KEY',

@@ -23,6 +23,8 @@ export const storageKeys = {
   dreamPrefix: (userId: string, dreamId: string) => `users/${userId}/dreams/${dreamId}/`,
   dreamImage: (userId: string, dreamId: string, version: number, ext = 'webp') =>
     `users/${userId}/dreams/${dreamId}/image-v${version}.${ext}`,
+  /** A smaller copy of an image, next to it: image-v1.webp -> image-v1-540.webp. */
+  imageVariant: (key: string, width: number) => key.replace(/(\.\w+)$/, `-${width}$1`),
   dreamAudio: (userId: string, dreamId: string, lens: string, textHash: string) =>
     `users/${userId}/dreams/${dreamId}/audio-${lens}-${textHash.slice(0, 12)}.mp3`,
   shareCard: (userId: string, dreamId: string, version: number) =>
