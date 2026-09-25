@@ -148,3 +148,6 @@ async function main(): Promise<void> {
 }
 
 void main();
+
+// A module, not a global script: its main() must not meet another script's.
+export {};

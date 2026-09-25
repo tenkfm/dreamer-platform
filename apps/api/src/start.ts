@@ -7,7 +7,8 @@ import { spawnSync } from 'node:child_process';
  *
  *   SERVICE_ROLE=worker       -> the worker (dist/worker.js)
  *   SERVICE_ROLE=api (or unset) -> the API; with MIGRATE_ON_START=true it applies
- *                                the migrations first and does not start if they fail
+ *                                the migrations first and does not start if they fail;
+ *                                with SEED_LIBRARY_ON_START=true it adds missing library symbols
  *
  * Only one service may migrate on start (the API): two at once would race.
  */
@@ -23,9 +24,21 @@ function migrate(): void {
   }
 }
 
+/**
+ * Creates the library symbols that are missing (never overwrites the admin's
+ * edits). A failure is logged, not fatal: the API is useful without it.
+ */
+function seedLibrary(): void {
+  const result = spawnSync(process.execPath, [`${__dirname}/cli/seed-library.js`], {
+    stdio: 'inherit',
+  });
+  if (result.status !== 0) console.error('Library seed failed - starting the API anyway');
+}
+
 if (process.env.SERVICE_ROLE === 'worker') {
   void import('./worker');
 } else {
   if (process.env.MIGRATE_ON_START === 'true') migrate();
+  if (process.env.SEED_LIBRARY_ON_START === 'true') seedLibrary();
   void import('./main');
 }
