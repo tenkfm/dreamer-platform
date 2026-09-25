@@ -2,8 +2,14 @@
 
 `openapi.yaml` is the contract: every endpoint, schema and example, generated from the zod
 schemas the API validates with (so it cannot drift from the code - CI checks it). This page is
-what the contract cannot say: how the pieces behave together. Mock server of the contract:
-`pnpm mock:api` (Prism on :4010).
+what the contract cannot say: how the pieces behave together.
+
+- **Swagger UI**: `https://<api host>/docs` (staging: https://api-staging-0ea4.up.railway.app/docs,
+  locally http://localhost:3100/docs) - every endpoint with schemas and examples, "Try it out"
+  against that server (Authorize with the access token). The document itself:
+  `/docs/openapi.json`, `/docs/openapi.yaml` - feed either to swift-openapi-generator.
+  On by default outside production; `API_DOCS_ENABLED=true` turns it on in production.
+- Mock server of the contract: `pnpm mock:api` (Prism on :4010).
 
 ## Basics
 

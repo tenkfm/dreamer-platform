@@ -211,6 +211,11 @@ export const envSchema = z
      * people share an IP; a load test from one machine raises it.
      */
     THROTTLE_PER_MINUTE: positiveInt(120),
+    /**
+     * Swagger UI of the contract at /docs. Unset: on everywhere but production;
+     * staging sets it to true for the iOS developer.
+     */
+    API_DOCS_ENABLED: z.enum(['true', 'false']).optional(),
     /** Share of new users (0-100) in the `oneFree` paywall variant; the rest get the hard paywall. */
     PAYWALL_ONE_FREE_PERCENT: z.coerce.number().int().min(0).max(100).default(0),
   })

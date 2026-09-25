@@ -3,6 +3,8 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 import { mountAdmin } from './admin/admin';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { AppConfigService } from './config/app-config.service';
+import { mountApiDocs } from './contract/api-docs';
 
 import { API_PREFIX } from './common/api-prefix';
 
@@ -29,6 +31,10 @@ export async function setupApp(
   });
   app.useGlobalFilters(new AllExceptionsFilter());
   app.use(helmet());
+  const config = app.get(AppConfigService);
+  const docs = config.get('API_DOCS_ENABLED');
+  if (docs === 'true' || (docs === undefined && !config.isProduction))
+    mountApiDocs(app, config.get('APP_URL'));
   // One hop: the edge nginx. Without it every request looks like it came from
   // the proxy, and per-IP rate limits would throttle all users as one.
   app.set('trust proxy', 1);
