@@ -56,9 +56,10 @@ echo "Deploying $TAG to $STAGE ($HOST) - ${SERVICES[*]}"
 started=$SECONDS
 
 # The tree is clean (untracked files included), so with .gitignore as the filter
-# exactly the commit travels - no .env, node_modules or build output - and
-# whatever left the repo leaves the server too.
-rsync -az --delete --delete-excluded --filter=':- .gitignore' --exclude=.git \
+# the commit travels - no .env, node_modules or build output - and whatever left
+# the repo leaves the server too. rsync reads `!pattern` lines as plain
+# patterns, so the one negated file that matters is included by hand.
+rsync -az --delete --delete-excluded --include=/.env.example --filter=':- .gitignore' --exclude=.git \
   -e "ssh -o BatchMode=yes" ./ "$USER_@$HOST:$ROOT/$STAGE/src/"
 
 ssh -o BatchMode=yes "$USER_@$HOST" \

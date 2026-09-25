@@ -100,8 +100,10 @@ async function main(): Promise<void> {
 
   await check('admin is closed', async () => {
     const res = await get('/admin');
-    must(res.status === 401 || res.status === 404, `HTTP ${res.status}`);
-    return res.status === 404 ? 'not mounted' : 'basic auth';
+    // Mounted: AdminJS sends a stranger to its login page; not mounted: 404.
+    const toLogin = res.status === 302 && /\/admin\/login$/.test(res.headers.get('location') ?? '');
+    must(toLogin || res.status === 404, `HTTP ${res.status} ${res.headers.get('location') ?? ''}`);
+    return toLogin ? 'login required' : 'not mounted';
   });
 
   await check('oversized body refused', async () => {

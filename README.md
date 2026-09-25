@@ -1,117 +1,109 @@
-# Dreamer - web
+# Dreamer platform
 
-Mobile-first web app of **Dreamer**: tell a dream by voice right after waking up, get a personal
-interpretation in your chosen lens, the key symbols behind it and an image of the dream.
-Built from the design handoff in `../Dreamer-Web-Handoff` (14 screens + the account step).
+**Dreamer**: tell a dream by voice right after waking up, get a personal interpretation in your
+chosen lens (psychology, spiritual, esoteric), the symbols behind it, an image of the dream and a
+voice-over. The iOS app is the product; this repo is its backend and the web app.
 
-Phase 1 is complete: every screen, state and animation runs in the browser on a mock backend.
-The API (`apps/api`, phase 2) plugs in behind the same gateway interfaces.
+| Package           | What                                                                                         |
+| ----------------- | -------------------------------------------------------------------------------------------- |
+| `apps/api`        | NestJS 11 API + BullMQ worker (one image, `RUN_WORKERS`), Prisma 6 on Postgres 16, Redis 7   |
+| `apps/web`        | React 19 + Vite web app built from the design handoff (Phase 2 web2app runs on the same API) |
+| `packages/shared` | zod schemas and rules both sides use: DTOs, error codes, pricing, access, insights, library  |
+| `openapi.yaml`    | The API contract for iOS, generated from the zod schemas (CI fails when it drifts from code) |
+| `deploy/`         | Production: nginx template, deploy and rollback, backups and restore, server setup           |
 
-## Quick start
+## Requirements
+
+- Node 22 (`>=20.11` works), pnpm 10 through corepack (`corepack enable`)
+- Docker (Postgres, PgBouncer, Redis locally; Chromium for share cards comes with Playwright or
+  your Chrome - see `CHROMIUM_PATH`)
+- `openssl` (for `pnpm setup:env`)
+
+No provider keys are needed to run everything locally: without a key the LLM, image, voice, STT,
+email, push, RevenueCat and PostHog clients run on mocks and say so in the log.
+
+## Quick start - the API (about 10 minutes, most of it `pnpm install`)
 
 ```bash
+corepack enable
 pnpm install
-pnpm dev            # http://localhost:5183 (mock data source)
+pnpm setup:env        # .env from .env.example with generated local secrets (never printed)
+pnpm infra:up         # Postgres 57432, PgBouncer 57433, Redis 57379
+pnpm db:migrate       # applies prisma/migrations
+pnpm db:seed          # Anna (trial) with 5 dreams in every lens; idempotent
+pnpm dev:api          # http://localhost:3100 - API and worker in one process
 ```
 
-Walk the funnel from a fresh visitor: Welcome -> onboarding -> quiz -> account -> paywall -> Today.
-On the "Check your inbox" step, **Open the link (demo)** stands in for the email.
+Check it:
 
-Dev switches (mock mode, in the URL):
-
-| URL                 | Effect                                                                       |
-| ------------------- | ---------------------------------------------------------------------------- |
-| `/?mock=subscribed` | Signed in with a yearly trial - straight into the app                        |
-| `/?mock=reset`      | Fresh, signed-out visitor                                                    |
-| `/dev/ui`           | Design-system preview: tokens, type scale, every component (dev builds only) |
-
-## Scripts
-
-| Command          | What                                                                   |
-| ---------------- | ---------------------------------------------------------------------- |
-| `pnpm dev`       | Vite dev server for the web app                                        |
-| `pnpm build`     | Typecheck + production build (`apps/web/dist`)                         |
-| `pnpm lint`      | ESLint, including the architecture rules below                         |
-| `pnpm typecheck` | `tsc --noEmit` in every package                                        |
-| `pnpm test`      | Vitest in every package                                                |
-| `pnpm format`    | Prettier                                                               |
-| `pnpm infra:up`  | Postgres + PgBouncer + Redis for the API (ports 57432 / 57433 / 57379) |
-
-## Configuration
-
-`apps/web` reads only public `VITE_*` values - see `.env.example`.
-
-| Variable             | Default                        |                                                      |
-| -------------------- | ------------------------------ | ---------------------------------------------------- |
-| `VITE_DATA_SOURCE`   | `mock`                         | `mock` = in-browser backend, `http` = the NestJS API |
-| `VITE_API_URL`       | `http://localhost:3100`        | API base URL (http mode)                             |
-| `VITE_PAYWALL_MODE`  | `soft` on mock, `hard` on http | `soft`: the paywall's close button opens the app     |
-| `VITE_SUPPORT_EMAIL` | `support@dreamer.app`          | "Contact support"                                    |
-
-## Monorepo
-
-```
-apps/web/            React 19 + Vite 7 + Tailwind 3 + React Router 7 + TanStack Query 5
-packages/shared/     zod schemas + rules both sides share: enums, DTOs, plans, access,
-                     insights (week strip, morning insight, month summary), symbol library
-docker-compose.yml   local infrastructure for the API (phase 2)
+```bash
+curl localhost:3100/health                     # {"status":"ok",...,"services":{"database":"up","redis":"up"}}
+pnpm --filter @dreamer/api e2e:journey         # sign in -> dream -> interpretation -> image -> ... -> delete, ~5 s
 ```
 
-## Architecture of `apps/web/src`
+Sign in by email locally: `POST /v1/auth/email/request` writes the email to `apps/api/.outbox/`;
+the link's `token` goes to `POST /v1/auth/email/verify`. The admin is at
+http://localhost:3100/admin (`ADMIN_BASIC_AUTH_*` from your `.env`). The contract:
+`openapi.yaml`, or a mock server of it on :4010 with `pnpm mock:api`.
 
-Feature-sliced. Layers import **only leftward**, and slices of another layer only through their
-public `index.ts` - both enforced by ESLint (`no-restricted-imports`, see `eslint.config.mjs`).
+## Quick start - the web app
+
+```bash
+pnpm dev:web          # http://localhost:5183, in-browser mock backend
+```
+
+`/?mock=subscribed` starts signed in, `/?mock=reset` as a fresh visitor, `/dev/ui` shows the design
+system. `VITE_DATA_SOURCE=http` points it at the API (`VITE_API_URL`).
+
+## Commands
+
+What they cost: **free** = local only; **slow** = minutes; **paid** = calls real providers with
+real keys (does nothing useful without them).
+
+| Command                                     | What                                                             | Cost           |
+| ------------------------------------------- | ---------------------------------------------------------------- | -------------- |
+| `pnpm lint` / `pnpm typecheck`              | ESLint (incl. architecture rules) / `tsc` everywhere             | free, ~20 s    |
+| `pnpm test`                                 | Every package; the API suite uses `dreamer_test` + Redis db 1    | free, ~1.5 min |
+| `pnpm --filter @dreamer/api test:coverage`  | The API suite with coverage thresholds (85%, 80% on key modules) | free, ~2 min   |
+| `pnpm contract` / `contract:check`          | Regenerate `openapi.yaml` / fail if it is stale (CI)             | free           |
+| `pnpm db:migrate` / `db:seed` / `db:studio` | Migrations (dev), seed data, Prisma Studio                       | free           |
+| `pnpm --filter @dreamer/api db:reset`       | Drops the dev database - asks first                              | destructive    |
+| `pnpm --filter @dreamer/api e2e:journey`    | The whole user journey against a running API + worker            | free (mocks)   |
+| `pnpm --filter @dreamer/api smoke:edge`     | Read-only checks of a deployed stage from outside                | free           |
+| `k6 run apps/api/load/*.js`                 | Load tests (docs/deployment.md)                                  | slow           |
+| `pnpm eval --models=...`                    | Interpretation eval on reference dreams, CSV report              | **paid**, slow |
+| `pnpm measure:stream` / `measure:tts`       | Latency of the LLM stream / voice-over                           | **paid**       |
+| `pnpm --filter @dreamer/api library:drafts` | LLM drafts of library texts                                      | **paid**       |
+| `pnpm ai:cost`                              | AI spend per user and day from `ai_usage`                        | free           |
+| `pnpm scan:secrets`                         | gitleaks over history and tree                                   | free           |
+
+## Repository
 
 ```
-shared -> data -> entities -> features -> widgets -> pages -> app
+apps/api/src/        one folder per module: auth, users, account, dreams, interpretation, ai,
+                     images, voice, share, recordings, insights, library, subscriptions, push,
+                     analytics, monitoring, admin, attest, queue, storage, ...
+apps/api/prisma/     schema, migrations, seeds
+apps/api/prompts/    versioned prompts (interpret/v1.md, ...)
+apps/api/test/       e2e suites against real Postgres and Redis
+apps/api/scripts/    eval, measurements, e2e journey, smoke, one-off data jobs
+apps/web/src/        feature-sliced: shared -> data -> entities -> features -> widgets -> pages -> app
+packages/shared/     zod schemas + shared rules (built before anything else: pnpm build:shared)
+deploy/              deploy.sh, remote-deploy.sh, backup.sh, restore.sh, nginx, crontab
+docs/                see below
 ```
 
-| Layer       | Holds                                               | Examples                                                                                                                                                        |
-| ----------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shared/`   | Design system, hooks, config, no business knowledge | `ui/` (GlassCard, Orb, RadioCards, BottomSheet...), `lib/` (useSpeech, useRecorder, format), `config/paths.ts`, `api/query-keys.ts`                             |
-| `data/`     | Gateway interfaces and their two implementations    | `contracts.ts`, `mock/` (seeded, persisted to localStorage), `http/` (zod-validated)                                                                            |
-| `entities/` | Business objects: queries + small UI                | `dream`, `symbol`, `user`, `session`, `subscription`, `insight`, `lens`, `emotion`                                                                              |
-| `features/` | One user action each                                | `auth`, `billing`, `record`, `dream-details`, `analysis`, `read-aloud`, `lens-switch`, `dream-notes`, `dream-share`, `library-search`, `settings`, `onboarding` |
-| `widgets/`  | Compositions used by pages                          | `app-tab-bar`, `onboarding-slide`, `quiz-frame`, `lens-cards`, `week-card`, `insight-card`, `month-summary`, `dream-list`, `symbol-grid`                        |
-| `pages/`    | One per route                                       | `today`, `record`, `interpretation`, ...                                                                                                                        |
-| `app/`      | Providers, router, guards, layouts                  | `router/routes.tsx`, `router/rules.ts` (pure, tested)                                                                                                           |
+## Documentation
 
-Key decisions:
-
-- **Data only through gateways.** Screens ask for capabilities (`useGateways().dreams`), never a
-  transport. `VITE_DATA_SOURCE` picks the adapter once at startup; both must satisfy
-  `data/contracts.ts`, so the typecheck fails the moment they drift.
-- **Server state in React Query, flow state in tiny persisted stores.** Quiz answers live in
-  localStorage until sign-up; the dream being recorded in sessionStorage between Record and Details.
-- **Rules live in `packages/shared`.** Insights, access and plan pricing are pure functions used by
-  the mock today and by the API tomorrow - one implementation, one test suite.
-- **Every screen has a URL** (`shared/config/paths.ts`), code-split per route.
-- **One persistent sky.** The root layout renders the sky from the route's `handle`, so it never
-  re-mounts between pages; pages cross-fade above it with the View Transitions API.
-- **Design tokens only.** Colours, type and shadows come from `shared/styles/tokens.css` through
-  Tailwind; feature code has no hex values or arbitrary font sizes.
-
-## Web replacements for native features
-
-| Native         | Web                                                                                          |
-| -------------- | -------------------------------------------------------------------------------------------- |
-| Speech-to-text | `MediaRecorder` upload + live preview via `SpeechRecognition` where available                |
-| Waveform       | `AudioContext` + `AnalyserNode`, 24 bars                                                     |
-| Read aloud     | `speechSynthesis`, sentence by sentence (reliable pause/resume on Chrome Android and Safari) |
-| StoreKit       | Stripe Checkout + Customer Portal (`BillingGateway`)                                         |
-| Share          | Web Share API level 2 with the image file, download otherwise                                |
-| Face ID lock   | not on the web (row hidden)                                                                  |
-
-## Testing
-
-- `packages/shared`: insights, pricing, access, library search, schemas.
-- `apps/web`: keyboard and focus behaviour of the interactive components (radio cards, segmented,
-  toggle, chip, bottom-sheet focus trap), lens cards, route rules and guards, the mock backend end
-  to end (a recorded dream lands on top of the journal), formatting.
-
-## Phase 2 (next)
-
-`apps/api` on NestJS 11 + Prisma 6 + BullMQ per `Dreamer-Web-Handoff/docs/04-architecture.md`:
-auth (magic link + Google), `/me`, recordings -> R2 -> STT, the `interpret` and `dream-image`
-queues, Stripe checkout/portal/webhooks, PostHog behind a consent banner. Then switch
-`VITE_DATA_SOURCE=http` - no screen changes needed.
+| Doc                                                                                                 | For                                                              |
+| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| [CLAUDE.md](CLAUDE.md)                                                                              | Standing rules for people and Claude Code - read first           |
+| [docs/development.md](docs/development.md)                                                          | Local development, tests, the database, adding an endpoint       |
+| [docs/architecture.md](docs/architecture.md)                                                        | Modules, data model, queues, the flow of a dream, decisions      |
+| [docs/api.md](docs/api.md)                                                                          | The API for iOS: auth, errors, pagination, SSE, limits, webhooks |
+| [docs/ai.md](docs/ai.md)                                                                            | Prompts, context, safety, eval, models, cost                     |
+| [docs/security.md](docs/security.md)                                                                | Threat model, encryption, retention, App Attest, breach runbook  |
+| [docs/deployment.md](docs/deployment.md)                                                            | Server, stages, deploy, rollback, backups                        |
+| [docs/runbook.md](docs/runbook.md)                                                                  | Incidents: what to check and do                                  |
+| [docs/production-checklist.md](docs/production-checklist.md)                                        | The gate before the first production deploy                      |
+| subscriptions, voice, push, library, admin, analytics, observability, testing, gate1, tracking-plan | one module each                                                  |

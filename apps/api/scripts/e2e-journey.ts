@@ -9,9 +9,9 @@ import { join } from 'node:path';
  *   -> image -> voice-over -> journal and search -> insights -> share card
  *   -> export -> delete the account
  *
- * Local / CI (providers on their mocks, email to the outbox):
- *   E2E_BASE_URL=http://localhost:3100 E2E_OUTBOX=.outbox \
- *   E2E_REVENUECAT_WEBHOOK_AUTH=... pnpm --filter @dreamer/api e2e:journey
+ * Local (providers on their mocks, email to apps/api/.outbox, the webhook
+ * secret from .env): pnpm --filter @dreamer/api e2e:journey
+ * CI passes E2E_OUTBOX and E2E_REVENUECAT_WEBHOOK_AUTH explicitly.
  *
  * Staging smoke (real providers, run by hand): a test account's refresh token
  * instead of the email link, and a sandbox purchase already on it:
@@ -157,7 +157,11 @@ step('subscription', async () => {
           environment: 'SANDBOX',
         },
       },
-      { Authorization: process.env.E2E_REVENUECAT_WEBHOOK_AUTH ?? '' },
+      // Locally the API's own secret from .env (the script runs under dotenv).
+      {
+        Authorization:
+          process.env.E2E_REVENUECAT_WEBHOOK_AUTH ?? process.env.REVENUECAT_WEBHOOK_AUTH ?? '',
+      },
     );
     expectStatus(res, 200);
   }
