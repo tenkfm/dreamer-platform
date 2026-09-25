@@ -10,6 +10,7 @@ export * from './auth';
 export * from './insights';
 export * from './library';
 export * from './subscription';
+export * from './revenuecat';
 export * from './devices';
 export * from './recordings';
 export * from './tracking';

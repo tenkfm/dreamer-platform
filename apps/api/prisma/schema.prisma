@@ -111,41 +111,42 @@ enum AiKind {
 // ---------- Account ----------
 
 model User {
-  id              String    @id @default(uuid()) @db.Uuid
+  id                      String    @id @default(uuid()) @db.Uuid
   /// Lower-cased. Null for an Apple account that hid its email and never shared one.
-  email           String?   @unique
-  emailVerifiedAt DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  lastSeenAt      DateTime?
+  email                   String?   @unique
+  emailVerifiedAt         DateTime?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+  lastSeenAt              DateTime?
   /// A/B cohort of the "one free interpretation" experiment (BE-06.3).
-  abVariant       String?
+  abVariant               String?
   /// Interpretations done without a subscription (free-tier accounting).
-  freeInterpretationsUsed Int @default(0)
+  freeInterpretationsUsed Int       @default(0)
 
-  identities    AuthIdentity[]
-  refreshTokens RefreshToken[]
-  profile       Profile?
-  dreams        Dream[]
-  subscription  Subscription?
-  devices       DeviceToken[]
-  aiUsage       AiUsage[]
+  identities       AuthIdentity[]
+  refreshTokens    RefreshToken[]
+  profile          Profile?
+  dreams           Dream[]
+  subscription     Subscription?
+  devices          DeviceToken[]
+  aiUsage          AiUsage[]
+  revenueCatEvents RevenueCatEvent[]
 
   @@map("users")
 }
 
 /// One way of signing in: an Apple ID (`sub`) or a verified email address.
 model AuthIdentity {
-  id        String       @id @default(uuid()) @db.Uuid
-  userId    String       @db.Uuid
-  provider  AuthProvider
+  id                   String       @id @default(uuid()) @db.Uuid
+  userId               String       @db.Uuid
+  provider             AuthProvider
   /// Apple `sub`, or the lower-cased email for magic links.
-  subject   String
-  email     String?
+  subject              String
+  email                String?
   /// Apple refresh token, encrypted - needed to revoke the Apple grant on account deletion.
   appleRefreshTokenEnc String?
-  createdAt DateTime     @default(now())
-  lastUsedAt DateTime?
+  createdAt            DateTime     @default(now())
+  lastUsedAt           DateTime?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -351,6 +352,8 @@ model Subscription {
   expiresAt             DateTime?
   willRenew             Boolean            @default(false)
   originalTransactionId String?
+  /// "SANDBOX" | "PRODUCTION" - App Review buys in the sandbox of the production app.
+  environment           String?
   /// Timestamp of the RevenueCat event that set this state - older events never overwrite newer ones.
   lastEventAt           DateTime?
   updatedAt             DateTime           @updatedAt
@@ -358,6 +361,32 @@ model Subscription {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("subscriptions")
+}
+
+/// Journal of RevenueCat webhooks. The event id is the key: a redelivery finds its
+/// row and changes nothing. The payload is kept without subscriber attributes
+/// (they may carry the email).
+model RevenueCatEvent {
+  /// RevenueCat event id.
+  id          String   @id
+  type        String
+  appUserId   String
+  /// Our user, when the app user id resolved to one.
+  userId      String?  @db.Uuid
+  environment String
+  /// event_timestamp_ms - orders the events of one subscriber.
+  eventAt     DateTime
+  receivedAt  DateTime @default(now())
+  /// applied | stale | ignored | unknown_user
+  outcome     String
+  payload     Json
+
+  /// Deleted with the account: the RevenueCat subscriber is deleted too (GDPR).
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, eventAt])
+  @@index([appUserId])
+  @@map("revenuecat_events")
 }
 
 // ---------- Devices ----------

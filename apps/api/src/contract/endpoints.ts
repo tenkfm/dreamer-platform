@@ -1,6 +1,8 @@
 import {
   ApiErrorBodySchema,
   RateLimitDetailsSchema,
+  RevenueCatWebhookResultSchema,
+  RevenueCatWebhookSchema,
   ApiErrorCodeSchema,
   DreamStatusSchema,
   EmotionSchema,
@@ -120,6 +122,8 @@ export const SCHEMAS = {
   Health: HealthSchema,
   ApiError: ApiErrorBodySchema,
   RateLimitDetails: RateLimitDetailsSchema,
+  RevenueCatWebhook: RevenueCatWebhookSchema,
+  RevenueCatWebhookResult: RevenueCatWebhookResultSchema,
   AppleSignIn: AppleSignInSchema,
   EmailSignInRequest: EmailSignInRequestSchema,
   EmailSignInVerify: EmailSignInVerifySchema,
@@ -162,6 +166,7 @@ export const REQUEST_SCHEMAS = new Set<keyof typeof SCHEMAS>([
   'RegisterDevice',
   'UnregisterDevice',
   'RecordingUploadRequest',
+  'RevenueCatWebhook',
 ]);
 
 const IdParams = z.object({ id: z.uuid() });
@@ -630,9 +635,33 @@ export const ENDPOINTS: Endpoint[] = [
     tag: 'Webhooks',
     summary: 'RevenueCat subscription events',
     description:
-      'Authorized by the shared Authorization header configured in RevenueCat. Idempotent by event id.',
+      'Authorized by the shared Authorization header configured in RevenueCat (REVENUECAT_WEBHOOK_AUTH). Idempotent by event id: a redelivery answers `duplicate` and changes nothing; an event older than the last applied one answers `stale`. Unknown types and users are journaled and answered 200, so RevenueCat does not retry them.',
     auth: 'revenuecat',
-    responses: { 200: { description: 'Accepted (also for duplicates and ignored event types)' } },
+    body: 'RevenueCatWebhook',
+    bodyExample: {
+      api_version: '1.0',
+      event: {
+        id: 'CD489E0E-5D52-4E0D-9D2F-3B0E7F9A6C11',
+        type: 'INITIAL_PURCHASE',
+        app_user_id: '7d0f3c2a-5b1e-4c8d-9a6f-2e4b8c1d3f5a',
+        original_app_user_id: '7d0f3c2a-5b1e-4c8d-9a6f-2e4b8c1d3f5a',
+        product_id: 'dreamer.yearly',
+        entitlement_ids: ['premium'],
+        period_type: 'TRIAL',
+        purchased_at_ms: 1_778_569_920_000,
+        expiration_at_ms: 1_779_174_720_000,
+        event_timestamp_ms: 1_778_569_921_000,
+        store: 'APP_STORE',
+        environment: 'SANDBOX',
+      },
+    },
+    responses: {
+      200: ok(
+        'RevenueCatWebhookResult',
+        { outcome: 'applied' },
+        'Accepted (also duplicates, stale and ignored events)',
+      ),
+    },
     errors: ['AUTH_REQUIRED'],
   },
   {

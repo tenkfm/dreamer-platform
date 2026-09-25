@@ -1,0 +1,52 @@
+# Subscriptions
+
+RevenueCat is the source of truth for access (entitlement `premium`). The app buys through
+StoreKit and configures Purchases with `appUserID` = our user id; the API mirrors RevenueCat's
+view in `subscriptions` and checks it on premium endpoints.
+
+## Webhook (BE-06.1)
+
+`POST /v1/webhooks/revenuecat`
+
+Setup in RevenueCat (Project settings -> Integrations -> Webhooks), done by Tony:
+
+- URL: `https://api.<domain>/v1/webhooks/revenuecat` (staging: `staging-api.<domain>`).
+- Authorization header: a long random value; the same value goes to `REVENUECAT_WEBHOOK_AUTH`
+  (compared verbatim, constant time). Without it every delivery is refused with 401.
+- Environment: both sandbox and production - App Review buys in the sandbox of the
+  production app, so sandbox events must grant access too. `subscriptions.environment` shows
+  which one.
+
+Processing, one transaction per event:
+
+1. The event goes into `revenuecat_events` first; its id is the primary key, so a redelivery
+   (even two at once) answers `duplicate` and changes nothing. Subscriber attributes are not
+   stored - they may hold the email.
+2. The user: `app_user_id`, then `original_app_user_id`, then the aliases - the first that is
+   one of our users. None -> `unknown_user` (anonymous purchase, deleted account).
+3. A per-user advisory lock, then the state machine (`src/subscriptions/subscription-state.ts`).
+   An event older than the last applied one (`lastEventAt`) is `stale`.
+4. `subscription_changed` goes to analytics for each changed user.
+
+The answer is always 200 once authorized and well-formed: any other status makes RevenueCat
+retry for days. The body (`{ outcome }`) is for debugging.
+
+| Event                                                           | Status after                                           |
+| --------------------------------------------------------------- | ------------------------------------------------------ |
+| `INITIAL_PURCHASE`                                              | `trialing` (period type TRIAL) or `active`             |
+| `RENEWAL`                                                       | `active` (a trial conversion too), new `expiresAt`     |
+| `UNCANCELLATION`                                                | `trialing` / `active`, auto-renew on                   |
+| `CANCELLATION`                                                  | `cancelled`, auto-renew off, access until `expiresAt`  |
+| `CANCELLATION` + `CUSTOMER_SUPPORT`                             | refund: `expired` at once                              |
+| `REFUND_REVERSED`                                               | `active` again                                         |
+| `BILLING_ISSUE`                                                 | `gracePeriod` until the grace end, else `billingIssue` |
+| `EXPIRATION`                                                    | `expired`                                              |
+| `PRODUCT_CHANGE`                                                | ignored - the next `RENEWAL` carries the new product   |
+| `TRANSFER`                                                      | old owners `none`, the new one takes over their state  |
+| `SUBSCRIPTION_EXTENDED`                                         | `active`, new `expiresAt`                              |
+| `TEMPORARY_ENTITLEMENT_GRANT`                                   | `active`, never renews                                 |
+| `TEST`, `NON_RENEWING_PURCHASE`, `SUBSCRIPTION_PAUSED`, unknown | ignored (journaled)                                    |
+| another entitlement than `premium`                              | ignored                                                |
+
+Premium (`isPremiumStatus` in `@dreamer/shared`): `trialing`, `active`, `gracePeriod`, and
+`cancelled` until `expiresAt`. `billingIssue` and `expired` are not premium.

@@ -15,6 +15,7 @@ import { EmailModule } from './email/email.module';
 import { InterpretationModule } from './interpretation/interpretation.module';
 import { IntegrationsModule } from './integrations/integrations.module';
 import { StorageModule } from './storage/storage.module';
+import { SubscriptionsModule } from './subscriptions/subscriptions.module';
 import { HealthModule } from './health/health.module';
 import { LoggingModule } from './logging/logging.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -39,6 +40,7 @@ import { UsersModule } from './users/users.module';
     RateLimitModule,
     AuthModule,
     UsersModule,
+    SubscriptionsModule,
     AccountModule,
     DreamsModule,
     InterpretationModule,

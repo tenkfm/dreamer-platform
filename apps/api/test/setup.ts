@@ -13,6 +13,8 @@ process.env.RUN_WORKERS ??= 'false';
 process.env.DIRECT_URL ??= 'postgresql://dreamer:dreamer@localhost:57432/dreamer';
 process.env.REDIS_URL = `${(process.env.REDIS_URL ?? 'redis://localhost:57379').replace(/\/\d+$/, '')}/1`;
 process.env.DATABASE_URL = testDatabaseUrl();
+// The webhook secret of the tests (a fixed value, so fixtures can send it).
+process.env.REVENUECAT_WEBHOOK_AUTH = 'Bearer test-revenuecat-webhook';
 // Provider keys are never used by tests, even if a developer's .env has them.
 for (const key of [
   'KIE_API_KEY',
