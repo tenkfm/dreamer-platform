@@ -53,8 +53,17 @@ jobs:
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
           SERVICES: ${{ github.event.inputs.services || 'all' }}
         run: deploy/deploy.sh staging "--$SERVICES"
-      - name: Smoke - /health from outside
-        run: curl -fsS --retry 5 --retry-delay 3 "${{ vars.API_URL }}/health"
+      # Read-only checks through the edge: TLS, HSTS, AASA, webhooks and admin closed.
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @dreamer/api...
+      - name: Smoke from outside
+        env:
+          SMOKE_BASE_URL: ${{ vars.API_URL }}
+        run: pnpm --filter @dreamer/api smoke:edge
 
   production:
     needs: [ci, staging]
@@ -82,5 +91,14 @@ jobs:
           SERVICES: ${{ github.event.inputs.services || 'all' }}
         # --confirm-prod: the environment's approval has already been given.
         run: deploy/deploy.sh prod --confirm-prod "--$SERVICES"
-      - name: Smoke - /health from outside
-        run: curl -fsS --retry 5 --retry-delay 3 "${{ vars.API_URL }}/health"
+      # Read-only checks through the edge: TLS, HSTS, AASA, webhooks and admin closed.
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @dreamer/api...
+      - name: Smoke from outside
+        env:
+          SMOKE_BASE_URL: ${{ vars.API_URL }}
+        run: pnpm --filter @dreamer/api smoke:edge

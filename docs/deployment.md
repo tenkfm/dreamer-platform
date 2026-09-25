@@ -226,6 +226,19 @@ dump the previous database comes back and the services restart. **Restore time o
 a minute at this size**; expect it to grow roughly with the data (about 1 s per 25k dreams here).
 To repeat on staging after BE-12.2: `deploy/backup.sh staging && deploy/restore.sh staging latest`.
 
+## Smoke tests and the production gate (BE-12.5)
+
+- `pnpm --filter @dreamer/api smoke:edge` (`SMOKE_BASE_URL`): read-only checks from outside -
+  health, http -> https, HSTS, no `x-powered-by`, AASA as JSON without a redirect, both webhooks
+  refusing strangers, private routes and the admin closed, a 2 MB body refused; with
+  `SMOKE_ACCESS_TOKEN` + `SMOKE_DREAM_ID` also the Analysis event stream arriving unbuffered.
+  Runs after every deploy in `deploy.yml`. It fails while `APPLE_TEAM_ID` is unset (AASA 404) -
+  on purpose: email sign-in does not open the app without it.
+- `pnpm --filter @dreamer/api e2e:journey` with `E2E_REFRESH_TOKEN` against staging: the whole
+  journey with real providers (docs/testing.md).
+- [production-checklist.md](production-checklist.md): what has to be true before the first prod
+  deploy, and how each item is verified.
+
 ## Load test (BE-11.3)
 
 ### How to run
