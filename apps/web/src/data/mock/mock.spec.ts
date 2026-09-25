@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ANALYSIS_STEP_COUNT, hasAccess } from '@dreamer/shared';
+import { ANALYSIS_STEP_COUNT, hasAccess } from '@dreamer/shared/web';
 import { createMockGateways } from './index';
 import { MockStore, freshState } from './store';
 

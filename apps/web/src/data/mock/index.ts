@@ -12,7 +12,7 @@ import {
   type Dream,
   type DreamSummary,
   type Session,
-} from '@dreamer/shared';
+} from '@dreamer/shared/web';
 import { NotFoundError, type Gateways } from '../contracts';
 import { HOUSE_INTERPRETATION, titleFromTranscript } from './seed';
 import { MockStore, freshState, subscribed } from './store';

@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import type { Interpretation, Lens } from '@dreamer/shared';
+import type { Interpretation, Lens } from '@dreamer/shared/web';
 import { lensTitle } from '@/entities/lens';
 import { cx } from '@/shared/lib/cx';
 import { ChevronDownIcon, ExpandableText, GlassCard, PillButton, SectionHeader } from '@/shared/ui';

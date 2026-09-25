@@ -17,7 +17,7 @@ import type {
   SymbolDetail,
   SymbolTile,
   WeekStrip,
-} from '@dreamer/shared';
+} from '@dreamer/shared/web';
 
 /*
   Gateway interfaces (docs/04): the only way the app reaches data. Two

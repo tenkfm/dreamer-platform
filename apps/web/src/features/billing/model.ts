@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { hasAccess, type PlanId } from '@dreamer/shared';
+import { hasAccess, type PlanId } from '@dreamer/shared/web';
 import { useNavigate } from 'react-router-dom';
 import { useGateways } from '@/data';
 import { queryKeys } from '@/shared/api/query-keys';

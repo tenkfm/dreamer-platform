@@ -1,4 +1,4 @@
-import type { DreamSummary } from '@dreamer/shared';
+import type { DreamSummary } from '@dreamer/shared/web';
 import { Link } from 'react-router-dom';
 import { EmotionTag } from '@/entities/emotion';
 import { cx } from '@/shared/lib/cx';

@@ -1,4 +1,4 @@
-import type { LibraryCategory } from '@dreamer/shared';
+import type { LibraryCategory } from '@dreamer/shared/web';
 
 /** One registry for every cache key, so invalidation is never guesswork. */
 export const queryKeys = {

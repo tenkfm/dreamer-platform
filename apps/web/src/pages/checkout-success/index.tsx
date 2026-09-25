@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { hasAccess, PlanIdSchema } from '@dreamer/shared';
+import { hasAccess, PlanIdSchema } from '@dreamer/shared/web';
 import { useSubscription } from '@/entities/subscription';
 import { queryKeys } from '@/shared/api/query-keys';
 import { env } from '@/shared/config/env';

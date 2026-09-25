@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { DreamSummary } from '@dreamer/shared';
+import type { DreamSummary } from '@dreamer/shared/web';
 import { filterDreams, groupByMonth } from './group';
 
 const NOW = new Date(2026, 8, 25);

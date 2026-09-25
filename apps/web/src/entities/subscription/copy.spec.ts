@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLANS } from '@dreamer/shared';
+import { PLANS } from '@dreamer/shared/web';
 import { planCopy } from './copy';
 
 describe('planCopy', () => {

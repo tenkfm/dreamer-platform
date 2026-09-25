@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import type { Emotion, Lens, PlanId, Recurrence } from '@dreamer/shared';
-import { LIBRARY_SYMBOLS, PLANS } from '@dreamer/shared';
+import type { Emotion, Lens, PlanId, Recurrence } from '@dreamer/shared/web';
+import { LIBRARY_SYMBOLS, PLANS } from '@dreamer/shared/web';
 import { EMOTION_META, EMOTION_ORDER, EmotionTag } from '@/entities/emotion';
 import { LENS_OPTIONS } from '@/entities/lens';
 import { SymbolCard, SymbolTile } from '@/entities/symbol';

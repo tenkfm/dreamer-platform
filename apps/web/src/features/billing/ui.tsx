@@ -1,4 +1,4 @@
-import type { Plan, PlanId } from '@dreamer/shared';
+import type { Plan, PlanId } from '@dreamer/shared/web';
 import { planCopy } from '@/entities/subscription';
 import { RadioCards, type RadioCardOption } from '@/shared/ui';
 

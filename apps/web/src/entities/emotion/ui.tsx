@@ -1,4 +1,4 @@
-import type { Emotion } from '@dreamer/shared';
+import type { Emotion } from '@dreamer/shared/web';
 import { Tag } from '@/shared/ui';
 import { EMOTION_META } from './model';
 

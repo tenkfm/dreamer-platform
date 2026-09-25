@@ -1,4 +1,4 @@
-import { LENSES, type Lens } from '@dreamer/shared';
+import { LENSES, type Lens } from '@dreamer/shared/web';
 
 /** Display copy of each lens (Quiz 2, Settings, Interpretation). */
 export const LENS_META: Record<Lens, { title: string; description: string }> = {

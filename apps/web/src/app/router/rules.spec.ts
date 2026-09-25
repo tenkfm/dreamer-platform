@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Session } from '@dreamer/shared';
+import type { Session } from '@dreamer/shared/web';
 import { appAccess, entryPath } from './rules';
 
 const session = (hasAccess: boolean): Session => ({

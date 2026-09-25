@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { Session } from '@dreamer/shared';
+import type { Session } from '@dreamer/shared/web';
 import { useGateways } from '@/data';
 import { queryKeys } from '@/shared/api/query-keys';
 

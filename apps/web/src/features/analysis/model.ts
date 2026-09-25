@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ANALYSIS_STEP_COUNT } from '@dreamer/shared';
+import { ANALYSIS_STEP_COUNT } from '@dreamer/shared/web';
 import { useGateways } from '@/data';
 import { queryKeys } from '@/shared/api/query-keys';
 

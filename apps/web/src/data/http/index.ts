@@ -13,7 +13,7 @@ import {
   SymbolDetailSchema,
   SymbolTileSchema,
   WeekStripSchema,
-} from '@dreamer/shared';
+} from '@dreamer/shared/web';
 import { z } from 'zod';
 import { ApiError, type HttpClient } from '@/shared/api/http-client';
 import { NotFoundError, type Gateways } from '../contracts';

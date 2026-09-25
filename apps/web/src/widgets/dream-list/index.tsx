@@ -1,4 +1,4 @@
-import type { DreamSummary } from '@dreamer/shared';
+import type { DreamSummary } from '@dreamer/shared/web';
 import { DreamRow, groupByMonth } from '@/entities/dream';
 import { paths } from '@/shared/config/paths';
 import { MicIcon, PrimaryButton, SectionHeader } from '@/shared/ui';

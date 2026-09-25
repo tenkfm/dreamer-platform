@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PLANS } from '@dreamer/shared';
+import { PLANS } from '@dreamer/shared/web';
 import { lensTitle } from '@/entities/lens';
 import { useSubscription } from '@/entities/subscription';
 import { useProfile, useUpdateProfile } from '@/entities/user';

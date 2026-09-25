@@ -1,4 +1,4 @@
-import { formatPrice, monthlyEquivalentCents, type Plan } from '@dreamer/shared';
+import { formatPrice, monthlyEquivalentCents, type Plan } from '@dreamer/shared/web';
 
 /** Paywall wording of a plan, derived from its price so copy and charge can never disagree. */
 export function planCopy(plan: Plan) {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { Lens } from '@dreamer/shared';
+import type { Lens } from '@dreamer/shared/web';
 import { useGateways } from '@/data';
 import { LENS_OPTIONS } from '@/entities/lens';
 import { BottomSheet, ConfirmDialog, PrimaryButton, RadioCards, TextLinkButton } from '@/shared/ui';

@@ -1,4 +1,4 @@
-import type { Lens } from '@dreamer/shared';
+import type { Lens } from '@dreamer/shared/web';
 import { lensTitle } from '@/entities/lens';
 import { track } from '@/shared/lib/analytics';
 import { formatDuration } from '@/shared/lib/format';

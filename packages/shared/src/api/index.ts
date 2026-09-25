@@ -1,7 +1,14 @@
-/*
-  The API contract of the platform (docs/02-api-overview): what the NestJS API
-  validates and answers, and what openapi.yaml is generated from. Kept apart
-  from the web app's phase-1 view models at the package root.
-*/
+export * from './enums';
+export * from './common';
 export * from './errors';
 export * from './health';
+export * from './interpretation';
+export * from './media';
+export * from './dreams';
+export * from './profile';
+export * from './auth';
+export * from './insights';
+export * from './library';
+export * from './subscription';
+export * from './devices';
+export * from './recordings';

@@ -5,7 +5,7 @@ import {
   type Emotion,
   type Interpretation,
   type Profile,
-} from '@dreamer/shared';
+} from '@dreamer/shared/web';
 
 /*
   Seed content of the mock gateway: the design's copy verbatim (docs/03) plus

@@ -1,0 +1,35 @@
+import { z } from 'zod';
+import { page } from './common';
+import { GlyphSchema, LibraryCategorySchema } from './enums';
+
+/** A Library tile. */
+export const LibrarySymbolListItemSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9-]+$/),
+  title: z.string(),
+  meaning: z.string(),
+  icon: GlyphSchema,
+  imageUrl: z.string().url().nullable(),
+  categories: z.array(LibraryCategorySchema),
+});
+export type LibrarySymbolListItem = z.infer<typeof LibrarySymbolListItemSchema>;
+
+/** GET /v1/library/symbols/:slug */
+export const LibrarySymbolSchema = LibrarySymbolListItemSchema.extend({
+  description: z.string(),
+  /** A reflection prompt under the description. */
+  question: z.string(),
+  related: z.array(z.string()),
+});
+export type LibrarySymbol = z.infer<typeof LibrarySymbolSchema>;
+
+/** GET /v1/library/symbols?q&category&cursor */
+export const LibraryQuerySchema = z.object({
+  q: z.string().trim().min(1).max(60).optional(),
+  category: LibraryCategorySchema.optional(),
+  cursor: z.string().max(200).optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+});
+export type LibraryQuery = z.infer<typeof LibraryQuerySchema>;
+
+export const LibrarySymbolListSchema = page(LibrarySymbolListItemSchema);
+export type LibrarySymbolList = z.infer<typeof LibrarySymbolListSchema>;

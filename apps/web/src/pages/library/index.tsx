@@ -1,4 +1,4 @@
-import type { LibraryCategory } from '@dreamer/shared';
+import type { LibraryCategory } from '@dreamer/shared/web';
 import { useSymbols } from '@/entities/symbol';
 import { LibraryFilters, useLibraryFilters } from '@/features/library-search';
 import { Enter, Screen, ScreenHeader, SectionHeader, SkyTitle } from '@/shared/ui';

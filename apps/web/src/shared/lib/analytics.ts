@@ -1,4 +1,4 @@
-import type { Goal, Lens, PlanId } from '@dreamer/shared';
+import type { Goal, Lens, PlanId } from '@dreamer/shared/web';
 import { env } from '@/shared/config/env';
 
 /**

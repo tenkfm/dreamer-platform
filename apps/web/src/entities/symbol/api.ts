@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import type { LibraryCategory } from '@dreamer/shared';
+import type { LibraryCategory } from '@dreamer/shared/web';
 import { useGateways } from '@/data';
 import { queryKeys } from '@/shared/api/query-keys';
 

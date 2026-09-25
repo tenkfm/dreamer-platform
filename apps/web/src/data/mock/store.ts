@@ -1,4 +1,10 @@
-import { PLANS, type Dream, type PlanId, type Profile, type Subscription } from '@dreamer/shared';
+import {
+  PLANS,
+  type Dream,
+  type PlanId,
+  type Profile,
+  type Subscription,
+} from '@dreamer/shared/web';
 import { readJson, removeKey, writeJson } from '@/shared/lib/storage';
 import { SEED_PROFILE, seedDreams } from './seed';
 

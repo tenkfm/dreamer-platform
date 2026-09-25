@@ -1,4 +1,4 @@
-import type { DreamSummary } from '@dreamer/shared';
+import type { DreamSummary } from '@dreamer/shared/web';
 import { formatMonthHeading } from '@/shared/lib/format';
 
 export interface DreamGroup {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { LIMITS, type Dream } from '@dreamer/shared';
+import { LIMITS, type Dream } from '@dreamer/shared/web';
 import { useGateways } from '@/data';
 import { queryKeys } from '@/shared/api/query-keys';
 import { useDebouncedCallback } from '@/shared/lib/use-debounce';

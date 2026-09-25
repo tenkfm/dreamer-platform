@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import type { Dream } from '@dreamer/shared';
+import type { Dream } from '@dreamer/shared/web';
 import { DREAM_IMAGE_PLACEHOLDER } from '@/entities/dream';
 import { track } from '@/shared/lib/analytics';
 import { downloadUrl, shareImage } from '@/shared/lib/share';

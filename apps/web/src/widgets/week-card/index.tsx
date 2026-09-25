@@ -1,4 +1,4 @@
-import type { WeekStrip } from '@dreamer/shared';
+import type { WeekStrip } from '@dreamer/shared/web';
 import { useWeekStrip } from '@/entities/insight';
 import { cx } from '@/shared/lib/cx';
 import { CheckBadge, GlassCard, Skeleton } from '@/shared/ui';

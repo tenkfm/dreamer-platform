@@ -1,4 +1,4 @@
-import type { DreamSymbol, SymbolIcon, SymbolTile as SymbolTileData } from '@dreamer/shared';
+import type { DreamSymbol, SymbolIcon, SymbolTile as SymbolTileData } from '@dreamer/shared/web';
 import { Link } from 'react-router-dom';
 import { paths } from '@/shared/config/paths';
 import { cx } from '@/shared/lib/cx';

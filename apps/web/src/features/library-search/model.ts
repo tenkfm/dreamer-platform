@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
-import { LIBRARY_CATEGORIES, type LibraryCategory } from '@dreamer/shared';
+import { LIBRARY_CATEGORIES, type LibraryCategory } from '@dreamer/shared/web';
 import { useDebouncedValue } from '@/shared/lib/use-debounce';
 
 const DEFAULT_CATEGORY: LibraryCategory = 'POPULAR';

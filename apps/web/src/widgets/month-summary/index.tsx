@@ -1,4 +1,4 @@
-import type { MonthSummary } from '@dreamer/shared';
+import type { MonthSummary } from '@dreamer/shared/web';
 import { EMOTION_META } from '@/entities/emotion';
 import { useMonthSummary } from '@/entities/insight';
 import { GlassCard, Skeleton } from '@/shared/ui';

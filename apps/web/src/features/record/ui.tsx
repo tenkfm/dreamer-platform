@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LIMITS } from '@dreamer/shared';
+import { LIMITS } from '@dreamer/shared/web';
 import { formatDuration } from '@/shared/lib/format';
 import { BottomSheet, GlassPill, PrimaryButton, TextArea } from '@/shared/ui';
 import type { CaptureMode } from './model';

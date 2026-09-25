@@ -1,0 +1,50 @@
+import { z } from 'zod';
+import { LensSchema, MediaStatusSchema } from './enums';
+
+/** The dream image as the app shows it. `url` appears once status is ready. */
+export const DreamImageSchema = z.object({
+  status: MediaStatusSchema,
+  url: z.string().url().nullable(),
+  thumbnailUrl: z.string().url().nullable(),
+  width: z.number().int().positive().nullable(),
+  height: z.number().int().positive().nullable(),
+  /** Regenerations used today / allowed (BE-04.3). */
+  version: z.number().int().min(1),
+});
+export type DreamImage = z.infer<typeof DreamImageSchema>;
+
+export const WordTimingSchema = z.object({
+  word: z.string(),
+  startSec: z.number().min(0),
+  endSec: z.number().min(0),
+});
+export type WordTiming = z.infer<typeof WordTimingSchema>;
+
+/** Voice-over of one lens (GET/POST /v1/dreams/:id/audio?lens=). */
+export const DreamAudioSchema = z.object({
+  lens: LensSchema,
+  status: MediaStatusSchema,
+  url: z.string().url().nullable(),
+  durationSec: z.number().positive().nullable(),
+  /** Per-word timings for the progress bar; empty until ready. */
+  wordTimings: z.array(WordTimingSchema),
+});
+export type DreamAudio = z.infer<typeof DreamAudioSchema>;
+
+/** Short audio status inside the dream: `audio.psychology.status`. */
+export const AudioSummarySchema = z.object({
+  status: MediaStatusSchema,
+  url: z.string().url().nullable(),
+  durationSec: z.number().positive().nullable(),
+});
+export type AudioSummary = z.infer<typeof AudioSummarySchema>;
+
+export const AudioQuerySchema = z.object({ lens: LensSchema });
+export type AudioQuery = z.infer<typeof AudioQuerySchema>;
+
+export const ShareCardSchema = z.object({
+  url: z.string().url(),
+  width: z.literal(1080),
+  height: z.literal(1920),
+});
+export type ShareCard = z.infer<typeof ShareCardSchema>;

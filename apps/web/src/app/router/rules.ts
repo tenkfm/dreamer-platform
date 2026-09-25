@@ -1,4 +1,4 @@
-import type { Session } from '@dreamer/shared';
+import type { Session } from '@dreamer/shared/web';
 import type { PaywallMode } from '@/shared/config/env';
 import { paths } from '@/shared/config/paths';
 

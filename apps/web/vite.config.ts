@@ -7,6 +7,11 @@ export const alias = {
   // Consume the shared package as ESM source: its published build targets
   // CommonJS for the API, which Rollup cannot tree-shake. Types come from the
   // same source through tsconfig `paths`, so no build step is needed first.
+  // The phase-1 web view models (see packages/shared/src/web); listed before the
+  // package root so the longer specifier wins.
+  '@dreamer/shared/web': fileURLToPath(
+    new URL('../../packages/shared/src/web/index.ts', import.meta.url),
+  ),
   '@dreamer/shared': fileURLToPath(new URL('../../packages/shared/src/index.ts', import.meta.url)),
 };
 

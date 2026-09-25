@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import type { DreamDetails } from '@dreamer/shared';
+import type { DreamDetails } from '@dreamer/shared/web';
 import { useGateways } from '@/data';
 import { dreamDraftStore } from '@/entities/dream';
 import { track } from '@/shared/lib/analytics';

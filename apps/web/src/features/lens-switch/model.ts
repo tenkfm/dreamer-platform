@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { otherLenses, type Lens } from '@dreamer/shared';
+import { otherLenses, type Lens } from '@dreamer/shared/web';
 import { lensTitle } from '@/entities/lens';
 import { useUpdateProfile } from '@/entities/user';
 import { track } from '@/shared/lib/analytics';

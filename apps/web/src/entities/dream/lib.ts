@@ -1,4 +1,4 @@
-import type { DreamSummary } from '@dreamer/shared';
+import type { DreamSummary } from '@dreamer/shared/web';
 import { paths } from '@/shared/config/paths';
 
 /** Placeholder until the generated image arrives (docs/04: the image comes after the interpretation). */

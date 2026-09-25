@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import type { Goal, Lens } from '@dreamer/shared';
+import type { Goal, Lens } from '@dreamer/shared/web';
 import { useUpdateProfile } from '@/entities/user';
 import { createPersistedStore } from '@/shared/lib/persisted-store';
 import { HeartIcon, MoonIcon, SparkleIcon, StairsIcon, type RadioCardOption } from '@/shared/ui';

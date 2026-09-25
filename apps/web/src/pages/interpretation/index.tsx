@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
-import type { Dream, Interpretation } from '@dreamer/shared';
+import type { Dream, Interpretation } from '@dreamer/shared/web';
 import { DREAM_IMAGE_PLACEHOLDER, useDream } from '@/entities/dream';
 import { EmotionTag } from '@/entities/emotion';
 import { SymbolCard } from '@/entities/symbol';

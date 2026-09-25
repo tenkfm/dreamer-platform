@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { DEFAULT_PLAN, PLANS, type PlanId } from '@dreamer/shared';
+import { DEFAULT_PLAN, PLANS, type PlanId } from '@dreamer/shared/web';
 import { paywallDismissal, planCopy, usePlans } from '@/entities/subscription';
 import { PlanPicker, useRestorePurchases, useStartCheckout } from '@/features/billing';
 import { env } from '@/shared/config/env';

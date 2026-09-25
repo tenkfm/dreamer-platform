@@ -1,4 +1,4 @@
-import { EMOTIONS, type Emotion } from '@dreamer/shared';
+import { EMOTIONS, type Emotion } from '@dreamer/shared/web';
 
 /** Label and colour token of every emotion (chips, tags, the month distribution). */
 export const EMOTION_META: Record<Emotion, { label: string; color: string }> = {

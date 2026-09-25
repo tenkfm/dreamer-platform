@@ -1,4 +1,4 @@
-import type { LibraryCategory } from '@dreamer/shared';
+import type { LibraryCategory } from '@dreamer/shared/web';
 import { Enter, FilterChips, SearchField, type FilterOption } from '@/shared/ui';
 
 const CATEGORY_OPTIONS: FilterOption<LibraryCategory>[] = [

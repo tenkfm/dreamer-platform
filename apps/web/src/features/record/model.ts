@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { LIMITS } from '@dreamer/shared';
+import { LIMITS } from '@dreamer/shared/web';
 import { DEMO_TRANSCRIPT, useGateways } from '@/data';
 import { dreamDraftStore } from '@/entities/dream';
 import { env } from '@/shared/config/env';

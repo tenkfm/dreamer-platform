@@ -1,4 +1,4 @@
-import type { SymbolTile as SymbolTileData } from '@dreamer/shared';
+import type { SymbolTile as SymbolTileData } from '@dreamer/shared/web';
 import { SymbolTile } from '@/entities/symbol';
 import { Skeleton } from '@/shared/ui';
 

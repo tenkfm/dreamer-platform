@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { DreamDetails, Emotion, Recurrence } from '@dreamer/shared';
+import type { DreamDetails, Emotion, Recurrence } from '@dreamer/shared/web';
 import { EMOTION_META, EMOTION_ORDER } from '@/entities/emotion';
 import {
   Chip,
