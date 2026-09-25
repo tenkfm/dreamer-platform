@@ -27,8 +27,9 @@ what the contract cannot say: how the pieces behave together.
 
 ## Testing against staging
 
-- Sign in with Apple works on staging (bundle id `com.braincode.dreamer`); the email link needs
-  Resend, which is not connected yet.
+- Sign in with Apple should work on staging if the app's bundle id is `com.braincode.dreamer`
+  (`APPLE_BUNDLE_ID`, checked as the token's audience) - not tried with a real device yet. The
+  email link needs Resend, which is not connected yet.
 - Premium: the paywall is hard (a new account gets `402` on `POST /v1/dreams`). Until RevenueCat
   sandbox is connected, send the backend your user id (`GET /v1/me` -> `id`) and it is granted
   for 30 days.
