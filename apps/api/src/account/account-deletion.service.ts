@@ -6,7 +6,9 @@ import { EncryptionService } from '../crypto/encryption.service';
 import { sha256 } from '../crypto/tokens';
 import { PostHogAdminClient } from '../integrations/posthog-admin.client';
 import { RevenueCatClient } from '../integrations/revenuecat.client';
+import { userExistsKey } from '../common/guards/jwt-auth.guard';
 import { PrismaService } from '../prisma/prisma.service';
+import { RedisService } from '../redis/redis.service';
 import { QUEUE, jobId } from '../queue/queue.constants';
 import { QueueService } from '../queue/queue.service';
 import { OBJECT_STORAGE, storageKeys, type ObjectStorage } from '../storage/object-storage';
@@ -45,6 +47,7 @@ export class AccountDeletionService {
     private readonly posthog: PostHogAdminClient,
     private readonly encryption: EncryptionService,
     @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
+    private readonly redis: RedisService,
   ) {}
 
   async deleteAccount(userId: string): Promise<void> {
@@ -59,6 +62,8 @@ export class AccountDeletionService {
       this.prisma.accountDeletion.create({ data: { userIdHash: sha256(userId) } }),
       this.prisma.user.delete({ where: { id: userId } }),
     ]);
+    // Access tokens of the account stop now, not when the auth cache expires.
+    await this.redis.client.del(userExistsKey(userId));
     await this.queue.add<AccountDeletionJob>(
       QUEUE.CLEANUP,
       ACCOUNT_DELETION_JOB,

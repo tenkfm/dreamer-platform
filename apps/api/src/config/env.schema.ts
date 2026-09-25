@@ -198,6 +198,11 @@ export const envSchema = z
     APP_ATTEST_MODE: z.enum(['off', 'log', 'enforce']).default('log'),
     /** Apple App Attestation Root CA (PEM), from apple.com/certificateauthority. */
     APP_ATTEST_ROOT_CA: optional,
+    /**
+     * Requests per minute per client IP, every route. Behind a carrier NAT many
+     * people share an IP; a load test from one machine raises it.
+     */
+    THROTTLE_PER_MINUTE: positiveInt(120),
     /** Share of new users (0-100) in the `oneFree` paywall variant; the rest get the hard paywall. */
     PAYWALL_ONE_FREE_PERCENT: z.coerce.number().int().min(0).max(100).default(0),
   })

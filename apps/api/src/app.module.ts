@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
-import { DEFAULT_THROTTLE } from './common/throttle';
+import { defaultThrottle } from './common/throttle';
 import { AccountModule } from './account/account.module';
 import { AttestGuard } from './attest/attested';
 import { AttestModule } from './attest/attest.module';
@@ -13,6 +13,7 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RateLimitModule } from './common/rate-limit/rate-limit.module';
 import { UserRateLimitGuard } from './common/rate-limit/user-rate-limit';
 import { AppConfigModule } from './config/app-config.module';
+import { AppConfigService } from './config/app-config.service';
 import { CryptoModule } from './crypto/crypto.module';
 import { DreamsModule } from './dreams/dreams.module';
 import { EmailModule } from './email/email.module';
@@ -40,7 +41,10 @@ import { VoiceModule } from './voice/voice.module';
   imports: [
     AppConfigModule,
     LoggingModule,
-    ThrottlerModule.forRoot(DEFAULT_THROTTLE),
+    ThrottlerModule.forRootAsync({
+      inject: [AppConfigService],
+      useFactory: (config: AppConfigService) => defaultThrottle(config.get('THROTTLE_PER_MINUTE')),
+    }),
     PrismaModule,
     RedisModule,
     QueueModule,

@@ -131,12 +131,16 @@ export class DreamsService {
         ? [Prisma.sql`(d."createdAt", d."id") < (${after.createdAt}, ${after.id}::uuid)`]
         : []),
     ];
-    const rows = await this.prisma.$queryRaw<Array<{ id: string; createdAt: Date }>>`
-      SELECT d."id", d."createdAt"
-        FROM "dreams" d
-       WHERE ${Prisma.join(conditions, ' AND ')}
-       ORDER BY d."createdAt" DESC, d."id" DESC
-       LIMIT ${query.limit + 1}`;
+    // The page's ids and the user's zone do not depend on each other: one round trip, not two.
+    const [rows, timeZone] = await Promise.all([
+      this.prisma.$queryRaw<Array<{ id: string; createdAt: Date }>>`
+        SELECT d."id", d."createdAt"
+          FROM "dreams" d
+         WHERE ${Prisma.join(conditions, ' AND ')}
+         ORDER BY d."createdAt" DESC, d."id" DESC
+         LIMIT ${query.limit + 1}`,
+      this.profiles.timeZone(userId),
+    ]);
 
     const pageRows = rows.slice(0, query.limit);
     const dreams = await this.prisma.dream.findMany({
@@ -147,7 +151,6 @@ export class DreamsService {
       },
     });
     const byId = new Map(dreams.map((d) => [d.id, d]));
-    const timeZone = await this.profiles.timeZone(userId);
     const items = await Promise.all(
       pageRows.map((r) => {
         const dream = byId.get(r.id)!;

@@ -16,6 +16,12 @@ import {
  * Creates the queues and hosts the workers. Feature modules enqueue with
  * `add()` and register their processor with `registerWorker()` in onModuleInit.
  */
+/** QUEUE_CONCURRENCY_INTERPRET, QUEUE_CONCURRENCY_DREAM_IMAGE, ... - read at worker start. */
+export function concurrencyOverride(name: QueueName, env = process.env): { concurrency?: number } {
+  const value = Number(env[`QUEUE_CONCURRENCY_${name.toUpperCase().replace(/-/g, '_')}`]);
+  return Number.isInteger(value) && value > 0 ? { concurrency: value } : {};
+}
+
 @Injectable()
 export class QueueService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(QueueService.name);
@@ -90,6 +96,8 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
       connection: this.redis.createConnection(),
       prefix: this.config.get('QUEUE_PREFIX'),
       ...WORKER_OPTIONS[name],
+      // QUEUE_CONCURRENCY_<QUEUE>=n tunes one queue without a release (provider rate limits).
+      ...concurrencyOverride(name),
     });
     // Only ids and messages: job data carries dream texts, which never reach logs.
     worker.on('failed', (job, error) =>

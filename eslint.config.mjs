@@ -91,6 +91,13 @@ export default tseslint.config(
       '@typescript-eslint/consistent-type-imports': 'off',
     },
   },
+  // k6 load scripts run in k6's own JavaScript runtime, with its globals.
+  {
+    files: ['apps/api/load/**/*.js'],
+    languageOptions: {
+      globals: { __ENV: 'readonly', __VU: 'readonly', __ITER: 'readonly', open: 'readonly' },
+    },
+  },
   ...layerRules,
   // Tests may reach into any layer to assemble what they exercise.
   {

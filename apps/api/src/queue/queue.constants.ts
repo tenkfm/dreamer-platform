@@ -60,7 +60,8 @@ export const JOB_OPTIONS: Partial<Record<QueueName, JobsOptions>> = {
  * share card is the exception (a headless browser render).
  */
 export const WORKER_OPTIONS: Partial<Record<QueueName, Partial<WorkerOptions>>> = {
-  [QUEUE.INTERPRET]: { concurrency: 20 },
+  // Waiting on the LLM, not the CPU: BE-11.3 measured 50 at once without a hitch.
+  [QUEUE.INTERPRET]: { concurrency: 50 },
   [QUEUE.DREAM_IMAGE]: { concurrency: 10 },
   [QUEUE.TTS]: { concurrency: 10 },
   [QUEUE.SHARE_CARD]: { concurrency: 2 },

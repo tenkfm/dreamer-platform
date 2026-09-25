@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { realRedis } from '../../test/redis';
 import { QUEUE, jobId } from './queue.constants';
 import { jobContext } from '../logging/job-context';
-import { QueueService } from './queue.service';
+import { concurrencyOverride, QueueService } from './queue.service';
 
 describe('QueueService (real Redis)', () => {
   const open: Array<{ service: QueueService; redis: { onApplicationShutdown(): Promise<void> } }> =
@@ -66,6 +66,17 @@ describe('QueueService (real Redis)', () => {
     // What the jobId() parts produce goes through a real queue.
     const job = await service.add(QUEUE.CLEANUP, 'x', {}, { jobId: jobId('files', 'a1b2-c3', 2) });
     expect(job.id).toBe('files.a1b2-c3.2');
+  });
+
+  it("lets env tune a queue's concurrency", () => {
+    expect(concurrencyOverride('interpret', { QUEUE_CONCURRENCY_INTERPRET: '80' })).toEqual({
+      concurrency: 80,
+    });
+    expect(concurrencyOverride('dream-image', { QUEUE_CONCURRENCY_DREAM_IMAGE: '4' })).toEqual({
+      concurrency: 4,
+    });
+    expect(concurrencyOverride('tts', { QUEUE_CONCURRENCY_TTS: 'lots' })).toEqual({});
+    expect(concurrencyOverride('push', {})).toEqual({});
   });
 
   it('treats a repeated jobId as the same job', async () => {

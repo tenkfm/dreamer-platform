@@ -11,7 +11,10 @@
 // account (App Review 5.1.1(v), GDPR) removes every row in one statement.
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  // A row and its relations in one SQL query (JSON aggregation) instead of one
+  // query per relation: the journal and a dream's page are one round trip.
+  previewFeatures = ["relationJoins"]
 }
 
 datasource db {
