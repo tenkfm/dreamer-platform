@@ -104,7 +104,10 @@ describe('health monitor', () => {
         success: true,
       },
     });
-    const metrics = await app.get(HealthMonitorService).metrics();
+    // Rows are stamped by Postgres's clock, the window ends at Node's: in Docker
+    // the two differ by a millisecond or more, and a row written just now can
+    // land after `now`. Measure a little later.
+    const metrics = await app.get(HealthMonitorService).metrics(new Date(Date.now() + 5_000));
     expect(metrics.interpretations).toBe(10);
     expect(metrics.interpretP95Ms).toBeGreaterThanOrEqual(9500);
     expect(metrics.costTodayUsd).toBeCloseTo(1.25);

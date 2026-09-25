@@ -58,3 +58,20 @@ E2E_REFRESH_TOKEN=<test account> pnpm --filter @dreamer/api e2e:journey` - signs
 Its first runs found what the in-process suites could not: job ids BullMQ refuses (":" in
 them - account deletion and the image push never queued), local media URLs missing the `/v1`
 prefix. `QueueService.add` and the test queue now refuse such ids.
+
+## Known intermittent failures
+
+Seen about once in four full runs locally (2026-09-25), never reproduced by rerunning the file:
+
+- **Fixed - clock skew**: rows get `createdAt` from Postgres's clock, a time window ends at Node's
+  `new Date()`; in Docker the database ran about 1 ms ahead, so a row written just before a
+  measurement could fall outside it (`monitoring.e2e` spend test). Tests that write and then
+  measure a window pass a `now` a few seconds ahead.
+- **Open - a row written a moment ago answers 404** (`privacy.e2e` "still reads a dream written
+  before encryption", `dream-audio.e2e` deleting a just-interpreted dream) and once an admin
+  report answering 401 right after sign-in (`admin.e2e`). Ruled out: time filters on those queries
+  (none), application code deleting dreams or users in the background (none outside the explicit
+  routes and the account-deletion job, which tests do not run), leftover API or worker processes,
+  a second test process. Files run one at a time and every suite truncates in `beforeEach`. If
+  it shows up in CI, run the file with `--sequence.seed` of the failing run and log
+  `resetDatabase` calls with timestamps.

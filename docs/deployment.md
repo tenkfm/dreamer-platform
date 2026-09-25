@@ -3,6 +3,32 @@
 Creogen's scheme on the shared Hetzner server: Docker Compose, the edge nginx in front,
 Cloudflare DNS, R2 for files. One image; the API and the worker differ only in `RUN_WORKERS`.
 
+**In short**: `deploy/deploy.sh staging` (or a push to `main`) builds the commit on the server,
+migrates, swaps the containers and rolls back if `/health` fails; prod is the same behind
+Tony's approval. Nightly backups, a weekly restore check. When something breaks: docs/runbook.md.
+Before the first prod deploy: docs/production-checklist.md.
+
+| Where on the server                               | What                                                            |
+| ------------------------------------------------- | --------------------------------------------------------------- |
+| `/srv/dreamer/<stage>/src`                        | the deployed tree (synced by `deploy.sh`, never edited by hand) |
+| `/srv/dreamer/<stage>/.env`                       | the stage's secrets and settings, mode 600, never deployed over |
+| `/srv/dreamer/<stage>/current-tag`, `deploys.log` | the running image and the history                               |
+| `/srv/dreamer/<stage>/backups`                    | nightly dumps (14 days), `backup.log`, `restore-check.log`      |
+| containers `dreamer-<stage>-*`                    | postgres, pgbouncer, redis, api, worker (and migrate, one-shot) |
+| `/etc/nginx/sites-available/dreamer-<stage>.conf` | the edge site (rendered from `deploy/nginx`)                    |
+
+## Secrets
+
+- They live in `/srv/dreamer/<stage>/.env` on the server and in the password manager - nowhere
+  else: not in the repo, the image, CI logs or chat. GitHub holds only the deploy key and host
+  key (environment secrets). Names and meaning: `deploy/env.example`, `.env.example`.
+- `deploy/check-env.sh` runs before every deploy: mode 600, required names set - names only in
+  its output.
+- Staging and prod never share a value.
+- Rotating one (JWT secret, encryption key, webhook secrets, provider keys) without downtime:
+  docs/security.md, "Rotating a key without downtime". After editing `.env`, restart what reads
+  it: `... up -d --no-deps dreamer-api dreamer-worker` (docs/runbook.md has the full command).
+
 ## The image and the stack (BE-12.1)
 
 - `Dockerfile` (multi-stage): the build stage installs the API's dependency tree only (the web
