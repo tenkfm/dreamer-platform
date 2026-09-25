@@ -14,6 +14,7 @@ import { LoggingModule } from './logging/logging.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { QueueModule } from './queue/queue.module';
 import { RedisModule } from './redis/redis.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { RedisModule } from './redis/redis.module';
     EmailModule,
     RateLimitModule,
     AuthModule,
+    UsersModule,
     HealthModule,
   ],
   // Order matters: throttle first (cheap, and it protects the guard's own DB lookup).
