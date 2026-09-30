@@ -31,7 +31,7 @@ export interface TrackedEvent<O extends EventOwner = EventOwner, P extends z.Zod
 }
 
 const none = z.object({});
-const method = z.enum(['apple', 'email']);
+const method = z.enum(['apple', 'google', 'email']);
 const onboardingStep = z.enum([
   'welcome',
   'record',

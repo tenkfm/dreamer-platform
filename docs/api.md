@@ -39,7 +39,7 @@ what the contract cannot say: how the pieces behave together.
 
 ## Authentication
 
-Two ways in, one session model.
+Three ways in, one session model.
 
 - **Sign in with Apple**: `POST /v1/auth/apple` with the identity token, the raw nonce and (once)
   the authorization code - the code lets the server revoke the Apple grant when the account is
@@ -49,7 +49,11 @@ Two ways in, one session model.
   the app catches it and sends `POST /v1/auth/email/verify {token}`. Links live 15 minutes and
   work once (`AUTH_LINK_EXPIRED` otherwise). 5 emails an hour per address and per IP.
 
-Both answer `{ accessToken, accessExpiresAt, refreshToken, refreshExpiresAt, user: { id, isNew } }`
+- **Google**: `POST /v1/auth/google {idToken, nonce?}` with the ID token from Google Sign-In
+  (GIDSignIn). An account with the same verified email is linked instead of creating a second
+  one. `503 PROVIDER_UNAVAILABLE` while Google sign-in is not configured on the server.
+
+All three answer `{ accessToken, accessExpiresAt, refreshToken, refreshExpiresAt, user: { id, isNew } }`
 
 - keep both tokens in the Keychain. `isNew` tells the app to send the quiz answers next
   (`PATCH /v1/me`).

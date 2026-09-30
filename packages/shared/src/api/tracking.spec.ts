@@ -15,7 +15,7 @@ describe('tracking plan', () => {
       analyticsProperties('user_signed_up', { method: 'apple', paywallVariant: 'hard', extra: 1 }),
     ).toEqual({ method: 'apple', paywallVariant: 'hard' });
     expect(() =>
-      analyticsProperties('user_signed_up', { method: 'google', paywallVariant: 'hard' }),
+      analyticsProperties('user_signed_up', { method: 'facebook', paywallVariant: 'hard' }),
     ).toThrow();
   });
 

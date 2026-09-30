@@ -18,7 +18,7 @@ export const DataExportSchema = z.object({
     id: UuidSchema,
     email: z.string().nullable(),
     createdAt: IsoDateTimeSchema,
-    signInMethods: z.array(z.enum(['apple', 'email'])),
+    signInMethods: z.array(z.enum(['apple', 'google', 'email'])),
     paywallVariant: z.string().nullable(),
     freeInterpretationsUsed: z.number().int(),
   }),

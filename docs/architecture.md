@@ -197,6 +197,10 @@ Indexes: dreams by `(userId, createdAt desc)` for the journal; symbols by `keywo
   (issuer, audience = bundle id, expiry, nonce). The account key is Apple's `sub`; a verified email
   that already belongs to an account links to it. With the SIWA key configured, the authorization
   code is exchanged for Apple's refresh token, stored encrypted - needed to revoke the grant later.
+- **Sign in with Google** (`POST /v1/auth/google`): the ID token is verified against Google's JWKS
+  (issuers `accounts.google.com`, audience = one of `GOOGLE_SIGNIN_CLIENT_IDS`, expiry, nonce when
+  sent). The account key is Google's `sub`; a verified email links to an existing account.
+  Nothing is stored to revoke: we keep no Google tokens.
 - **Email link** (`/v1/auth/email/request` -> `/verify`): single-use token, 15 minutes, stored as a
   hash; 5 emails/hour per address and per IP. The link is a universal link into the app
   (`apple-app-site-association` is served by the API). An unknown address becomes an account only

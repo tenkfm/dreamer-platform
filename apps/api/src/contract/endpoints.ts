@@ -21,6 +21,7 @@ import {
   StoreSchema,
   SubscriptionStatusSchema,
   AppleSignInSchema,
+  GoogleSignInSchema,
   AudioQuerySchema,
   AuthTokensSchema,
   CreateDreamSchema,
@@ -135,6 +136,7 @@ export const SCHEMAS = {
   KieCallback: KieCallbackSchema,
   KieCallbackResult: KieCallbackResultSchema,
   AppleSignIn: AppleSignInSchema,
+  GoogleSignIn: GoogleSignInSchema,
   EmailSignInRequest: EmailSignInRequestSchema,
   EmailSignInVerify: EmailSignInVerifySchema,
   EmailSent: EmailSentSchema,
@@ -166,6 +168,7 @@ export const SCHEMAS = {
 /** Schemas that are request bodies (converted with input semantics: defaults optional). */
 export const REQUEST_SCHEMAS = new Set<keyof typeof SCHEMAS>([
   'AppleSignIn',
+  'GoogleSignIn',
   'EmailSignInRequest',
   'EmailSignInVerify',
   'RefreshRequest',
@@ -221,6 +224,19 @@ export const ENDPOINTS: Endpoint[] = [
     body: 'AppleSignIn',
     responses: { 200: ok('AuthTokens', examples.authTokens) },
     errors: ['AUTH_INVALID_TOKEN', 'RATE_LIMITED'],
+  },
+  {
+    method: 'post',
+    path: '/v1/auth/google',
+    operationId: 'signInWithGoogle',
+    tag: 'Auth',
+    summary: 'Sign in (or sign up) with Google',
+    description:
+      'Verifies the ID token from Google Sign-In against Google (JWKS; audience = our OAuth client ids), links an account with the same verified email or creates one, and returns tokens. PROVIDER_UNAVAILABLE while Google sign-in is not configured.',
+    auth: 'public',
+    body: 'GoogleSignIn',
+    responses: { 200: ok('AuthTokens', examples.authTokens) },
+    errors: ['AUTH_INVALID_TOKEN', 'PROVIDER_UNAVAILABLE', 'RATE_LIMITED'],
   },
   {
     method: 'post',

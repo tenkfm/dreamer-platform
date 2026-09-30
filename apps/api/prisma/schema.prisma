@@ -68,6 +68,7 @@ enum MediaStatus {
 enum AuthProvider {
   apple
   email
+  google
 }
 
 /// RevenueCat is the source of truth; this mirrors its view of the entitlement.

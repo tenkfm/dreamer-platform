@@ -2,6 +2,7 @@ import { Body, Controller, HttpCode, Ip, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import {
   AppleSignInSchema,
+  GoogleSignInSchema,
   EmailSignInRequestSchema,
   EmailSignInVerifySchema,
   LogoutRequestSchema,
@@ -9,6 +10,7 @@ import {
   type LogoutRequest,
   type RefreshRequest,
   type AppleSignIn,
+  type GoogleSignIn,
   type AuthTokens,
   type EmailSent,
   type EmailSignInRequest,
@@ -38,6 +40,16 @@ export class AuthController {
     @Body(new ZodValidationPipe(AppleSignInSchema)) body: AppleSignIn,
   ): Promise<AuthTokens> {
     return this.accounts.signInWithApple(body);
+  }
+
+  @Public()
+  @Throttle(AUTH_THROTTLE)
+  @Post('google')
+  @HttpCode(200)
+  signInWithGoogle(
+    @Body(new ZodValidationPipe(GoogleSignInSchema)) body: GoogleSignIn,
+  ): Promise<AuthTokens> {
+    return this.accounts.signInWithGoogle(body);
   }
 
   @Public()

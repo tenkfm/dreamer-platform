@@ -6,4 +6,4 @@
  *   major - never on /v1: a breaking change is a new endpoint under /v2.
  * CI refuses a changed contract without a higher version, and any breaking change.
  */
-export const CONTRACT_VERSION = '1.0.1';
+export const CONTRACT_VERSION = '1.1.0';

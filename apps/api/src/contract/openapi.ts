@@ -176,7 +176,7 @@ function security(endpoint: Endpoint) {
 
 const TAG_DESCRIPTIONS: Record<string, string> = {
   System: 'Liveness for probes and the deploy script',
-  Auth: 'Sign in with Apple or an email link; JWT access (15 min) + rotating refresh (60 days)',
+  Auth: 'Sign in with Apple, Google or an email link; JWT access (15 min) + rotating refresh (60 days)',
   Profile: 'Quiz answers, lens, reminders; account deletion and data export',
   Dreams: 'Telling a dream, its interpretation, the journal',
   Audio: 'Voice-over of the interpretation (ElevenLabs through the API)',

@@ -16,6 +16,14 @@ export const AppleSignInSchema = z.object({
 });
 export type AppleSignIn = z.infer<typeof AppleSignInSchema>;
 
+/** POST /v1/auth/google - the ID token from Google Sign-In (GIDSignIn on iOS). */
+export const GoogleSignInSchema = z.object({
+  idToken: z.string().min(20),
+  /** The nonce the app passed to Google Sign-In, when it passed one; checked against the token. */
+  nonce: z.string().min(1).optional(),
+});
+export type GoogleSignIn = z.infer<typeof GoogleSignInSchema>;
+
 /** POST /v1/auth/email/request */
 export const EmailSignInRequestSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email().max(254)),

@@ -67,6 +67,11 @@ export const envSchema = z
     JWT_REFRESH_TTL: duration.default('60d'),
     APPLE_TEAM_ID: optional,
     APPLE_BUNDLE_ID: z.string().default('com.braincode.dreamer.io'),
+    /**
+     * Google Sign-In OAuth client ids, comma-separated (the iOS client, later
+     * the web one): the audiences an ID token may carry. Empty = Google sign-in off.
+     */
+    GOOGLE_SIGNIN_CLIENT_IDS: optional,
     APPLE_SIWA_KEY_ID: optional,
     APPLE_SIWA_PRIVATE_KEY: optional,
 
