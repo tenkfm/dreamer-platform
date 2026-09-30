@@ -178,13 +178,17 @@ The console shows ids and numbers only, never dream texts.
 
 ### Current choice
 
-| Setting                    | Value                                           |
-| -------------------------- | ----------------------------------------------- |
-| `KIE_LLM_MODEL`            | pending - the eval on 2-3 models needs the keys |
-| `GEMINI_FALLBACK_MODEL`    | pending                                         |
-| `PROMPT_VERSION_INTERPRET` | `v1` (working draft, the product prompt is due) |
+Staging, 2026-09-30 (Tony's choice of models; eval on 5 reference-sample dreams, prompt v1.1):
 
-To be filled in from the first real run (PROGRESS.md, blockers BE-03.1, BE-03.2, BE-03.5).
+| Setting                    | Value                                                      | Eval                                                                                   |
+| -------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `KIE_LLM_MODEL`            | `gemini-3-6-flash` (kie.ai Gemini API)                     | 2 of 5 valid; 2 timeouts at 25 s, 1 server error - kie.ai unsteady that day; p50 6.2 s |
+| `GEMINI_FALLBACK_MODEL`    | `gemini-3.6-flash` (Google AI Studio)                      | 5 of 5 valid, 4 of 5 within length, p50 4.4 s                                          |
+| `PROMPT_VERSION_INTERPRET` | `v1.1` (working draft; the product prompt is due, BE-03.2) | v1 -> v1.1: Google schema-valid 33% -> 100%                                            |
+
+v1.1 differs from v1 in one line: the dream-book lens is asked for as a full 60-90 word text (v1
+said "short", and both models wrote 25-50 words). Human rating of the CSV (>= 80% "good") and the
+50 reference dreams are still to come (PROGRESS.md, BE-03.5).
 
 ## Cost and limits (BE-03.6)
 
