@@ -66,7 +66,7 @@ export const envSchema = z
     JWT_ACCESS_TTL: duration.default('15m'),
     JWT_REFRESH_TTL: duration.default('60d'),
     APPLE_TEAM_ID: optional,
-    APPLE_BUNDLE_ID: z.string().default('com.braincode.dreamer'),
+    APPLE_BUNDLE_ID: z.string().default('com.braincode.dreamer.io'),
     APPLE_SIWA_KEY_ID: optional,
     APPLE_SIWA_PRIVATE_KEY: optional,
 

@@ -15,7 +15,7 @@ describe('AppleAuthClient', () => {
   it('skips the exchange without the Sign in with Apple key', async () => {
     const fetch = vi.fn();
     vi.stubGlobal('fetch', fetch);
-    const client = new AppleAuthClient(configWith({ APPLE_BUNDLE_ID: 'com.braincode.dreamer' }));
+    const client = new AppleAuthClient(configWith({ APPLE_BUNDLE_ID: 'com.braincode.dreamer.io' }));
     expect(await client.exchangeCode('code')).toBeNull();
     expect(await client.revoke('token')).toBe(false);
     expect(fetch).not.toHaveBeenCalled();
@@ -25,7 +25,7 @@ describe('AppleAuthClient', () => {
     const { privateKey } = await generateKeyPair('ES256', { extractable: true });
     const client = new AppleAuthClient(
       configWith({
-        APPLE_BUNDLE_ID: 'com.braincode.dreamer',
+        APPLE_BUNDLE_ID: 'com.braincode.dreamer.io',
         APPLE_TEAM_ID: 'TEAM123456',
         APPLE_SIWA_KEY_ID: 'KEY1234567',
         APPLE_SIWA_PRIVATE_KEY: await exportPKCS8(privateKey),
@@ -51,7 +51,7 @@ describe('AppleAuthClient', () => {
     expect(decodeProtectedHeader(secret)).toMatchObject({ alg: 'ES256', kid: 'KEY1234567' });
     expect(decodeJwt(secret)).toMatchObject({
       iss: 'TEAM123456',
-      sub: 'com.braincode.dreamer',
+      sub: 'com.braincode.dreamer.io',
       aud: 'https://appleid.apple.com',
     });
     expect(calls[0]!.form.get('code')).toBe('one-time-code');

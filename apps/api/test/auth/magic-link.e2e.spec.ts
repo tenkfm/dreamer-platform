@@ -116,12 +116,12 @@ describe('apple-app-site-association', () => {
   const controller = (team: string) =>
     new UniversalLinksController({
       get: (key: string) =>
-        ({ APPLE_TEAM_ID: team, APPLE_BUNDLE_ID: 'com.braincode.dreamer' })[key],
+        ({ APPLE_TEAM_ID: team, APPLE_BUNDLE_ID: 'com.braincode.dreamer.io' })[key],
     } as unknown as AppConfigService);
 
   it('routes /auth/verify links to the app once the team id is known', () => {
     expect(controller('TEAM123456').association().applinks.details[0]).toEqual({
-      appIDs: ['TEAM123456.com.braincode.dreamer'],
+      appIDs: ['TEAM123456.com.braincode.dreamer.io'],
       components: [{ '/': '/auth/verify*' }],
     });
   });

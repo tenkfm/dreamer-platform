@@ -13,7 +13,7 @@ x509.cryptoProvider.set(webcrypto as unknown as Parameters<typeof x509.cryptoPro
 const ALG = { name: 'ECDSA', namedCurve: 'P-256', hash: 'SHA-256' } as const;
 const sha256 = (...parts: Buffer[]) => createHash('sha256').update(Buffer.concat(parts)).digest();
 
-export const TEST_APP_ID = 'TEAM123456.com.braincode.dreamer';
+export const TEST_APP_ID = 'TEAM123456.com.braincode.dreamer.io';
 
 async function keys() {
   return (await webcrypto.subtle.generateKey(ALG, true, [

@@ -37,7 +37,7 @@ describe('HttpApnsSender', () => {
       keyId: 'KEY123',
       teamId: 'TEAM456',
       privateKey: pem,
-      topic: 'com.braincode.dreamer',
+      topic: 'com.braincode.dreamer.io',
       hosts: { sandbox: url, production: url },
     });
   const message = {
@@ -56,7 +56,7 @@ describe('HttpApnsSender', () => {
     const { headers, body } = requests.at(-1)!;
     expect(headers[':path']).toBe(`/3/device/${'ab'.repeat(32)}`);
     expect(headers).toMatchObject({
-      'apns-topic': 'com.braincode.dreamer',
+      'apns-topic': 'com.braincode.dreamer.io',
       'apns-push-type': 'alert',
       'apns-priority': '10',
       'apns-collapse-id': 'dream-1',

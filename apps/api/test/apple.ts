@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
  * A stand-in for Apple: our own RSA key pair published as a local JWKS, and
  * identity tokens signed with it - so the verifier runs for real, offline.
  */
-export async function fakeApple(bundleId = 'com.braincode.dreamer') {
+export async function fakeApple(bundleId = 'com.braincode.dreamer.io') {
   const { privateKey, publicKey } = await generateKeyPair('RS256');
   const jwk = { ...(await exportJWK(publicKey)), kid: 'test-key', alg: 'RS256', use: 'sig' };
   const jwks: JWTVerifyGetKey = createLocalJWKSet({ keys: [jwk] });
