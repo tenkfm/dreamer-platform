@@ -29,10 +29,12 @@ const words = (min: number, max: number, what: string) =>
   z
     .string()
     .trim()
-    .refine((text) => {
+    .superRefine((text, ctx) => {
       const n = wordCount(text);
-      return n >= min && n <= max;
-    }, `${what} must be ${min}-${max} words`);
+      // The count, never the text: these messages reach logs when a model misses.
+      if (n < min || n > max)
+        ctx.addIssue({ code: 'custom', message: `${what} must be ${min}-${max} words (got ${n})` });
+    });
 
 export const InterpretationSymbolSchema = z.object({
   /** "Staircase down" */

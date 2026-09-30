@@ -79,9 +79,10 @@ const statusFailure = (status: number): LlmFailure =>
         : 'unknown';
 
 const textOf = (chunk: Json): string =>
-  (((chunk.candidates as Json[] | undefined)?.[0]?.content as Json | undefined)?.parts as
-    | Json[]
-    | undefined)
+  (
+    ((chunk.candidates as Json[] | undefined)?.[0]?.content as Json | undefined)?.parts as
+      Json[] | undefined
+  )
     ?.filter((p) => !p.thought && typeof p.text === 'string')
     .map((p) => p.text as string)
     .join('') ?? '';
@@ -199,6 +200,19 @@ export class GeminiNativeProvider implements LlmProvider {
       this.options.streamFlag === 'body' ? { ...body, stream: true } : body,
       started,
     );
+    // kie.ai answers a refused stream (e.g. 402 credits) with 200 and a JSON envelope, not SSE.
+    if (response.headers.get('content-type')?.includes('application/json')) {
+      const json = (await response.json()) as Json;
+      throw (
+        this.envelopeError(json, started) ??
+        new LlmError(
+          'invalid_output',
+          `${this.name}: a JSON answer to a stream`,
+          undefined,
+          Date.now() - started,
+        )
+      );
+    }
     let text = '';
     let usage: LlmUsage = { inputTokens: null, outputTokens: null, credits: null };
     let buffer = '';

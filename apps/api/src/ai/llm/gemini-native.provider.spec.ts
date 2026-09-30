@@ -90,7 +90,12 @@ describe('GeminiNativeProvider (kie.ai /gemini/v1)', () => {
     await expect(provider().stream(prompt, () => undefined)).rejects.toMatchObject({
       failure: 'server_error',
     });
-    // kie.ai's own envelope on a 200.
+    // kie.ai's own envelope on a 200 - to a stream too (recorded: no credits left).
+    server.reply({ json: { code: 402, msg: 'Credits insufficient', data: null } });
+    await expect(provider().stream(prompt, () => undefined)).rejects.toMatchObject({
+      failure: 'bad_request',
+      message: expect.stringContaining('402 Credits insufficient'),
+    });
     server.reply({ json: { code: 401, msg: 'You do not have access permissions' } });
     await expect(provider().structured(prompt, InterpretationContentSchema)).rejects.toMatchObject({
       failure: 'bad_request',
@@ -100,9 +105,9 @@ describe('GeminiNativeProvider (kie.ai /gemini/v1)', () => {
       failure: 'invalid_output',
     });
     server.reply({ json: answer('{}'), delayMs: 300 });
-    await expect(provider(100).structured(prompt, InterpretationContentSchema)).rejects.toMatchObject(
-      { failure: 'timeout' },
-    );
+    await expect(
+      provider(100).structured(prompt, InterpretationContentSchema),
+    ).rejects.toMatchObject({ failure: 'timeout' });
   });
 
   it('turns a zod schema into Gemini’s: upper-case types, nullable, no unknown keywords', () => {
