@@ -60,8 +60,10 @@ SkillUnits_Projects); the Hetzner scheme below stays the plan for production.
   (60 on the first start; the admin's edits are never overwritten).
 - Models: LLM `gemini-3-6-flash` through kie.ai's Gemini API, fallback `gemini-3.6-flash` on
   Google AI Studio, images `grok-imagine/text-to-image`, voice ElevenLabs directly (Sarah).
-  `APP_ATTEST_ROOT_CA` holds Apple's App Attestation root (from apple.com, valid to 2045);
-  key registration also needs `APPLE_TEAM_ID`.
+  `APP_ATTEST_ROOT_CA` holds Apple's App Attestation root (from apple.com, valid to 2045).
+- Apple: bundle id `com.braincode.dreamer.io` (registered through the App Store Connect API with
+  Sign in with Apple, Push, Associated Domains, In-App Purchase), team `LDX2G6X7Y2`;
+  `APPLE_BUNDLE_ID` and `APPLE_TEAM_ID` set - the AASA file answers, `smoke:edge` 10 of 10.
 - Premium for a test account until RevenueCat is connected:
   `railway run -s api -e staging -- pnpm --filter @dreamer/api staging:grant-premium --user <id> [--days 30] [--revoke]`.
 
