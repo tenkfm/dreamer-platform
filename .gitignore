@@ -33,3 +33,7 @@ apps/api/eval/reports/
 
 # AdminJS build output
 .adminjs/
+
+# Local keys for setup work - never committed
+.alaccess
+.aiaccess
