@@ -134,6 +134,9 @@ describe('insights', () => {
       .set(auth)
       .send({ clientId: 'client-insight-new', text: 'Another dream tonight.' })
       .expect(201);
+    // The fake clock is Node's; Postgres stamps createdAt with the real date, which has
+    // left this week since the test was written. Put the new dream on the faked "today".
+    await prisma.dream.update({ where: { id: body.id }, data: { createdAt: NOW } });
     expect((await get(auth, 'week').expect(200)).body.count).toBe(5);
     await request(app.getHttpServer()).delete(`/v1/dreams/${body.id}`).set(auth).expect(204);
     expect((await get(auth, 'week').expect(200)).body.count).toBe(4);
