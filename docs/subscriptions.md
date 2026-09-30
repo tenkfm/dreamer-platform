@@ -11,17 +11,21 @@ Project `dreamerapp` (`proj1d74a43f`):
 | What        | Value                                                                                                                                                                                     |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Entitlement | `premium` ("Dreamer Premium") - the one the API checks                                                                                                                                    |
-| Products    | `dreamer.yearly` (P1Y) and `dreamer.weekly` (P1W), in RevenueCat's **Test Store** app for now, both attached to `premium`                                                                 |
+| Apps        | "Dreamer iOS" (App Store, `com.braincode.dreamer.io`) and RevenueCat's Test Store                                                                                                         |
+| Products    | `dreamer.yearly` (P1Y) and `dreamer.weekly` (P1W) in both apps, all attached to `premium`                                                                                                 |
 | Offering    | `dreamer` (current): package `$rc_annual` -> yearly, `$rc_weekly` -> weekly                                                                                                               |
 | Webhook     | "Dreamer staging API" -> `https://staging-api.dreamerapp.io/v1/webhooks/revenuecat`, all apps and events, the stage's `REVENUECAT_WEBHOOK_AUTH`; a test delivery arrived and was accepted |
 
 Onboarding leftovers (entitlement `dreamerapp_pro`, products `yearly`/`monthly`/`lifetime`,
 offering `default`) are untouched and unused.
 
-Still to do, outside the API: the subscriptions in App Store Connect (group, `dreamer.yearly` with
-a 7-day trial at $39.99, `dreamer.weekly` at $6.99), then an App Store app in RevenueCat (bundle
-id, In-App Purchase Key `.p8` + Issuer ID from App Store Connect) with the same two products
-attached to `premium` and the offering. The production webhook goes in when production exists.
+App Store Connect (set up through its API, 2026-10-01): app 6817921054 "Dreamer: Dream Meaning &
+Diary", subscription group "Dreamer Premium" with `dreamer.yearly` ($39.99, 1-week free trial) and
+`dreamer.weekly` ($6.99), priced in all 175 territories (Apple's equalized prices from the US
+price), English localization and review notes. Still to do by hand: the In-App Purchase Key
+(`.p8`, App Store Connect -> Users and Access -> Integrations -> In-App Purchase) uploaded to the
+"Dreamer iOS" app in RevenueCat, the Paid Apps agreement, and a paywall screenshot for review.
+The production webhook goes in when production exists.
 
 ## Webhook (BE-06.1)
 
