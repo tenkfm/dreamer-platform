@@ -116,6 +116,13 @@ export const envSchema = z
     /** One LLM call; past it the call counts as failed and the fallback takes over. */
     LLM_TIMEOUT_MS: positiveInt(25_000),
     /**
+     * Which LLM is asked first; the other is the fallback. Google by Tony's
+     * decision (2026-09-30): faster and steadier than kie.ai's Gemini that week.
+     */
+    LLM_PRIMARY: z.enum(['google', 'kie']).default('google'),
+    /** kie.ai's own timeout - it answers slower than Google (p95 ~22 s on staging). */
+    KIE_LLM_TIMEOUT_MS: positiveInt(40_000),
+    /**
      * Stream the main lens with a separate call while the full interpretation
      * is written (first text on screen in seconds). Off: one call, no text
      * events before `ready`. docs/ai.md records which was measured faster.

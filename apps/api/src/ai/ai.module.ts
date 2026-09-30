@@ -13,7 +13,7 @@ import { GeminiNativeProvider } from './llm/gemini-native.provider';
 import { OpenAiCompatibleProvider } from './llm/openai-compatible.provider';
 import { PromptService } from './prompts/prompt.service';
 
-/** kie.ai - the primary. `model` overrides KIE_LLM_MODEL (the eval compares models). */
+/** kie.ai's Gemini. `model` overrides KIE_LLM_MODEL (the eval compares models). */
 export function kieProvider(
   config: AppConfigService,
   model = config.get('KIE_LLM_MODEL'),
@@ -26,7 +26,7 @@ export function kieProvider(
       model,
       streamFlag: 'body',
       thinkingLevel: config.get('LLM_REASONING_EFFORT'),
-      timeoutMs: config.get('LLM_TIMEOUT_MS'),
+      timeoutMs: config.get('KIE_LLM_TIMEOUT_MS'),
     });
   return new OpenAiCompatibleProvider({
     name: 'kie',
@@ -35,11 +35,11 @@ export function kieProvider(
     model,
     structuredMode: config.get('KIE_LLM_STRUCTURED') === 'tools' ? 'tools' : 'jsonPrompt',
     reasoningEffort: config.get('LLM_REASONING_EFFORT'),
-    timeoutMs: config.get('LLM_TIMEOUT_MS'),
+    timeoutMs: config.get('KIE_LLM_TIMEOUT_MS'),
   });
 }
 
-/** Google AI Studio - the fallback. `model` overrides GEMINI_FALLBACK_MODEL. */
+/** Google AI Studio. `model` overrides GEMINI_FALLBACK_MODEL. */
 export function googleProvider(
   config: AppConfigService,
   model = config.get('GEMINI_FALLBACK_MODEL'),
@@ -56,22 +56,23 @@ export function googleProvider(
 }
 
 /**
- * Providers in order: kie.ai (primary), Google AI Studio (fallback). Whatever
- * is configured is used; with neither, the mock keeps local development
- * running (and production logs an error).
+ * Providers in order: LLM_PRIMARY first (Google by default), the other as the
+ * fallback. Whatever is configured is used; with neither, the mock keeps local
+ * development running (and production logs an error).
  */
 export function llmProviders(config: AppConfigService): LlmProvider[] {
-  const providers: LlmProvider[] = [];
-  if (config.warnIfMissing('LLM kie.ai', 'KIE_API_KEY', 'KIE_LLM_BASE_URL', 'KIE_LLM_MODEL'))
-    providers.push(kieProvider(config));
-  if (
-    config.warnIfMissing(
-      'LLM Google AI Studio (fallback)',
-      'GOOGLE_AI_STUDIO_API_KEY',
-      'GEMINI_FALLBACK_MODEL',
-    )
+  const kie = config.warnIfMissing('LLM kie.ai', 'KIE_API_KEY', 'KIE_LLM_BASE_URL', 'KIE_LLM_MODEL')
+    ? kieProvider(config)
+    : null;
+  const google = config.warnIfMissing(
+    'LLM Google AI Studio',
+    'GOOGLE_AI_STUDIO_API_KEY',
+    'GEMINI_FALLBACK_MODEL',
   )
-    providers.push(googleProvider(config));
+    ? googleProvider(config)
+    : null;
+  const ordered = config.get('LLM_PRIMARY') === 'kie' ? [kie, google] : [google, kie];
+  const providers = ordered.filter((p): p is LlmProvider => p !== null);
   if (providers.length === 0) {
     if (config.isProduction)
       new Logger('AI').error('No LLM provider configured in production - using the mock');

@@ -41,13 +41,15 @@ prompt comes as a new version (blocker BE-03.2).
 One client for every generative model (`apps/api/src/ai`). Model names, URLs and prices
 come only from env - changing a model is a config change, never a code change.
 
-| Role     | Provider                            | Env                                                                              |
-| -------- | ----------------------------------- | -------------------------------------------------------------------------------- |
-| Primary  | kie.ai, OpenAI-compatible endpoint  | `KIE_API_KEY`, `KIE_LLM_BASE_URL`, `KIE_LLM_MODEL`, `KIE_LLM_STRUCTURED`         |
-| Fallback | Google AI Studio, OpenAI-compatible | `GOOGLE_AI_STUDIO_API_KEY`, `GOOGLE_AI_STUDIO_BASE_URL`, `GEMINI_FALLBACK_MODEL` |
+| Role (`LLM_PRIMARY=google`, the default) | Provider                                                                                      | Env                                                                              |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Primary                                  | Google AI Studio, OpenAI-compatible (LangChain `ChatOpenAI`), timeout `LLM_TIMEOUT_MS` (25 s) | `GOOGLE_AI_STUDIO_API_KEY`, `GOOGLE_AI_STUDIO_BASE_URL`, `GEMINI_FALLBACK_MODEL` |
+| Fallback                                 | kie.ai, Gemini's own API (`KIE_LLM_PROTOCOL=gemini`), timeout `KIE_LLM_TIMEOUT_MS` (40 s)     | `KIE_API_KEY`, `KIE_LLM_BASE_URL`, `KIE_LLM_MODEL`                               |
 
-Both go through LangChain `ChatOpenAI` with a different `baseURL`. Without keys the API runs
-on a deterministic mock provider (development, tests, CI).
+Google primary is Tony's decision of 2026-09-30: on staging it answered in ~4.4 s and every
+time, kie.ai's Gemini timed out 2 of 5 times at 25 s. `LLM_PRIMARY=kie` swaps them back without
+a release. (`GEMINI_FALLBACK_MODEL` keeps its name from when Google was the fallback.) Without
+keys the API runs on a deterministic mock provider (development, tests, CI).
 
 `LlmService` policy (docs/01):
 
