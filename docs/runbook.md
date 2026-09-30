@@ -81,7 +81,7 @@ premium; no new rows in Admin -> RevenueCatEvent for the last hours while sales 
      only (grey cloud).
    - timeouts / `5xx`: `grep revenuecat /var/log/nginx/dreamer-prod.access.log | tail`, and the
      API logs; is the API healthy?
-2. Users are not locked out meanwhile if `REVENUECAT_SECRET_API_KEY` is set: when the stored
+2. Users are not locked out meanwhile if `REVENUECAT_API_KEY` (API v2) is set: when the stored
    state says "not premium", the API asks RevenueCat directly (cached 60 s).
 3. After the fix, resend the missed events from the RevenueCat dashboard. Stored events are
    keyed by event id and an older event never overwrites a newer state, so resending is safe.

@@ -166,7 +166,9 @@ export const envSchema = z
     ELEVENLABS_MODEL: z.string().default('eleven_multilingual_v2'),
     STT_MODEL: optional,
 
-    REVENUECAT_SECRET_API_KEY: optional,
+    /** API v2 secret key, "Customer information: Read & Write" is enough. */
+    REVENUECAT_API_KEY: optional,
+    REVENUECAT_PROJECT_ID: optional,
     REVENUECAT_WEBHOOK_AUTH: optional,
 
     POSTHOG_KEY: optional,

@@ -97,7 +97,7 @@ describe('DELETE /v1/me', () => {
   let storage: MemoryStorage;
   let queue: ReturnType<typeof fakeQueue>;
   const apple = { configured: true, revoke: vi.fn(async () => true), exchangeCode: vi.fn() };
-  const revenuecat = { deleteSubscriber: vi.fn(async () => 'done' as const) };
+  const revenuecat = { deleteCustomer: vi.fn(async () => 'done' as const) };
   const posthog = { deletePerson: vi.fn(async () => 'done' as const) };
 
   beforeEach(async () => {
@@ -142,7 +142,7 @@ describe('DELETE /v1/me', () => {
     expect(await storage.list(storageKeys.recordingPrefix(bob.user.id))).toHaveLength(1);
 
     expect(apple.revoke).toHaveBeenCalledWith('apple-refresh-anna@example.com');
-    expect(revenuecat.deleteSubscriber).toHaveBeenCalledWith(anna.user.id);
+    expect(revenuecat.deleteCustomer).toHaveBeenCalledWith(anna.user.id);
     expect(posthog.deletePerson).toHaveBeenCalledWith(anna.user.id);
 
     const journal = await prisma.accountDeletion.findFirstOrThrow();
@@ -171,7 +171,7 @@ describe('DELETE /v1/me', () => {
   it('retries a failed step without repeating the finished ones', async () => {
     const anna = await populate(app, 'anna@example.com', storage);
     await request(app.getHttpServer()).delete('/v1/me').set(anna.auth).expect(204);
-    revenuecat.deleteSubscriber.mockRejectedValueOnce(new Error('RevenueCat down'));
+    revenuecat.deleteCustomer.mockRejectedValueOnce(new Error('RevenueCat down'));
 
     await expect(runCleanup()).rejects.toThrow(/incomplete: revenuecat/);
     let journal = await prisma.accountDeletion.findFirstOrThrow();
@@ -186,7 +186,7 @@ describe('DELETE /v1/me', () => {
     journal = await prisma.accountDeletion.findFirstOrThrow();
     expect(journal.completedAt).not.toBeNull();
     expect(apple.revoke).toHaveBeenCalledTimes(1);
-    expect(revenuecat.deleteSubscriber).toHaveBeenCalledTimes(2);
+    expect(revenuecat.deleteCustomer).toHaveBeenCalledTimes(2);
   });
 
   it('enqueues the cleanup with retries and a stable job id', async () => {

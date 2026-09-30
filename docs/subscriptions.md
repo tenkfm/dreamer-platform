@@ -4,6 +4,25 @@ RevenueCat is the source of truth for access (entitlement `premium`). The app bu
 StoreKit and configures Purchases with `appUserID` = our user id; the API mirrors RevenueCat's
 view in `subscriptions` and checks it on premium endpoints.
 
+## The RevenueCat project (set up through API v2, 2026-09-30)
+
+Project `dreamerapp` (`proj1d74a43f`):
+
+| What        | Value                                                                                                                                                                                     |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Entitlement | `premium` ("Dreamer Premium") - the one the API checks                                                                                                                                    |
+| Products    | `dreamer.yearly` (P1Y) and `dreamer.weekly` (P1W), in RevenueCat's **Test Store** app for now, both attached to `premium`                                                                 |
+| Offering    | `dreamer` (current): package `$rc_annual` -> yearly, `$rc_weekly` -> weekly                                                                                                               |
+| Webhook     | "Dreamer staging API" -> `https://staging-api.dreamerapp.io/v1/webhooks/revenuecat`, all apps and events, the stage's `REVENUECAT_WEBHOOK_AUTH`; a test delivery arrived and was accepted |
+
+Onboarding leftovers (entitlement `dreamerapp_pro`, products `yearly`/`monthly`/`lifetime`,
+offering `default`) are untouched and unused.
+
+Still to do, outside the API: the subscriptions in App Store Connect (group, `dreamer.yearly` with
+a 7-day trial at $39.99, `dreamer.weekly` at $6.99), then an App Store app in RevenueCat (bundle
+id, In-App Purchase Key `.p8` + Issuer ID from App Store Connect) with the same two products
+attached to `premium` and the offering. The production webhook goes in when production exists.
+
 ## Webhook (BE-06.1)
 
 `POST /v1/webhooks/revenuecat`
@@ -56,10 +75,14 @@ Premium (`isPremiumStatus` in `@dreamer/shared`): `trialing`, `active`, `gracePe
 `PremiumService.isPremium(userId)`:
 
 1. The `subscriptions` row (kept by the webhooks). Premium -> done, no network.
-2. Otherwise RevenueCat's REST API (`GET /v1/subscribers/:id`, `REVENUECAT_SECRET_API_KEY`):
-   right after a purchase the app is faster than the webhook. A premium answer is written to
-   the table without `lastEventAt`, so the webhooks that follow still apply in order.
-3. Every REST answer - yes or no - is cached in Redis for 60 s (`rc:subscriber:<userId>`), so a
+2. Otherwise RevenueCat's REST API v2 (`GET /projects/:project/customers/:id` and its
+   `/subscriptions`; `REVENUECAT_API_KEY` with "Customer information: Read & Write",
+   `REVENUECAT_PROJECT_ID`): right after a purchase the app is faster than the webhook. The
+   premium subscription that gives access decides (status, store, plan from the product's store
+   identifier, renewal); a premium entitlement without a subscription (a grant, a lifetime)
+   counts as active. A premium answer is written to the table without `lastEventAt`, so the
+   webhooks that follow still apply in order.
+3. Every REST answer - yes or no - is cached in Redis for 60 s (`rc:customer:<userId>`), so a
    free user's requests do not each call RevenueCat. A webhook that changes the user drops the
    cache. RevenueCat down: the table decides, nothing is cached.
 

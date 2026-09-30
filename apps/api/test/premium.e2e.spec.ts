@@ -20,25 +20,32 @@ class PremiumProbeController {
   }
 }
 
-const inAWeek = () => new Date(Date.now() + 7 * 86_400_000).toISOString();
-const trialSubscriber = () => ({
-  entitlements: { premium: { expires_date: inAWeek(), product_identifier: 'dreamer.yearly' } },
-  subscriptions: {
-    'dreamer.yearly': {
-      expires_date: inAWeek(),
-      period_type: 'trial',
+const inAWeek = () => Date.now() + 7 * 86_400_000;
+/** A RevenueCat API v2 customer right after a trial purchase (the client's shape). */
+const trialCustomer = () => ({
+  subscriptions: [
+    {
+      status: 'trialing',
+      auto_renewal_status: 'will_renew',
+      gives_access: true,
+      current_period_ends_at: inAWeek(),
       store: 'app_store',
-      is_sandbox: true,
+      environment: 'sandbox',
+      product_id: 'prod-yearly',
+      entitlements: { items: [{ lookup_key: 'premium' }] },
+      productStoreId: 'dreamer.yearly',
     },
-  },
+  ],
+  activeEntitlements: [{ lookupKey: 'premium', expiresAt: inAWeek() }],
 });
+const noPremium = () => ({ subscriptions: [], activeEntitlements: [] });
 
 describe('Premium access', () => {
   let app: INestApplication;
-  let revenueCat: { configured: boolean; getSubscriber: ReturnType<typeof vi.fn> };
+  let revenueCat: { configured: boolean; getCustomer: ReturnType<typeof vi.fn> };
 
   async function boot(configured: boolean, answer: () => unknown = () => null) {
-    revenueCat = { configured, getSubscriber: vi.fn(async () => answer()) };
+    revenueCat = { configured, getCustomer: vi.fn(async () => answer()) };
     app = await createTestApp({
       real: true,
       controllers: [PremiumProbeController],
@@ -78,11 +85,11 @@ describe('Premium access', () => {
     const { auth } = await signedInUser(app);
     await request(app.getHttpServer()).get('/v1/test-premium').set(auth).expect(200);
     await createDream(auth).expect(201);
-    expect(revenueCat.getSubscriber).not.toHaveBeenCalled();
+    expect(revenueCat.getCustomer).not.toHaveBeenCalled();
   });
 
   it('right after a purchase, before the webhook: RevenueCat is asked and the answer kept', async () => {
-    await boot(true, trialSubscriber);
+    await boot(true, trialCustomer);
     const { user, auth } = await signedInUser(app, { premium: false });
 
     const sub = await request(app.getHttpServer()).get('/v1/subscription').set(auth).expect(200);
@@ -99,7 +106,7 @@ describe('Premium access', () => {
       lastEventAt: null,
     });
     // The first answer is stored; nothing asks RevenueCat again.
-    expect(revenueCat.getSubscriber).toHaveBeenCalledTimes(1);
+    expect(revenueCat.getCustomer).toHaveBeenCalledTimes(1);
 
     // The webhook that follows still applies.
     await request(app.getHttpServer())
@@ -110,12 +117,12 @@ describe('Premium access', () => {
   });
 
   it('a "no" from RevenueCat is cached for 60 s too', async () => {
-    await boot(true, () => ({ entitlements: {}, subscriptions: {} }));
+    await boot(true, noPremium);
     const { auth } = await signedInUser(app, { premium: false });
     await createDream(auth, 'client-a').expect(402);
     await createDream(auth, 'client-b').expect(402);
     await request(app.getHttpServer()).get('/v1/subscription').set(auth).expect(200);
-    expect(revenueCat.getSubscriber).toHaveBeenCalledTimes(1);
+    expect(revenueCat.getCustomer).toHaveBeenCalledTimes(1);
   });
 
   it('RevenueCat down: the table decides (402), nothing cached, the next request asks again', async () => {
@@ -125,11 +132,11 @@ describe('Premium access', () => {
     const { auth } = await signedInUser(app, { premium: false });
     await createDream(auth, 'client-a').expect(402);
     await createDream(auth, 'client-b').expect(402);
-    expect(revenueCat.getSubscriber).toHaveBeenCalledTimes(2);
+    expect(revenueCat.getCustomer).toHaveBeenCalledTimes(2);
   });
 
   it('a webhook drops the cached answer: an expiry takes premium away at once', async () => {
-    await boot(true, trialSubscriber);
+    await boot(true, trialCustomer);
     const { user, auth } = await signedInUser(app, { premium: false });
     await createDream(auth, 'client-a').expect(201);
     await request(app.getHttpServer())
@@ -137,10 +144,7 @@ describe('Premium access', () => {
       .set(WEBHOOK_AUTH)
       .send({ event: rcEvent('EXPIRATION', user.id) })
       .expect(200);
-    revenueCat.getSubscriber.mockImplementation(async () => ({
-      entitlements: {},
-      subscriptions: {},
-    }));
+    revenueCat.getCustomer.mockImplementation(async () => noPremium());
     await createDream(auth, 'client-b').expect(402);
   });
 });

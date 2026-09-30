@@ -64,35 +64,77 @@ describe('PostHogAdminClient', () => {
   });
 });
 
-describe('RevenueCatClient', () => {
-  const configured = config({ REVENUECAT_SECRET_API_KEY: 'sk_test' });
+describe('RevenueCatClient (API v2)', () => {
+  const configured = config({ REVENUECAT_API_KEY: 'sk_test', REVENUECAT_PROJECT_ID: 'proj1' });
+  const base = 'https://api.revenuecat.com/v2/projects/proj1';
+  // Shapes recorded from the real project (2026-09-30).
+  const customer = {
+    id: 'user-1',
+    active_entitlements: { items: [{ entitlement_id: 'entl1', expires_at: 1790802170590 }] },
+  };
+  const subscriptions = {
+    items: [
+      {
+        status: 'trialing',
+        auto_renewal_status: 'will_renew',
+        gives_access: true,
+        current_period_ends_at: 1790802170590,
+        store: 'app_store',
+        environment: 'sandbox',
+        product_id: 'prod1',
+        entitlements: { items: [{ lookup_key: 'premium' }] },
+      },
+    ],
+  };
 
-  it('reads a subscriber, null when unknown, and deletes one', async () => {
+  it('reads a customer: subscriptions with their store ids, active entitlements by key', async () => {
     const calls = stubFetch(
-      { status: 200, body: { subscriber: { entitlements: {} } } },
-      { status: 404 },
-      { status: 200, body: {} },
+      { status: 200, body: customer },
+      { status: 200, body: subscriptions },
+      { status: 200, body: { id: 'prod1', store_identifier: 'dreamer.yearly' } },
+      { status: 200, body: { items: [{ id: 'entl1', lookup_key: 'premium' }] } },
+      // The second read: product and entitlement lookups are cached.
+      { status: 200, body: customer },
+      { status: 200, body: subscriptions },
       { status: 404 },
     );
     const client = new RevenueCatClient(configured);
-    expect(await client.getSubscriber('user-1')).toEqual({ entitlements: {} });
-    expect(await client.getSubscriber('user-2')).toBeNull();
-    expect(await client.deleteSubscriber('user-1')).toBe('done');
-    expect(await client.deleteSubscriber('never-bought')).toBe('done');
-    expect(calls[0]!.url).toBe('https://api.revenuecat.com/v1/subscribers/user-1');
+    const first = await client.getCustomer('user-1');
+    expect(first).toEqual({
+      subscriptions: [
+        expect.objectContaining({ status: 'trialing', productStoreId: 'dreamer.yearly' }),
+      ],
+      activeEntitlements: [{ lookupKey: 'premium', expiresAt: 1790802170590 }],
+    });
+    expect(calls.map((c) => c.url)).toEqual([
+      `${base}/customers/user-1`,
+      `${base}/customers/user-1/subscriptions?limit=20`,
+      `${base}/products/prod1`,
+      `${base}/entitlements?limit=100`,
+    ]);
     expect((calls[0]!.init?.headers as Record<string, string>).Authorization).toBe(
       'Bearer sk_test',
     );
-    expect(calls[2]!.init?.method).toBe('DELETE');
+    await client.getCustomer('user-1');
+    expect(calls).toHaveLength(6);
+    expect(await client.getCustomer('never-seen')).toBeNull();
+  });
+
+  it('deletes a customer; one that never bought is done too', async () => {
+    const calls = stubFetch({ status: 200, body: {} }, { status: 404 });
+    const client = new RevenueCatClient(configured);
+    expect(await client.deleteCustomer('user-1')).toBe('done');
+    expect(await client.deleteCustomer('never-bought')).toBe('done');
+    expect(calls[0]).toMatchObject({ url: `${base}/customers/user-1`, init: { method: 'DELETE' } });
   });
 
   it('is skipped without a key and fails loudly on errors', async () => {
-    const off = new RevenueCatClient(config({}));
-    expect(await off.getSubscriber('u')).toBeNull();
-    expect(await off.deleteSubscriber('u')).toBe('skipped');
+    const off = new RevenueCatClient(config({ REVENUECAT_API_KEY: 'sk_test' }));
+    expect(await off.getCustomer('u')).toBeNull();
+    expect(await off.deleteCustomer('u')).toBe('skipped');
     stubFetch({ status: 503 }, { status: 500 });
-    await expect(new RevenueCatClient(configured).getSubscriber('u')).rejects.toThrow(/503/);
-    await expect(new RevenueCatClient(configured).deleteSubscriber('u')).rejects.toThrow(/500/);
+    await expect(new RevenueCatClient(configured).getCustomer('u')).rejects.toThrow(/503/);
+    await expect(new RevenueCatClient(configured).deleteCustomer('u')).rejects.toThrow(/500/);
   });
 });
 

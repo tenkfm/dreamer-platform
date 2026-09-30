@@ -3,10 +3,10 @@ import { isPremiumStatus, type PaywallVariant, type Subscription } from '@dreame
 import { RevenueCatClient } from '../integrations/revenuecat.client';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
-import { stateFromSubscriber } from './revenuecat-subscriber';
+import { stateFromCustomer } from './revenuecat-customer';
 import { toState, type SubscriptionState } from './subscription-state';
 
-const cacheKey = (userId: string) => `rc:subscriber:${userId}`;
+const cacheKey = (userId: string) => `rc:customer:${userId}`;
 
 /** How long an answer of the RevenueCat API is trusted (docs/01: 60 s). */
 export const REVENUECAT_CACHE_SEC = 60;
@@ -68,7 +68,7 @@ export class PremiumService {
 
     let state: SubscriptionState | null;
     try {
-      state = stateFromSubscriber(await this.revenueCat.getSubscriber(userId), now);
+      state = stateFromCustomer(await this.revenueCat.getCustomer(userId), now);
     } catch (error) {
       // RevenueCat down: the table's answer stands; not cached, so the next request retries.
       this.logger.warn(`RevenueCat lookup failed: ${(error as Error).message}`);

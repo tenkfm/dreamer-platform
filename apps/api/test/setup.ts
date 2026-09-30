@@ -25,7 +25,7 @@ process.env.ADMIN_SESSION_SECRET = 'test-admin-session-secret-long-enough';
 for (const key of [
   'KIE_API_KEY',
   'RESEND_API_KEY',
-  'REVENUECAT_SECRET_API_KEY',
+  'REVENUECAT_API_KEY',
   'POSTHOG_KEY',
   'GOOGLE_AI_STUDIO_API_KEY',
   'ELEVENLABS_API_KEY',

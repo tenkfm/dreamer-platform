@@ -27,7 +27,7 @@ type StepResult = 'done' | 'skipped';
 /**
  * Deleting an account (App Review 5.1.1(v), GDPR): every row in one cascading
  * delete, then a cleanup job for what lives elsewhere - files in R2, the Apple
- * grant, the RevenueCat subscriber, the PostHog person. The job is retried
+ * grant, the RevenueCat customer, the PostHog person. The job is retried
  * until every step is done; each step is idempotent. The journal keeps only a
  * hash of the id and the outcome of each step.
  *
@@ -110,7 +110,7 @@ export class AccountDeletionService {
         await this.apple.revoke(this.encryption.decrypt(sealed));
       return 'done';
     });
-    await run('revenuecat', () => this.revenuecat.deleteSubscriber(job.userId));
+    await run('revenuecat', () => this.revenuecat.deleteCustomer(job.userId));
     await run('posthog', () => this.posthog.deletePerson(job.userId));
 
     await this.prisma.accountDeletion.update({
