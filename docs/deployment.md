@@ -42,7 +42,12 @@ SkillUnits_Projects); the Hetzner scheme below stays the plan for production.
 | `Redis`    | Railway Redis; the URL carries `?family=0` (the private network is IPv6)                                      |
 | bucket     | `dreamer-media-staging` (S3-compatible, private) - the `R2_*` variables; media URLs are presigned             |
 
-- URL: https://api-staging-0ea4.up.railway.app (the kie.ai callback and `APP_URL` point there).
+- URL: https://staging-api.dreamerapp.io - a Railway custom domain; in Cloudflare a DNS-only CNAME
+  to Railway's target (not proxied: webhooks, the event stream and client IPs) and Railway's
+  `_railway-verify` TXT; Let's Encrypt certificate issued and renewed by Railway. `APP_URL`,
+  `APP_LINK_BASE_URL` and the kie.ai callback point there; the `*.up.railway.app` domain answers too.
+- R2 (Cloudflare account): `dreamer-prod` (EEUR) waits for production; staging keeps its media in
+  the Railway bucket.
 - Deploy: `railway up -s api -e staging --ci`, then the same for `worker` (one build each).
   Migrations run when the API starts (`dist/start.js`); if they fail the new API does not
   start and Railway keeps the previous one.
@@ -93,15 +98,15 @@ STAGE=staging DREAMER_ENV_FILE=/srv/dreamer/staging/.env IMAGE_TAG=<sha> API_POR
 
 Two stages on the same server, side by side; they share nothing but the host and the edge nginx.
 
-|                                   | staging                       | prod                               |
-| --------------------------------- | ----------------------------- | ---------------------------------- |
-| API host                          | `staging-api.<domain>`        | `api.<domain>`                     |
-| `STAGE` / compose project         | `staging` / `dreamer-staging` | `prod` / `dreamer-prod`            |
-| `API_PORT` (127.0.0.1 only)       | 3110                          | 3100                               |
-| env file                          | `/srv/dreamer/staging/.env`   | `/srv/dreamer/prod/.env`           |
-| R2 bucket                         | `dreamer-media-staging`       | `dreamer-media-prod`               |
-| media host (`R2_PUBLIC_BASE_URL`) | `media-staging.<domain>`      | `media.<domain>`                   |
-| RevenueCat / APNs                 | sandbox                       | production (`APNS_ENV=production`) |
+|                                   | staging                                | prod                               |
+| --------------------------------- | -------------------------------------- | ---------------------------------- |
+| API host                          | `staging-api.<domain>`                 | `api.<domain>`                     |
+| `STAGE` / compose project         | `staging` / `dreamer-staging`          | `prod` / `dreamer-prod`            |
+| `API_PORT` (127.0.0.1 only)       | 3110                                   | 3100                               |
+| env file                          | `/srv/dreamer/staging/.env`            | `/srv/dreamer/prod/.env`           |
+| R2 bucket                         | Railway bucket `dreamer-media-staging` | R2 `dreamer-prod` (EEUR)           |
+| media host (`R2_PUBLIC_BASE_URL`) | `media-staging.<domain>`               | `media.<domain>`                   |
+| RevenueCat / APNs                 | sandbox                                | production (`APNS_ENV=production`) |
 
 `<domain>` is not chosen yet (blocker in PROGRESS.md) - nothing in the repo carries a guessed value.
 

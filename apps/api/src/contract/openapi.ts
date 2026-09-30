@@ -232,11 +232,15 @@ export function buildOpenApi() {
     },
     servers: [
       {
-        // The product domain is not decided yet (blocker BE-12.2): a placeholder, never a guess.
+        // api.dreamerapp.io (production) or staging-api.dreamerapp.io.
         url: 'https://{host}',
         description: 'Production or staging',
         variables: {
-          host: { default: 'api.example.com', description: 'api.<domain> or staging-api.<domain>' },
+          host: {
+            default: 'api.dreamerapp.io',
+            enum: ['api.dreamerapp.io', 'staging-api.dreamerapp.io'],
+            description: 'Production or staging',
+          },
         },
       },
       { url: 'http://localhost:3100', description: 'Local API (pnpm dev:api)' },

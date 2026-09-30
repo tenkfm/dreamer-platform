@@ -2,7 +2,7 @@
 openapi: 3.1.0
 info:
   title: Dreamer API
-  version: 1.0.0
+  version: 1.0.1
   description: |-
     API of the Dreamer iOS app (phase 1, app2app). Generated from the zod schemas in packages/shared - do not edit by hand; run `pnpm contract`.
 
@@ -15,8 +15,11 @@ servers:
     description: Production or staging
     variables:
       host:
-        default: api.example.com
-        description: api.<domain> or staging-api.<domain>
+        default: api.dreamerapp.io
+        enum:
+          - api.dreamerapp.io
+          - staging-api.dreamerapp.io
+        description: Production or staging
   - url: http://localhost:3100
     description: Local API (pnpm dev:api)
   - url: http://localhost:4010

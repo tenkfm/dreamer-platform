@@ -4,7 +4,7 @@
 schemas the API validates with (so it cannot drift from the code - CI checks it). This page is
 what the contract cannot say: how the pieces behave together.
 
-- **Swagger UI**: `https://<api host>/docs` (staging: https://api-staging-0ea4.up.railway.app/docs,
+- **Swagger UI**: `https://<api host>/docs` (staging: https://staging-api.dreamerapp.io/docs,
   locally http://localhost:3100/docs) - every endpoint with schemas and examples, "Try it out"
   against that server (Authorize with the access token). The document itself:
   `/docs/openapi.json`, `/docs/openapi.yaml` - feed either to swift-openapi-generator.
@@ -13,7 +13,7 @@ what the contract cannot say: how the pieces behave together.
 
 ## Basics
 
-- Base URL: `https://api.<domain>` (production), `https://staging-api.<domain>` (staging,
+- Base URL: `https://api.dreamerapp.io` (production), `https://staging-api.dreamerapp.io` (staging,
   sandbox purchases and APNs sandbox), `http://localhost:3100` locally. Everything is under
   `/v1`, except `/health` and the universal-link paths.
 - JSON in and out, UTF-8, dates as ISO 8601 UTC (`2026-09-25T06:12:00.000Z`). Request bodies up
