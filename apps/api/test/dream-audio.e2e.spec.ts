@@ -82,14 +82,12 @@ describe('dream audio', () => {
 
   /** One attempt of a tts job, as the worker would run it (3 attempts in all). */
   const attempt = (job: { name: string; data: unknown }, n = 1) =>
-    app
-      .get(TtsProcessor)
-      .handle({
-        name: job.name,
-        data: job.data,
-        attemptsMade: n - 1,
-        opts: { attempts: 3 },
-      } as never);
+    app.get(TtsProcessor).handle({
+      name: job.name,
+      data: job.data,
+      attemptsMade: n - 1,
+      opts: { attempts: 3 },
+    } as never);
 
   /** Runs the queued tts jobs, first attempt each. */
   async function runTts() {

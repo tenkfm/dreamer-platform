@@ -120,11 +120,12 @@ describe('HTTP contract', () => {
     app = await createTestApp({ controllers: [ProbeController] });
     const page = await request(app.getHttpServer()).get('/docs').expect(200);
     expect(page.text).toContain('Dreamer API');
-    const assets = [...page.text.matchAll(/(?:src|href)="\.?\/?(?:docs\/)?([\w.-]+\.(?:js|css))"/g)].map(
-      (m) => m[1],
-    );
+    const assets = [
+      ...page.text.matchAll(/(?:src|href)="\.?\/?(?:docs\/)?([\w.-]+\.(?:js|css))"/g),
+    ].map((m) => m[1]);
     expect(assets.length).toBeGreaterThan(1);
-    for (const asset of assets) await request(app.getHttpServer()).get(`/docs/${asset}`).expect(200);
+    for (const asset of assets)
+      await request(app.getHttpServer()).get(`/docs/${asset}`).expect(200);
 
     const { body } = await request(app.getHttpServer()).get('/docs/openapi.json').expect(200);
     expect(body.info).toMatchObject({ title: 'Dreamer API', version: CONTRACT_VERSION });

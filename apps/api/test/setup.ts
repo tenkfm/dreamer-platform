@@ -15,7 +15,8 @@ process.env.REDIS_URL = `${(process.env.REDIS_URL ?? 'redis://localhost:57379').
 process.env.DATABASE_URL = testDatabaseUrl();
 // The webhook secret of the tests (a fixed value, so fixtures can send it).
 process.env.REVENUECAT_WEBHOOK_AUTH = 'Bearer test-revenuecat-webhook';
-process.env.GOOGLE_SIGNIN_CLIENT_IDS = 'test-ios.apps.googleusercontent.com, test-web.apps.googleusercontent.com';
+process.env.GOOGLE_SIGNIN_CLIENT_IDS =
+  'test-ios.apps.googleusercontent.com, test-web.apps.googleusercontent.com';
 process.env.KIE_CALLBACK_URL = 'https://api.dreamer.test/v1/webhooks/kie';
 process.env.KIE_CALLBACK_SECRET = 'test-kie-callback-secret';
 process.env.KIE_IMAGE_MODEL = 'google/nano-banana';
