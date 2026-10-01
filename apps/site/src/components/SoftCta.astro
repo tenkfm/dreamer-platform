@@ -1,0 +1,35 @@
+---
+import { appStoreLink } from '../lib/site';
+
+interface Props {
+  campaign: string;
+}
+---
+
+<aside class="soft" aria-label="Dreamer app">
+  <p>
+    Your dream is more specific than any article. Describe it in Dreamer and get an interpretation
+    of your exact dream in 30 seconds.
+  </p>
+  <a class="btn btn-pill" href={appStoreLink(Astro.props.campaign)} rel="noopener">Try it on my dream</a>
+</aside>
+
+<style>
+  .soft {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    padding: 18px 20px;
+    border-radius: 20px;
+    background: rgb(46 70 119 / 0.06);
+    border: 1px dashed rgb(46 70 119 / 0.25);
+    color: var(--text-secondary);
+    font-size: 15px;
+  }
+  @media (min-width: 700px) {
+    .soft {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+  }
+</style>

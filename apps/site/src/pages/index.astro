@@ -1,5 +1,4 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Phone from '../components/Phone.astro';
 import StoreButton from '../components/StoreButton.astro';
@@ -7,10 +6,10 @@ import Sparkle from '../components/Sparkle.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import Faq from '../components/Faq.astro';
 import { site } from '../lib/site';
+import { publishedArticles } from '../lib/published';
 
-const latest = (await getCollection('articles', (a) => !a.data.draft))
-  .sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
-  .slice(0, 3);
+// The most searched topics first (P1), six of them.
+const latest = (await publishedArticles()).slice(0, 6);
 
 const steps = [
   {
@@ -167,6 +166,8 @@ const jsonLd = [
   description="Tell your dream out loud in 10 seconds and get a personal dream interpretation, its key symbols and an image of your dream. A calm dream journal for iPhone."
   sky="tall"
   jsonLd={jsonLd}
+  promo={false}
+  campaign="seo_home"
 >
   <section class="hero container">
     <div class="hero__text">
@@ -177,7 +178,7 @@ const jsonLd = [
         behind it and an image of your dream - every morning.
       </p>
       <div class="hero__cta">
-        <StoreButton />
+        <StoreButton campaign="seo_home" />
         <p class="hero__note">7 days free on the yearly plan · iPhone</p>
       </div>
     </div>
@@ -265,7 +266,7 @@ const jsonLd = [
           treat anything. If nightmares, poor sleep or low mood weigh on you, talk to a doctor or a
           therapist.
         </p>
-        <a class="btn btn-pill" href="/articles/topic/dream-science">Read more about dream science</a>
+        <a class="btn btn-pill" href="/sleep">Read more about dream science</a>
       </div>
     </div>
   </section>
@@ -340,7 +341,7 @@ const jsonLd = [
     <div class="final glass">
       <h2 class="h2">Your next dream is tonight</h2>
       <p class="lead">Keep it. Understand it. See where it leads.</p>
-      <StoreButton />
+      <StoreButton campaign="seo_home" />
     </div>
   </section>
 </Base>

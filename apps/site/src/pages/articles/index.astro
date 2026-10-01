@@ -1,19 +1,16 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import ArticlesHead from '../../components/ArticlesHead.astro';
-import { CATEGORIES } from '../../lib/categories';
+import { addressOf, liveSections, publishedArticles } from '../../lib/published';
 import { site } from '../../lib/site';
 
 const PER_SECTION = 6;
-const articles = (await getCollection('articles', (a) => !a.data.draft)).sort(
-  (a, b) => b.data.published.getTime() - a.data.published.getTime(),
-);
-const sections = CATEGORIES.map((c) => ({
-  ...c,
-  items: articles.filter((a) => a.data.category === c.slug),
-})).filter((s) => s.items.length > 0);
+const articles = await publishedArticles();
+const sections = (await liveSections()).map((s) => ({
+  ...s,
+  items: articles.filter((a) => addressOf(a).section === s.slug),
+}));
 
 const jsonLd = [
   {
@@ -21,33 +18,34 @@ const jsonLd = [
     '@type': 'CollectionPage',
     name: 'Dreamer articles about dreams',
     url: `${site.url}/articles`,
-    hasPart: articles.map((a) => ({
-      '@type': 'Article',
-      headline: a.data.title,
-      url: `${site.url}/articles/${a.id}`,
+    hasPart: sections.map((s) => ({
+      '@type': 'CollectionPage',
+      name: s.name,
+      url: `${site.url}/${s.slug}`,
     })),
   },
 ];
 ---
 
 <Base
-  title="Articles about Dreams: Meanings, Science and Tips | Dreamer"
-  description="What dreams mean, why we dream and how to remember more of them. Calm, research-based articles about dream meanings, nightmares, lucid dreaming and dream journaling."
+  title="Dream Meanings, Dream Science and Tips | Dreamer"
+  description="What dreams mean, why we dream and how to remember more of them. Research-based articles about dream meanings, nightmares, lucid dreaming and dream interpretation."
   jsonLd={jsonLd}
+  campaign="seo_articles"
 >
   <ArticlesHead
     title="Articles about dreams"
-    lead="What dreams mean, why we have them and how to remember more of them."
+    lead={`What dreams mean, why we have them and how to remember more of them. ${articles.length} articles.`}
   />
   <div class="container">
     {
       sections.map((s) => (
         <section class="block" aria-labelledby={`s-${s.slug}`}>
           <div class="block__head">
-            <h2 id={`s-${s.slug}`}>{s.name}</h2>
-            {s.items.length > PER_SECTION && (
-              <a href={`/articles/topic/${s.slug}`}>All {s.items.length}</a>
-            )}
+            <h2 id={`s-${s.slug}`}>
+              <a href={`/${s.slug}`}>{s.name}</a>
+            </h2>
+            <a href={`/${s.slug}`}>All {s.items.length}</a>
           </div>
           <p class="block__blurb">{s.blurb}</p>
           <div class="grid">
@@ -74,7 +72,10 @@ const jsonLd = [
   .block__head h2 {
     font-size: 24px;
   }
-  .block__head a {
+  .block__head h2 a {
+    text-decoration: none;
+  }
+  .block__head > a {
     font-size: 14px;
     color: var(--accent);
     white-space: nowrap;

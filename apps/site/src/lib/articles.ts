@@ -10,18 +10,18 @@ export function readingMinutes(markdown: string): number {
 
 interface Related {
   id: string;
-  data: { category: string; published: Date };
+  data: { cluster: string; published: Date };
 }
 
 /**
- * Further reading for an article: the same section first, newest first, then
- * the rest - so every article links to a few others and none is an orphan.
+ * Further reading: the same cluster first (the hub of a cluster lists all of
+ * it), newest first, then the rest - so no article is an orphan.
  */
-export function relatedTo<T extends Related>(article: T, all: T[], count = 3): T[] {
+export function relatedTo<T extends Related>(article: T, all: T[], count = 4): T[] {
   const others = all.filter((a) => a.id !== article.id);
   const byDate = (a: T, b: T) => b.data.published.getTime() - a.data.published.getTime();
-  const same = others.filter((a) => a.data.category === article.data.category).sort(byDate);
-  const rest = others.filter((a) => a.data.category !== article.data.category).sort(byDate);
+  const same = others.filter((a) => a.data.cluster === article.data.cluster).sort(byDate);
+  const rest = others.filter((a) => a.data.cluster !== article.data.cluster).sort(byDate);
   return [...same, ...rest].slice(0, count);
 }
 

@@ -1,0 +1,138 @@
+---
+import Phone from './Phone.astro';
+import StoreButton from './StoreButton.astro';
+
+interface Props {
+  /** final: the big block after an article or at the end of a page; sidebar: the sticky card. */
+  variant?: 'final' | 'sidebar';
+  campaign?: string;
+  heading?: string;
+}
+const { variant = 'final', campaign, heading = 'Decode your own dream' } = Astro.props;
+const benefits = [
+  'Tell it by voice - it takes about 30 seconds',
+  'The key symbols of your dream, explained',
+  'An image of the dream you described',
+  'A journal that shows your patterns over time',
+];
+---
+
+{
+  variant === 'sidebar' ? (
+    <aside class="side glass" aria-label="Dreamer app">
+      <p class="side__logo">Dreamer</p>
+      <p class="side__text">
+        Tell your dream by voice and get an interpretation of your exact dream in 30 seconds.
+      </p>
+      <StoreButton size="small" campaign={campaign} />
+    </aside>
+  ) : (
+    <section class="promo glass" aria-label="Dreamer app">
+      <div class="promo__text">
+        <h2>{heading}</h2>
+        <p class="promo__lead">
+          Every dream is personal. Dreamer reads yours together with how it felt and what is going
+          on in your life.
+        </p>
+        <ul class="promo__list">
+          {benefits.map((b) => (
+            <li>{b}</li>
+          ))}
+        </ul>
+        <StoreButton campaign={campaign} />
+        <p class="promo__note">iPhone · 7 days free on the yearly plan</p>
+      </div>
+      <Phone screen="interpretation" alt="A dream interpretation in the Dreamer app" class="promo__phone" />
+    </section>
+  )
+}
+
+<style>
+  .promo {
+    margin: 56px auto 0;
+    max-width: 980px;
+    padding: 32px 24px 0;
+    display: grid;
+    gap: 28px;
+    justify-items: center;
+    overflow: hidden;
+    border-radius: 28px;
+    background:
+      linear-gradient(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.55)),
+      url('/images/sky-top.webp') center / cover;
+  }
+  .promo h2 {
+    font-size: 28px;
+    line-height: 1.2;
+  }
+  .promo__lead {
+    margin-top: 10px;
+    color: var(--text-secondary);
+  }
+  .promo__list {
+    list-style: none;
+    margin: 18px 0 24px;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .promo__list li {
+    position: relative;
+    padding-left: 28px;
+    color: var(--text-primary);
+  }
+  .promo__list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 4px;
+    width: 16px;
+    height: 16px;
+    background: var(--peach);
+    clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  }
+  .promo__note {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--text-tertiary);
+  }
+  .promo__phone {
+    width: 220px;
+    margin-bottom: -150px;
+  }
+  @media (min-width: 900px) {
+    .promo {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      justify-items: start;
+      padding: 48px 56px 0;
+    }
+    .promo__text {
+      padding-bottom: 48px;
+    }
+    .promo__phone {
+      width: 250px;
+      margin-bottom: -170px;
+      align-self: end;
+    }
+  }
+
+  .side {
+    padding: 22px;
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+  .side__logo {
+    font-family: var(--font-logo);
+    font-style: italic;
+    font-weight: 600;
+    font-size: 26px;
+    line-height: 1;
+    color: var(--cta);
+  }
+  .side__text {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+</style>

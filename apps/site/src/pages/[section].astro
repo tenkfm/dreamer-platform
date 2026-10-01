@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import ArticlesHead from '../components/ArticlesHead.astro';
+import { addressOf, liveSections, publishedArticles } from '../lib/published';
+import { CLUSTERS } from '../lib/taxonomy';
+import { site } from '../lib/site';
+
+export async function getStaticPaths() {
+  const articles = await publishedArticles();
+  return (await liveSections()).map((section) => {
+    const items = articles.filter((a) => addressOf(a).section === section.slug);
+    // Grouped by cluster, the cluster's hub first.
+    const groups = CLUSTERS.map((c) => ({
+      cluster: c,
+      items: items
+        .filter((a) => a.data.cluster === c.slug)
+        .sort((a, b) => Number(b.id === c.hub) - Number(a.id === c.hub)),
+    })).filter((g) => g.items.length > 0);
+    return { params: { section: section.slug }, props: { section, groups, count: items.length } };
+  });
+}
+
+const { section, groups, count } = Astro.props;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: section.title,
+    url: `${site.url}/${section.slug}`,
+    hasPart: groups.flatMap((g) =>
+      g.items.map((a) => ({
+        '@type': 'Article',
+        headline: a.data.title,
+        url: `${site.url}${addressOf(a).url}`,
+      })),
+    ),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Dreamer', item: site.url },
+      { '@type': 'ListItem', position: 2, name: 'Articles', item: `${site.url}/articles` },
+      { '@type': 'ListItem', position: 3, name: section.name, item: `${site.url}/${section.slug}` },
+    ],
+  },
+];
+---
+
+<Base title={section.title} description={section.blurb} jsonLd={jsonLd} campaign={`seo_${section.slug}`}>
+  <ArticlesHead title={section.name} lead={`${section.blurb} ${count} articles.`} current={section.slug} />
+  <div class="container">
+    {
+      groups.map((g) => (
+        <section class="group" aria-labelledby={`c-${g.cluster.slug}`}>
+          <h2 id={`c-${g.cluster.slug}`}>{g.cluster.name}</h2>
+          <div class="grid">
+            {g.items.map((a) => (
+              <ArticleCard article={a} />
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .group {
+    margin-top: 48px;
+  }
+  .group h2 {
+    font-size: 24px;
+    margin-bottom: 18px;
+  }
+  .grid {
+    display: grid;
+    gap: 14px;
+  }
+  @media (min-width: 700px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1000px) {
+    .grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+  }
+</style>

@@ -1,23 +1,23 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-import { categoryOf } from '../lib/categories';
 import { readingMinutes } from '../lib/articles';
+import { addressOf, type Article } from '../lib/published';
+import { clusterOf } from '../lib/taxonomy';
 
 interface Props {
-  article: CollectionEntry<'articles'>;
+  article: Article;
 }
 const { article } = Astro.props;
-const category = categoryOf(article.data.category);
+const cluster = clusterOf(article.data.cluster);
 ---
 
 <article class="card glass-lite">
   <p class="card__meta">
-    <span>{category.name}</span>
+    <span>{cluster.name}</span>
     <span aria-hidden="true">·</span>
     <span>{readingMinutes(article.body ?? '')} min read</span>
   </p>
   <h3 class="card__title">
-    <a href={`/articles/${article.id}`}>{article.data.title}</a>
+    <a href={addressOf(article).url}>{article.data.title}</a>
   </h3>
   <p class="card__text">{article.data.description}</p>
 </article>

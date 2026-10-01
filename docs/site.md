@@ -12,19 +12,31 @@ pnpm --filter @dreamer/site preview    # serve the build
 
 ## Pages
 
-| Path                     | What                                                                       |
-| ------------------------ | -------------------------------------------------------------------------- |
-| `/`                      | Landing: how it works, three lenses, the science, screens, articles, FAQ   |
-| `/articles`              | Every section with its newest articles                                     |
-| `/articles/topic/<slug>` | One section (`src/lib/categories.ts`), every article in it                 |
-| `/articles/<slug>`       | An article: FAQ, sources, the app block, three related articles            |
-| `/support`               | Subscription, account deletion, contact                                    |
-| `/privacy`, `/terms`     | Placeholders until the legal texts are written - `noindex`, not in sitemap |
+| Path                                                                   | What                                                                       |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `/`                                                                    | Landing: how it works, three lenses, the science, screens, articles, FAQ   |
+| `/articles`                                                            | Every section with its first articles                                      |
+| `/dream-meaning`, `/sleep`, `/lucid-dreaming`, `/dream-interpretation` | A section (`src/lib/taxonomy.ts`), its articles grouped by cluster         |
+| `/<section>/<slug>`                                                    | An article (`src/pages/[section]/[slug].astro`)                            |
+| `/support`                                                             | Subscription, account deletion, contact                                    |
+| `/privacy`, `/terms`                                                   | Placeholders until the legal texts are written - `noindex`, not in sitemap |
+
+Every page ends with the app download block (`AppPromo`); the landing and articles place their
+own. App Store links carry the page as a campaign tag (`ct=seo_<slug>`, `src/lib/app-store.mjs`);
+App Store Connect reports installs per tag once its provider token is filled in there.
+
+An article page: breadcrumbs, H1, the short answer box, a soft CTA, the table of contents (a
+sticky sidebar with the app card on desktop, a collapsible block on phones), the body, the FAQ,
+sources, the "Decode your own dream" block and related articles - a cluster's hub lists its whole
+cluster, every other article links back to the hub. The body's `<!-- cta -->` becomes the
+contextual CTA and tables get a scrolling wrapper (`src/lib/rehype-cta.mjs`, on the unified
+Markdown processor `@astrojs/markdown-remark`). After changing that plugin, clear the content
+cache (`rm -rf apps/site/.astro apps/site/node_modules/.astro`) - rendered articles are cached.
 
 Design: tokens, fonts, glass and sky from `Dreamer-Web-Handoff`; the app is drawn at 390 px, the
 site widens the same look for desktop. Screens are the handoff renders as WebP
-(`public/images/screens/<name>-390|780.webp`). Product facts (App Store link, support email,
-company) live in `src/lib/site.ts`.
+(`public/images/screens/<name>-390|780.webp`). Product facts (support email, company) live in
+`src/lib/site.ts`.
 
 ## SEO
 
@@ -45,31 +57,12 @@ company) live in `src/lib/site.ts`.
 
 ## Articles
 
-One Markdown file per article in `src/content/articles/`; the file name is the URL slug.
-The frontmatter is validated at build time (`src/content.config.ts`) - a bad field fails the
-build:
-
-```yaml
----
-title: 'How to Remember Your Dreams: 7 Habits That Work' # 10-80 characters; quote it if it has ": "
-description: Why dreams fade ... # 70-170 characters - the search snippet
-category: remembering-dreams # a slug from src/lib/categories.ts
-keyword: how to remember your dreams # the search phrase it is written for
-published: 2026-10-01
-updated: 2026-11-01 # optional
-faq: # optional, up to 6 - shown on the page and as FAQPage data
-  - q: Why can’t I remember my dreams?
-    a: ...
-sources: # optional - studies and books the article relies on
-  - Aspy, D. J. (2016). ... Consciousness and Cognition, 42, 181-203.
-draft: false # true keeps it out of the build
----
-```
-
-Writing rules: plain hyphen "-", never an em dash; claims about research name a real, checkable
-source in `sources`; no medical promises - Dreamer is a tool for reflection; end with a short
-paragraph about how Dreamer fits (a blockquote). The three articles in the folder are the
-reference for tone and length.
+The 100 articles follow Tony's content plan, `apps/site/scripts/content-plan.json` (title, keyword,
+extra keywords, URL, cluster, angle, CTA hook per article). How they are written - format,
+structure, keywords, links, sources, CTA - is in [site-articles.md](site-articles.md). Studies an
+article may cite are only those in `src/lib/sources.ts`. Check articles with
+`pnpm --filter @dreamer/site check:articles [slug ...]`; the build validates the frontmatter
+(`src/content.config.ts`).
 
 ## Deploy
 

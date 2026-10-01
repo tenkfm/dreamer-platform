@@ -9,9 +9,9 @@ describe('readingMinutes', () => {
 });
 
 describe('relatedTo', () => {
-  const at = (id: string, category: string, day: number) => ({
+  const at = (id: string, cluster: string, day: number) => ({
     id,
-    data: { category, published: new Date(2026, 9, day) },
+    data: { cluster, published: new Date(2026, 9, day) },
   });
   const all = [
     at('a', 'nightmares', 1),
@@ -21,8 +21,8 @@ describe('relatedTo', () => {
     at('e', 'dream-science', 2),
   ];
 
-  it('offers the same section first, newest first, then the rest, never itself', () => {
-    expect(relatedTo(all[0]!, all).map((a) => a.id)).toEqual(['b', 'd', 'c']);
+  it('offers the same cluster first, newest first, then the rest, never itself', () => {
+    expect(relatedTo(all[0]!, all, 3).map((a) => a.id)).toEqual(['b', 'd', 'c']);
     expect(relatedTo(all[2]!, all, 2).map((a) => a.id)).toEqual(['e', 'b']);
   });
 });

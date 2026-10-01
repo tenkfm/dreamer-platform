@@ -1,0 +1,396 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import AppPromo from '../../components/AppPromo.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Faq from '../../components/Faq.astro';
+import SoftCta from '../../components/SoftCta.astro';
+import { addressOf, publishedArticles } from '../../lib/published';
+import { formatDate, readingMinutes, relatedTo } from '../../lib/articles';
+import { clusterOf, sectionOf } from '../../lib/taxonomy';
+import { site } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const articles = await publishedArticles();
+  return articles.map((article) => {
+    const { section, slug } = addressOf(article);
+    const cluster = clusterOf(article.data.cluster);
+    const isHub = cluster.hub === article.id;
+    const sameCluster = articles.filter(
+      (a) => a.data.cluster === article.data.cluster && a.id !== article.id,
+    );
+    return {
+      params: { section, slug },
+      props: {
+        article,
+        // A hub lists its whole cluster; any other article four neighbours.
+        related: isHub ? sameCluster : relatedTo(article, articles, 4),
+        hub: isHub ? null : (articles.find((a) => a.id === cluster.hub) ?? null),
+      },
+    };
+  });
+}
+
+const { article, related, hub } = Astro.props;
+const { Content, headings } = await render(article);
+const { title, description, shortAnswer, published, updated, faq, sources } = article.data;
+const { section: sectionSlug, slug, url: path } = addressOf(article);
+const section = sectionOf(sectionSlug);
+const cluster = clusterOf(article.data.cluster);
+const url = `${site.url}${path}`;
+const campaign = `seo_${slug}`;
+const minutes = readingMinutes(`${shortAnswer} ${article.body ?? ''}`);
+const toc = headings.filter((h) => h.depth === 2);
+
+const jsonLd: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description,
+    datePublished: published.toISOString(),
+    dateModified: (updated ?? published).toISOString(),
+    mainEntityOfPage: url,
+    image: new URL(site.ogImage, site.url).href,
+    author: { '@type': 'Organization', name: 'Dreamer', url: site.url },
+    publisher: { '@type': 'Organization', name: site.company },
+    about: article.data.keyword,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Dreamer', item: site.url },
+      { '@type': 'ListItem', position: 2, name: section.name, item: `${site.url}/${section.slug}` },
+      { '@type': 'ListItem', position: 3, name: title, item: url },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<Base title={title} description={description} ogType="article" jsonLd={jsonLd} promo={false} campaign={campaign}>
+  <div class="container layout">
+    <article class="main">
+      <header class="head">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/">Dreamer</a>
+          <span aria-hidden="true">/</span>
+          <a href={`/${section.slug}`}>{section.name}</a>
+        </nav>
+        <h1 class="head__title">{title}</h1>
+        <p class="head__meta">
+          <span>{cluster.name}</span>
+          <span aria-hidden="true">·</span>
+          <time datetime={(updated ?? published).toISOString()}>
+            {updated ? `Updated ${formatDate(updated)}` : formatDate(published)}
+          </time>
+          <span aria-hidden="true">·</span>
+          <span>{minutes} min read</span>
+        </p>
+      </header>
+
+      <section class="answer glass" aria-labelledby="answer-title">
+        <h2 id="answer-title" class="answer__title">The short answer</h2>
+        <p>{shortAnswer}</p>
+      </section>
+
+      <SoftCta campaign={campaign} />
+
+      {
+        toc.length > 2 && (
+          <details class="toc-mobile glass-lite">
+            <summary>In this article</summary>
+            <ol>
+              {toc.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )
+      }
+
+      <div class="body glass-lite">
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+
+      <section class="extra" aria-labelledby="faq-title">
+        <h2 id="faq-title" class="extra__title">Frequently asked questions</h2>
+        <Faq items={faq} />
+      </section>
+
+      {
+        sources.length > 0 && (
+          <section class="extra" aria-labelledby="sources-title">
+            <h2 id="sources-title" class="extra__title">
+              Sources
+            </h2>
+            <ol class="sources">
+              {sources.map((s) => (
+                <li>{s}</li>
+              ))}
+            </ol>
+          </section>
+        )
+      }
+
+      <p class="disclaimer">
+        Dreamer is a tool for reflection, not medical or psychological care. If dreams keep you from
+        sleeping or living well, talk to a doctor or a therapist.
+      </p>
+    </article>
+
+    <aside class="side">
+      <div class="side__sticky">
+        {
+          toc.length > 2 && (
+            <nav class="toc glass-lite" aria-label="In this article">
+              <p class="toc__title">In this article</p>
+              <ol>
+                {toc.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )
+        }
+        <AppPromo variant="sidebar" campaign={campaign} />
+      </div>
+    </aside>
+  </div>
+
+  <div class="container">
+    <AppPromo campaign={campaign} />
+  </div>
+
+  {
+    related.length > 0 && (
+      <section class="container more" aria-labelledby="more-title">
+        <h2 id="more-title" class="extra__title">
+          {hub ? `More about ${cluster.name.toLowerCase()}` : `Everything about ${cluster.name.toLowerCase()}`}
+        </h2>
+        {hub && (
+          <p class="more__hub">
+            Start with the overview: <a href={addressOf(hub).url}>{hub.data.title}</a>
+          </p>
+        )}
+        <div class="more__grid">
+          {related.map((a) => (
+            <ArticleCard article={a} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  /* minmax(0, 1fr): a wide table scrolls in its own box instead of widening the column. */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    padding-top: 36px;
+  }
+  .main {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    align-content: start;
+  }
+  .side {
+    display: none;
+  }
+  @media (min-width: 1080px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr) 300px;
+      padding-top: 56px;
+    }
+    .side {
+      display: block;
+    }
+    .side__sticky {
+      position: sticky;
+      top: 24px;
+      display: grid;
+      gap: 16px;
+    }
+    .toc-mobile {
+      display: none;
+    }
+  }
+
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  .crumbs a {
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    text-decoration: underline;
+  }
+  .head__title {
+    margin-top: 14px;
+    font-size: 32px;
+    line-height: 1.18;
+    letter-spacing: -0.4px;
+    text-shadow: 0 1px 18px rgb(255 255 255 / 0.55);
+  }
+  .head__meta {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  @media (min-width: 900px) {
+    .head__title {
+      font-size: 44px;
+      letter-spacing: -0.8px;
+    }
+  }
+
+  .answer {
+    padding: 22px 24px;
+    border-left: 4px solid var(--peach);
+  }
+  .answer__title {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--overline);
+    margin-bottom: 8px;
+  }
+  .answer p {
+    font-size: 17px;
+    line-height: 1.65;
+  }
+
+  .toc-mobile {
+    padding: 0 20px;
+    border-radius: 20px;
+  }
+  .toc-mobile summary {
+    cursor: pointer;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+  }
+  .toc-mobile ol,
+  .toc ol {
+    margin: 0;
+    padding: 0 0 16px 1.2em;
+    display: grid;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .toc-mobile a,
+  .toc a {
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+  .toc a:hover,
+  .toc-mobile a:hover {
+    color: var(--text-primary);
+    text-decoration: underline;
+  }
+  .toc {
+    padding: 20px 20px 4px;
+    border-radius: 22px;
+  }
+  .toc__title {
+    font-size: 12px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--overline);
+    margin-bottom: 12px;
+  }
+
+  .body {
+    padding: 28px 22px;
+    border-radius: 28px;
+  }
+  @media (max-width: 700px) {
+    .body {
+      margin: 0 calc(var(--gutter) * -1);
+      border-radius: 0;
+      border-left: 0;
+      border-right: 0;
+    }
+  }
+  @media (min-width: 900px) {
+    .body {
+      padding: 44px 48px;
+    }
+  }
+  .body .prose {
+    max-width: none;
+  }
+
+  .extra {
+    margin-top: 24px;
+  }
+  .extra__title {
+    font-size: 24px;
+    margin-bottom: 16px;
+  }
+  .sources {
+    padding-left: 1.3em;
+    display: grid;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-tertiary);
+  }
+  .disclaimer {
+    font-size: 14px;
+    color: var(--text-tertiary);
+  }
+
+  .more {
+    margin-top: 64px;
+  }
+  .more__hub {
+    margin-bottom: 18px;
+    color: var(--text-secondary);
+  }
+  .more__hub a {
+    color: var(--accent);
+  }
+  .more__grid {
+    display: grid;
+    gap: 14px;
+  }
+  @media (min-width: 700px) {
+    .more__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1000px) {
+    .more__grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+  }
+</style>

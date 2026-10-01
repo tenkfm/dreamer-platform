@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { rehypeCta } from './src/lib/rehype-cta.mjs';
+import { appStoreLink } from './src/lib/app-store.mjs';
 
 const SITE = 'https://dreamerapp.io';
 const ARTICLES = new URL('./src/content/articles/', import.meta.url);
@@ -8,11 +10,20 @@ const ARTICLES = new URL('./src/content/articles/', import.meta.url);
 /** Last change of each article (frontmatter `updated`, else `published`) for the sitemap. */
 function articleDates() {
   const dates = new Map();
-  for (const file of readdirSync(ARTICLES).filter((f) => f.endsWith('.md'))) {
-    const front = readFileSync(new URL(file, ARTICLES), 'utf8').split('---')[1] ?? '';
-    const date = (key) => front.match(new RegExp(`^${key}:\\s*['"]?([\\d-]+)`, 'm'))?.[1];
-    const last = date('updated') ?? date('published');
-    if (last) dates.set(`${SITE}/articles/${file.replace(/\.md$/, '')}`, new Date(last));
+  for (const section of readdirSync(ARTICLES)) {
+    const dir = new URL(`${section}/`, ARTICLES);
+    let files = [];
+    try {
+      files = readdirSync(dir).filter((f) => f.endsWith('.md'));
+    } catch {
+      continue;
+    }
+    for (const file of files) {
+      const front = readFileSync(new URL(file, dir), 'utf8').split('---')[1] ?? '';
+      const date = (key) => front.match(new RegExp(`^${key}:\\s*['"]?([\\d-]+)`, 'm'))?.[1];
+      const last = date('updated') ?? date('published');
+      if (last) dates.set(`${SITE}/${section}/${file.replace(/\.md$/, '')}`, new Date(last));
+    }
   }
   return dates;
 }
@@ -25,6 +36,7 @@ export default defineConfig({
   build: { format: 'file' },
   // Scope by class, so a class a page passes to a component (a phone's size) is styled by the page.
   scopedStyleStrategy: 'class',
+  markdown: { rehypePlugins: [[rehypeCta, { link: appStoreLink }]] },
   integrations: [
     sitemap({
       // Placeholder legal pages stay out of the index until the real texts are published.

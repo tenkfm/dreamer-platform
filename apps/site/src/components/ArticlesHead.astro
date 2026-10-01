@@ -1,5 +1,5 @@
 ---
-import { liveCategories } from '../lib/published';
+import { liveSections } from '../lib/published';
 
 interface Props {
   title: string;
@@ -8,7 +8,7 @@ interface Props {
   current?: string;
 }
 const { title, lead, current } = Astro.props;
-const categories = await liveCategories();
+const sections = await liveSections();
 ---
 
 <div class="head container">
@@ -22,9 +22,9 @@ const categories = await liveCategories();
   <nav class="chips" aria-label="Article sections">
     <a href="/articles" class:list={['chip', { 'chip--on': !current }]}>All</a>
     {
-      categories.map((c) => (
+      sections.map((c) => (
         <a
-          href={`/articles/topic/${c.slug}`}
+          href={`/${c.slug}`}
           class:list={['chip', { 'chip--on': current === c.slug }]}
           aria-current={current === c.slug ? 'page' : undefined}
         >
