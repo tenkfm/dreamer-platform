@@ -139,8 +139,9 @@ p {
   padding: 0 var(--gutter);
 }
 
+/* Vertical only: a section is often also a .container, whose side gutter must stay. */
 .section {
-  padding: 56px 0;
+  padding-block: 56px;
 }
 
 .section-head {
@@ -178,7 +179,7 @@ p {
     --gutter: 32px;
   }
   .section {
-    padding: 72px 0;
+    padding-block: 72px;
   }
   .h2 {
     font-size: 38px;

@@ -332,12 +332,13 @@ const jsonLd: Record<string, unknown>[] = [
     padding: 28px 22px;
     border-radius: 28px;
   }
-  @media (max-width: 700px) {
+  /* Phones: the text sits on the page with the usual gutter; a card only from tablets up. */
+  @media (max-width: 699px) {
     .body {
-      margin: 0 calc(var(--gutter) * -1);
-      border-radius: 0;
-      border-left: 0;
-      border-right: 0;
+      padding: 8px 0 0;
+      background: none;
+      border: 0;
+      box-shadow: none;
     }
   }
   @media (min-width: 900px) {

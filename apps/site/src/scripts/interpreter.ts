@@ -231,18 +231,28 @@ function renderResult(r: Interpretation) {
   track('result_view');
 }
 
+/** A visible, announced error - in the form or in an email form. */
+function alertIn(box: HTMLElement, message: string | null) {
+  const text = box.querySelector('p');
+  if (text) text.textContent = message ?? '';
+  box.hidden = !message;
+  if (message) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+const formAlert = $('form-alert');
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const text = textarea.value.trim();
-  note.classList.remove('error');
   if (text.length < 20) {
-    note.textContent = 'Tell a little more - at least a sentence or two.';
-    note.classList.add('error');
+    alertIn(formAlert, 'Tell a little more - a sentence or two about what happened in the dream.');
+    textarea.focus();
     return;
   }
+  alertIn(formAlert, null);
   submit.disabled = true;
-  note.textContent = '';
+  note.hidden = true;
   show('loading');
+  sections.loading.scrollIntoView({ behavior: 'smooth', block: 'center' });
   track('interpret_submit');
   try {
     const result = await api<Interpretation>('interpret', {
@@ -254,24 +264,31 @@ form.addEventListener('submit', async (e) => {
     renderResult(result);
     note.textContent =
       result.remainingToday > 0
-        ? `${result.remainingToday} free ${result.remainingToday === 1 ? 'interpretation' : 'interpretations'} left today.`
-        : 'That was your last free interpretation today.';
+        ? `${result.remainingToday} free ${result.remainingToday === 1 ? 'reading' : 'readings'} left today`
+        : 'That was your last free reading today';
+    note.hidden = false;
   } catch (error) {
     const code = (error as { code?: string }).code;
     if (code === 'LIMIT_REACHED') {
+      // Nothing more to type today: the form gives way to the app.
+      form.hidden = true;
       show('limit');
       for (const block of document.querySelectorAll<HTMLElement>('#cta [data-platform]'))
         block.hidden = block.dataset.platform !== PLATFORM;
       sections.limit.append($('cta'));
+      sections.limit.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
       show(null);
-      note.textContent =
+      alertIn(
+        formAlert,
         code === 'BOT_CHECK_FAILED'
           ? 'Please complete the check above and try again.'
           : code === 'RATE_LIMITED'
-            ? 'Too many tries - wait a minute and try again.'
-            : 'We could not read your dream right now. Try again in a minute.';
-      note.classList.add('error');
+            ? 'Too many tries in a row - wait a minute and try again.'
+            : code === 'VALIDATION_FAILED'
+              ? 'Your dream is too long or too short - keep it between a sentence and about 500 words.'
+              : 'We could not read your dream right now. Please try again in a minute.',
+      );
     }
   } finally {
     submit.disabled = false;
@@ -306,14 +323,16 @@ for (const emailForm of document.querySelectorAll<HTMLFormElement>('.email-form'
     const source = emailForm.dataset.source as 'send_to_phone' | 'android_waitlist';
     const input = emailForm.querySelector<HTMLInputElement>('input[type="email"]')!;
     const consent = emailForm.querySelector<HTMLInputElement>('input[name="consent"]')!;
-    const hint = emailForm.querySelector<HTMLElement>('.hint')!;
+    const done = emailForm.querySelector<HTMLElement>('.done')!;
+    const box = emailForm.querySelector<HTMLElement>('.alert')!;
     const button = emailForm.querySelector<HTMLButtonElement>('button')!;
-    hint.classList.remove('error');
+    done.hidden = true;
     if (!input.checkValidity()) {
-      hint.textContent = 'Check the email address.';
-      hint.classList.add('error');
+      alertIn(box, 'Check the email address.');
+      input.focus();
       return;
     }
+    alertIn(box, null);
     button.disabled = true;
     try {
       await api('leads', {
@@ -323,14 +342,14 @@ for (const emailForm of document.querySelectorAll<HTMLFormElement>('.email-form'
         deviceId: DEVICE,
       });
       track('email_submit', { cta: source });
-      hint.textContent =
+      done.textContent =
         source === 'send_to_phone'
           ? 'Sent - open the email on your iPhone.'
           : "You're on the list - we'll write when Dreamer comes to Android.";
+      done.hidden = false;
       input.value = '';
     } catch {
-      hint.textContent = 'Could not send right now - try again in a minute.';
-      hint.classList.add('error');
+      alertIn(box, 'We could not send it right now - try again in a minute.');
     } finally {
       button.disabled = false;
     }

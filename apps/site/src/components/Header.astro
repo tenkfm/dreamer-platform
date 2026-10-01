@@ -16,17 +16,65 @@ const links = [
     <nav class="header__nav" aria-label="Main">
       {links.map((l) => <a href={l.href}>{l.label}</a>)}
     </nav>
-    <StoreButton size="small" />
+    <div class="header__actions">
+      <StoreButton size="small" />
+      <button
+        type="button"
+        class="burger"
+        aria-label="Menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <span></span><span></span><span></span>
+      </button>
+    </div>
   </div>
-  <nav class="container header__nav-mobile" aria-label="Main">
-    {links.map((l) => <a href={l.href}>{l.label}</a>)}
+  <nav id="mobile-menu" class="container mobile-menu" aria-label="Main" hidden>
+    <ul class="mobile-menu__panel glass">
+      {
+        links.map((l) => (
+          <li>
+            <a href={l.href}>{l.label}</a>
+          </li>
+        ))
+      }
+    </ul>
   </nav>
 </header>
+
+<script>
+  // Phones: the menu folds into a burger. Closes on a link, Escape or a tap outside.
+  const button = document.querySelector<HTMLButtonElement>('.burger');
+  const menu = document.getElementById('mobile-menu');
+  if (button && menu) {
+    const setOpen = (open: boolean) => {
+      menu.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+    };
+    button.addEventListener('click', () => setOpen(menu.hidden));
+    menu.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.hidden) {
+        setOpen(false);
+        button.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      const target = e.target as Node;
+      if (!menu.hidden && !menu.contains(target) && !button.contains(target)) setOpen(false);
+    });
+    // Back to a desktop width: the burger's panel must not stay open behind the full menu.
+    matchMedia('(min-width: 900px)').addEventListener('change', (e) => e.matches && setOpen(false));
+  }
+</script>
 
 <style>
   .header {
     position: relative;
-    z-index: 10;
+    z-index: 20;
     padding-top: max(18px, env(safe-area-inset-top));
   }
   .header__row {
@@ -36,11 +84,15 @@ const links = [
     gap: 16px;
     min-height: 56px;
   }
+  .header__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
   .header__nav {
     display: none;
   }
-  .header__nav a,
-  .header__nav-mobile a {
+  .header__nav a {
     color: var(--text-primary);
     text-shadow: 0 1px 12px rgb(255 255 255 / 0.7);
     text-decoration: none;
@@ -52,24 +104,85 @@ const links = [
     text-decoration: underline;
     text-underline-offset: 4px;
   }
-  .header__nav-mobile {
+
+  .burger {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.7);
+    background: rgb(255 255 255 / 0.36);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 6px 16px rgb(var(--shadow) / 0.15);
+    display: grid;
+    place-content: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .burger span {
+    display: block;
+    width: 18px;
+    height: 1.8px;
+    border-radius: 2px;
+    background: var(--text-primary);
+    transition:
+      transform 0.3s var(--ease-soft),
+      opacity 0.2s;
+  }
+  .burger[aria-expanded='true'] span:nth-child(1) {
+    transform: translateY(5.8px) rotate(45deg);
+  }
+  .burger[aria-expanded='true'] span:nth-child(2) {
+    opacity: 0;
+  }
+  .burger[aria-expanded='true'] span:nth-child(3) {
+    transform: translateY(-5.8px) rotate(-45deg);
+  }
+
+  .mobile-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 8px);
+  }
+  .mobile-menu__panel {
+    list-style: none;
+    margin: 0;
+    padding: 8px;
+    display: grid;
+    background: rgb(247 250 254 / 0.92);
+    animation: drop 0.28s var(--ease-soft);
+  }
+  .mobile-menu__panel a {
     display: flex;
-    gap: 20px;
-    overflow-x: auto;
-    padding-top: 10px;
-    padding-bottom: 6px;
-    scrollbar-width: none;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 16px;
+    border-radius: 16px;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 17px;
+    font-weight: 500;
   }
-  .header__nav-mobile::-webkit-scrollbar {
-    display: none;
+  .mobile-menu__panel a:hover,
+  .mobile-menu__panel a:focus-visible {
+    background: rgb(255 255 255 / 0.8);
   }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
   @media (min-width: 900px) {
     .header__nav {
       display: flex;
       gap: 32px;
     }
-    .header__nav-mobile {
-      display: none;
+    .burger,
+    .mobile-menu {
+      display: none !important;
     }
   }
 </style>
