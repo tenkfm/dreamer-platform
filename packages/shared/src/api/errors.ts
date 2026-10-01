@@ -19,6 +19,7 @@ export const API_ERROR_CODES = [
   'TTS_UNAVAILABLE',
   'PROVIDER_UNAVAILABLE',
   'LIMIT_REACHED',
+  'BOT_CHECK_FAILED',
   'INTERNAL_ERROR',
 ] as const;
 export const ApiErrorCodeSchema = z.enum(API_ERROR_CODES);
@@ -39,6 +40,8 @@ export const API_ERROR_STATUS: Record<ApiErrorCode, number> = {
   TTS_UNAVAILABLE: 503,
   PROVIDER_UNAVAILABLE: 503,
   LIMIT_REACHED: 429,
+  /** The web interpreter's Cloudflare Turnstile check failed - show the check again. */
+  BOT_CHECK_FAILED: 403,
   INTERNAL_ERROR: 500,
 };
 

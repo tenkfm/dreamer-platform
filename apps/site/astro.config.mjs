@@ -48,4 +48,19 @@ export default defineConfig({
     }),
   ],
   server: { port: 5190, host: true },
+  // Locally the web interpreter calls the API on :3100, as Caddy does in production.
+  vite: {
+    server: {
+      proxy: {
+        '/api/web': {
+          target: 'http://localhost:3100',
+          rewrite: (p) => p.replace(/^\/api\/web/, '/v1/web'),
+        },
+        '/d/': {
+          target: 'http://localhost:3100',
+          rewrite: (p) => p.replace(/^\/d\//, '/v1/web/share/'),
+        },
+      },
+    },
+  },
 });

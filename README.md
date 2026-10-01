@@ -105,6 +105,7 @@ docs/                see below
 | [docs/ai.md](docs/ai.md)                                                                            | Prompts, context, safety, eval, models, cost                     |
 | [docs/security.md](docs/security.md)                                                                | Threat model, encryption, retention, App Attest, breach runbook  |
 | [docs/deployment.md](docs/deployment.md)                                                            | Server, stages, deploy, rollback, backups                        |
+| [docs/web-interpreter.md](docs/web-interpreter.md)                                                  | The free dream interpreter on the site: proxy, limits, safety    |
 | [docs/site.md](docs/site.md)                                                                        | The marketing site: pages, SEO, adding articles                  |
 | [docs/runbook.md](docs/runbook.md)                                                                  | Incidents: what to check and do                                  |
 | [docs/production-checklist.md](docs/production-checklist.md)                                        | The gate before the first production deploy                      |

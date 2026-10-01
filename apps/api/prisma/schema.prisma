@@ -120,6 +120,8 @@ enum AiKind {
   stt
   library
   eval
+  /// The free web interpreter on dreamerapp.io.
+  web_interpret
 }
 
 // ---------- Account ----------
@@ -598,4 +600,47 @@ model AccountDeletion {
 
   @@index([userIdHash])
   @@map("account_deletions")
+}
+
+/// A free interpretation from the web interpreter on dreamerapp.io. Anonymous:
+/// the visitor is a hashed per-browser id. Kept 90 days (retention sweep).
+model WebInterpretation {
+  /// Short random id - the last segment of the share link.
+  id              String    @id
+  /// SHA-256 of the browser's device id.
+  deviceHash      String
+  /// The dream, encrypted like every dream text.
+  textEncrypted   String
+  /// The result (title, lens text, symbols), encrypted - it retells the dream.
+  resultEncrypted String
+  emotions        String[]
+  safetyFlag      Boolean   @default(false)
+  provider        String
+  model           String
+  promptVersion   String
+  /// Set when the visitor made the share link; the share page answers only then.
+  sharedAt        DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([deviceHash, createdAt])
+  @@index([createdAt])
+  @@map("web_interpretations")
+}
+
+/// An email left on the site: "Send to my phone" or the Android waitlist.
+model WebLead {
+  id               String    @id @default(uuid()) @db.Uuid
+  email            String
+  /// send_to_phone | android_waitlist
+  source           String
+  /// Ticked "send me news and tips" - the only basis for marketing emails.
+  marketingConsent Boolean   @default(false)
+  deviceHash       String
+  /// The transactional email (the App Store link, the waitlist confirmation) went out.
+  emailSentAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([email, source])
+  @@map("web_leads")
 }

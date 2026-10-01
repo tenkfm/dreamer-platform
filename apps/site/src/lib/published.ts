@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { addressOf } from './address';
 import { CLUSTERS, SECTIONS } from './taxonomy';
 
 export type Article = CollectionEntry<'articles'>;
@@ -13,11 +14,7 @@ export async function publishedArticles(): Promise<Article[]> {
   );
 }
 
-/** "dream-meaning/snakes" -> { section, slug, url }. */
-export function addressOf(article: Pick<Article, 'id'>) {
-  const [section, slug] = article.id.split('/') as [string, string];
-  return { section, slug, url: `/${section}/${slug}` };
-}
+export { addressOf } from './address';
 
 export async function liveSections() {
   const used = new Set((await publishedArticles()).map((a) => addressOf(a).section));

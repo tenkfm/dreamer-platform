@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { AI_DAILY_LIMITS, API_ERROR_CODES } from './errors';
 import { EmotionSchema, GoalSchema, LensSchema } from './enums';
+import { WebPlatformSchema } from './web-interpreter';
 import {
   PaywallVariantSchema,
   PlanIdSchema,
@@ -308,6 +309,52 @@ export const TRACKING_PLAN = {
       creative: z.string().max(200),
       spendUsd: z.number().min(0),
       date: z.iso.date(),
+    }),
+  ),
+  // ---------- Web interpreter (dreamerapp.io/dream-interpreter) ----------
+  // Sent by the site through the API (distinct id "web_<device hash>"); the
+  // key metric is appstore_click per result_view.
+  interpret_submit: event(
+    'server',
+    ['posthog'],
+    'A visitor asked the web interpreter for an interpretation.',
+    z.object({ platform: WebPlatformSchema }),
+  ),
+  result_view: event(
+    'server',
+    ['posthog'],
+    'The web interpretation was shown.',
+    z.object({ platform: WebPlatformSchema }),
+  ),
+  locked_lens_click: event(
+    'server',
+    ['posthog'],
+    'A visitor tapped a locked part of the web result (another lens, the image, voice, journal).',
+    z.object({
+      platform: WebPlatformSchema,
+      locked: z.enum(['spiritual', 'dreamBook', 'image', 'voice', 'journal']).optional(),
+    }),
+  ),
+  appstore_click: event(
+    'server',
+    ['posthog'],
+    'A visitor of the site followed an App Store link (button, QR code, locked part, share page).',
+    z.object({
+      platform: WebPlatformSchema,
+      cta: z
+        .enum(['button', 'qr', 'locked', 'share_page', 'send_to_phone', 'android_waitlist'])
+        .optional(),
+    }),
+  ),
+  email_submit: event(
+    'server',
+    ['posthog'],
+    'A visitor left an email: "Send to my phone" or the Android waitlist.',
+    z.object({
+      platform: WebPlatformSchema,
+      cta: z
+        .enum(['button', 'qr', 'locked', 'share_page', 'send_to_phone', 'android_waitlist'])
+        .optional(),
     }),
   ),
   limit_reached: event(

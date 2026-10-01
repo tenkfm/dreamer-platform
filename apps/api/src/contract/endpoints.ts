@@ -53,6 +53,14 @@ import {
   UpdateDreamSchema,
   UpdateProfileSchema,
   WeekInsightSchema,
+  WebConfigSchema,
+  WebEventRequestSchema,
+  WebInterpretationSchema,
+  WebInterpretRequestSchema,
+  WebLeadRequestSchema,
+  WebLeadSchema,
+  WebShareRequestSchema,
+  WebShareSchema,
   type ApiErrorCode,
 } from '@dreamer/shared';
 import { z } from 'zod';
@@ -73,7 +81,7 @@ export type Method = 'get' | 'post' | 'patch' | 'delete';
  * - revenuecat: the webhook's shared Authorization header
  * - kie: the callback secret
  */
-export type AuthKind = 'bearer' | 'public' | 'revenuecat' | 'kie';
+export type AuthKind = 'bearer' | 'public' | 'revenuecat' | 'kie' | 'webProxy';
 
 export interface ResponseSpec {
   description: string;
@@ -163,6 +171,14 @@ export const SCHEMAS = {
   RecordingUploadRequest: RecordingUploadRequestSchema,
   RecordingUpload: RecordingUploadSchema,
   Transcript: TranscriptSchema,
+  WebConfig: WebConfigSchema,
+  WebInterpretRequest: WebInterpretRequestSchema,
+  WebInterpretation: WebInterpretationSchema,
+  WebShareRequest: WebShareRequestSchema,
+  WebShare: WebShareSchema,
+  WebLeadRequest: WebLeadRequestSchema,
+  WebLead: WebLeadSchema,
+  WebEventRequest: WebEventRequestSchema,
 } as const;
 
 /** Schemas that are request bodies (converted with input semantics: defaults optional). */
@@ -182,6 +198,10 @@ export const REQUEST_SCHEMAS = new Set<keyof typeof SCHEMAS>([
   'RevenueCatWebhook',
   'RegisterAttestKey',
   'KieCallback',
+  'WebInterpretRequest',
+  'WebShareRequest',
+  'WebLeadRequest',
+  'WebEventRequest',
 ]);
 
 const IdParams = z.object({ id: z.uuid() });
@@ -767,5 +787,99 @@ export const ENDPOINTS: Endpoint[] = [
     },
     responses: { 200: ok('KieCallbackResult', { accepted: true }, 'Accepted') },
     errors: ['AUTH_REQUIRED'],
+  },
+
+  // ---------- Web interpreter (dreamerapp.io, through the site's proxy) ----------
+  {
+    method: 'get',
+    path: '/v1/web/config',
+    operationId: 'webConfig',
+    tag: 'Web',
+    summary: 'Settings the web interpreter page needs',
+    auth: 'webProxy',
+    responses: { 200: ok('WebConfig', { turnstileSiteKey: '0x4AAAAAAA', dailyLimit: 3 }) },
+  },
+  {
+    method: 'post',
+    path: '/v1/web/interpret',
+    operationId: 'webInterpret',
+    tag: 'Web',
+    summary: 'A free interpretation: one lens and three symbols',
+    description:
+      'For dreamerapp.io/dream-interpreter only. A few a day per browser (deviceId) and per IP (LIMIT_REACHED after that); a Cloudflare Turnstile token once the server has a Turnstile key (BOT_CHECK_FAILED). With `safetyFlag` the page shows support resources instead of a reading.',
+    auth: 'webProxy',
+    body: 'WebInterpretRequest',
+    bodyExample: {
+      text: 'I was climbing a staircase in my old school and the steps kept turning into water.',
+      emotions: ['anxious'],
+      deviceId: '0f8fad5b-d9cb-469f-a165-70867728950e',
+      turnstileToken: '0.abc',
+    },
+    responses: {
+      200: ok('WebInterpretation', {
+        id: 'q3Xr9k2LmQs',
+        title: 'The staircase that turned to water',
+        lens: 'psychology',
+        text: 'This dream sets you in a place where you were once measured and judged...',
+        symbols: [
+          { name: 'Old school', meaning: 'Being tested by old standards' },
+          { name: 'Staircase', meaning: 'Effort toward a goal' },
+          { name: 'Water', meaning: 'Feelings rising underneath' },
+        ],
+        safetyFlag: false,
+        remainingToday: 2,
+      }),
+    },
+    errors: ['LIMIT_REACHED', 'BOT_CHECK_FAILED', 'PROVIDER_UNAVAILABLE', 'RATE_LIMITED'],
+  },
+  {
+    method: 'post',
+    path: '/v1/web/interpretations/{id}/share',
+    operationId: 'webShare',
+    tag: 'Web',
+    summary: 'The share link of a web interpretation',
+    description:
+      'Only the browser that asked for the interpretation can share it; a safety-flagged one cannot (CONFLICT). The page at the link (dreamerapp.io/d/{id}) shows the reading and the symbols - never the dream - and is noindex.',
+    auth: 'webProxy',
+    params: z.object({ id: z.string() }),
+    body: 'WebShareRequest',
+    bodyExample: { deviceId: '0f8fad5b-d9cb-469f-a165-70867728950e' },
+    responses: { 200: ok('WebShare', { url: 'https://dreamerapp.io/d/q3Xr9k2LmQs' }) },
+    errors: ['NOT_FOUND', 'CONFLICT'],
+  },
+  {
+    method: 'post',
+    path: '/v1/web/leads',
+    operationId: 'webLead',
+    tag: 'Web',
+    summary: 'Leave an email: "Send to my phone" or the Android waitlist',
+    description:
+      'Emails the App Store link (send_to_phone) or a waitlist confirmation (android_waitlist) - once per address and purpose in ten minutes. Marketing emails only with `marketingConsent`.',
+    auth: 'webProxy',
+    body: 'WebLeadRequest',
+    bodyExample: {
+      email: 'anna@example.com',
+      source: 'send_to_phone',
+      marketingConsent: true,
+      deviceId: '0f8fad5b-d9cb-469f-a165-70867728950e',
+    },
+    responses: { 200: ok('WebLead', { ok: true }) },
+    errors: ['RATE_LIMITED'],
+  },
+  {
+    method: 'post',
+    path: '/v1/web/events',
+    operationId: 'webEvent',
+    tag: 'Web',
+    summary: 'A funnel event of the web interpreter, sent on to analytics',
+    auth: 'webProxy',
+    body: 'WebEventRequest',
+    bodyExample: {
+      event: 'appstore_click',
+      deviceId: '0f8fad5b-d9cb-469f-a165-70867728950e',
+      platform: 'ios',
+      cta: 'button',
+    },
+    responses: { 204: noContent },
   },
 ];

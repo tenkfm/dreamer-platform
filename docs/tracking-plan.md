@@ -46,6 +46,11 @@ never properties (`FORBIDDEN_PROPERTY_KEYS`, enforced by `analyticsProperties()`
 | `subscription_renewed` | revenuecat | posthog, mmp | - | A renewal was charged. |
 | `subscription_cancelled` | revenuecat | posthog | - | Auto-renew was turned off. |
 | `ad_spend_recorded` | server | posthog | `network`, `campaign`, `creative`, `spendUsd`, `date` | A day of ad spend of one campaign, imported from the network (distinct id "dreamer-marketing"); the C of CAC on the Gate 1 dashboard. |
+| `interpret_submit` | server | posthog | `platform` | A visitor asked the web interpreter for an interpretation. |
+| `result_view` | server | posthog | `platform` | The web interpretation was shown. |
+| `locked_lens_click` | server | posthog | `platform`, `locked` | A visitor tapped a locked part of the web result (another lens, the image, voice, journal). |
+| `appstore_click` | server | posthog | `platform`, `cta` | A visitor of the site followed an App Store link (button, QR code, locked part, share page). |
+| `email_submit` | server | posthog | `platform`, `cta` | A visitor left an email: "Send to my phone" or the Android waitlist. |
 | `limit_reached` | server | posthog | `limit`, `paywallVariant` | A free or anti-abuse limit refused a request. |
 
 ## Person properties (server)

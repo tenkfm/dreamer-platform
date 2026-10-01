@@ -98,10 +98,26 @@ export class MockLlmProvider implements LlmProvider {
     };
   }
 
-  async structured(prompt: LlmPrompt): Promise<LlmResult<unknown>> {
-    await new Promise((resolve) => setTimeout(resolve, this.delayMs));
+  /** The web interpreter's shape: one longer lens, plain symbols (prompts/web-interpret). */
+  private buildWeb(text: string) {
+    const app = this.build(text);
     return {
-      value: this.build(this.dreamText(prompt)),
+      title: app.title,
+      psychology: `${app.lenses.psychology} ${app.lenses.psychology.split('. ').slice(0, 3).join('. ')}.`,
+      symbols: app.symbols.map(({ name, meaning }) => ({ name, meaning })),
+      safetyFlag: app.safetyFlag,
+    };
+  }
+
+  async structured(
+    prompt: LlmPrompt,
+    _schema?: unknown,
+    toolName?: string,
+  ): Promise<LlmResult<unknown>> {
+    await new Promise((resolve) => setTimeout(resolve, this.delayMs));
+    const text = this.dreamText(prompt);
+    return {
+      value: toolName === 'web_interpretation' ? this.buildWeb(text) : this.build(text),
       usage: { inputTokens: 0, outputTokens: 0, credits: null },
       latencyMs: this.delayMs,
     };

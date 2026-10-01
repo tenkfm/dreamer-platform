@@ -23,6 +23,8 @@ export const RETENTION_DAYS = {
   aiUsage: 730,
   /** Who opened which dream in the admin. */
   adminAuditLog: 730,
+  /** Free web interpretations (dream text included) and their share links. */
+  webInterpretations: 90,
 } as const;
 
 /** The daily sweep of the cleanup queue. */
@@ -35,7 +37,7 @@ export class RetentionService {
   async sweep(now = new Date()): Promise<Record<keyof typeof RETENTION_DAYS, number>> {
     const before = (days: number) => new Date(now.getTime() - days * DAY);
     const d = RETENTION_DAYS;
-    const [magic, refresh, kie, rc, usage, audit] = await Promise.all([
+    const [magic, refresh, kie, rc, usage, audit, web] = await Promise.all([
       this.prisma.magicLinkToken.deleteMany({
         where: { createdAt: { lt: before(d.magicLinkTokens) } },
       }),
@@ -55,6 +57,9 @@ export class RetentionService {
       this.prisma.adminAuditLog.deleteMany({
         where: { createdAt: { lt: before(d.adminAuditLog) } },
       }),
+      this.prisma.webInterpretation.deleteMany({
+        where: { createdAt: { lt: before(d.webInterpretations) } },
+      }),
     ]);
     const removed = {
       magicLinkTokens: magic.count,
@@ -63,6 +68,7 @@ export class RetentionService {
       revenueCatEvents: rc.count,
       aiUsage: usage.count,
       adminAuditLog: audit.count,
+      webInterpretations: web.count,
     };
     this.logger.log(`Retention sweep: ${JSON.stringify(removed)}`);
     return removed;

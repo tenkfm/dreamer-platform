@@ -10,7 +10,7 @@ const FONTS_DIR = resolve(__dirname, '../../assets/fonts');
 
 let fontFaces: string | null = null;
 /** The brand fonts inlined, so the render never waits on the network. */
-function fonts(): string {
+export function fonts(): string {
   if (fontFaces) return fontFaces;
   const face = (family: string, file: string, weight: number, style: string) =>
     `@font-face{font-family:'${family}';src:url(data:font/woff2;base64,${readFileSync(resolve(FONTS_DIR, file)).toString('base64')}) format('woff2');font-weight:${weight};font-style:${style};}`;

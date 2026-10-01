@@ -32,3 +32,32 @@ export function magicLinkEmail(link: string, ttlMinutes: number) {
   const text = `Hi,\n\nTap this link on your iPhone to sign in to Dreamer. It works once and expires in ${ttlMinutes} minutes:\n${link}\n\nIf you didn't ask to sign in, you can ignore this email - no one can get in without this link.\n\nDreamer`;
   return { subject, html, text };
 }
+
+/** "Send to my phone" on the web interpreter: the App Store link, opened on the iPhone. */
+export function sendToPhoneEmail(appStoreLink: string) {
+  const subject = 'Your Dreamer link';
+  const html = layout(
+    subject,
+    `<p style="margin:0 0 16px">Hi,</p>
+<p style="margin:0 0 16px">Here is Dreamer for your iPhone, as you asked. Open this email on your phone and tap the link - tell your next dream out loud right after you wake up and see all three lenses, the key symbols and an image of your dream.</p>
+<p style="margin:0 0 24px"><a href="${escape(appStoreLink)}" style="display:inline-block;padding:10px 18px;background:#2E4677;color:#FFFFFF;text-decoration:none;border-radius:6px">Get Dreamer on the App Store</a></p>
+<p style="margin:0 0 16px;color:#4B5563">You got this email because this address was entered on dreamerapp.io. If it wasn't you, ignore it - we won't write again unless you asked us to.</p>
+<p style="margin:0;color:#6B7280;font-size:13px">Dreamer</p>`,
+  );
+  const text = `Hi,\n\nHere is Dreamer for your iPhone, as you asked. Open this email on your phone and tap the link:\n${appStoreLink}\n\nYou got this email because this address was entered on dreamerapp.io. If it wasn't you, ignore it - we won't write again unless you asked us to.\n\nDreamer`;
+  return { subject, html, text };
+}
+
+/** The Android waitlist on the web interpreter: one confirmation, then one email at launch. */
+export function androidWaitlistEmail() {
+  const subject = "You're on the Dreamer Android waitlist";
+  const html = layout(
+    subject,
+    `<p style="margin:0 0 16px">Hi,</p>
+<p style="margin:0 0 16px">Thanks for your interest in Dreamer. It is on iPhone for now - we'll email you once when it comes to Android.</p>
+<p style="margin:0 0 16px;color:#4B5563">You got this email because this address was entered on dreamerapp.io. If it wasn't you, ignore it.</p>
+<p style="margin:0;color:#6B7280;font-size:13px">Dreamer</p>`,
+  );
+  const text = `Hi,\n\nThanks for your interest in Dreamer. It is on iPhone for now - we'll email you once when it comes to Android.\n\nYou got this email because this address was entered on dreamerapp.io. If it wasn't you, ignore it.\n\nDreamer`;
+  return { subject, html, text };
+}

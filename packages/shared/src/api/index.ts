@@ -20,3 +20,4 @@ export * from './attest';
 export * from './devices';
 export * from './recordings';
 export * from './tracking';
+export * from './web-interpreter';

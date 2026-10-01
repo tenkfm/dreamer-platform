@@ -82,6 +82,11 @@ body {
   overflow-x: hidden;
 }
 
+/* `hidden` always hides, even where a component sets its own display. */
+[hidden] {
+  display: none !important;
+}
+
 img {
   max-width: 100%;
   height: auto;

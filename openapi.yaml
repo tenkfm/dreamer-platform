@@ -2,7 +2,7 @@
 openapi: 3.1.0
 info:
   title: Dreamer API
-  version: 1.1.1
+  version: 1.2.0
   description: |-
     API of the Dreamer iOS app (phase 1, app2app). Generated from the zod schemas in packages/shared - do not edit by hand; run `pnpm contract`.
 
@@ -47,6 +47,8 @@ tags:
     description: APNs tokens
   - name: Webhooks
     description: Called by RevenueCat and kie.ai, not by the app
+  - name: Web
+    description: The free dream interpreter of dreamerapp.io - called by the site, not by the app
 paths:
   /health:
     get:
@@ -3229,6 +3231,329 @@ paths:
                 error:
                   code: INTERNAL_ERROR
                   message: See the code
+  /v1/web/config:
+    get:
+      operationId: webConfig
+      tags:
+        - Web
+      summary: Settings the web interpreter page needs
+      security:
+        - webProxy: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebConfig"
+              example:
+                turnstileSiteKey: "0x4AAAAAAA"
+                dailyLimit: 3
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/web/interpret:
+    post:
+      operationId: webInterpret
+      tags:
+        - Web
+      summary: "A free interpretation: one lens and three symbols"
+      description: For dreamerapp.io/dream-interpreter only. A few a day per browser (deviceId) and per IP (LIMIT_REACHED after that); a Cloudflare Turnstile token once the server has a Turnstile key (BOT_CHECK_FAILED). With `safetyFlag` the page shows support resources instead of a reading.
+      security:
+        - webProxy: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebInterpretRequest"
+            example:
+              text: I was climbing a staircase in my old school and the steps kept turning into water.
+              emotions:
+                - anxious
+              deviceId: 0f8fad5b-d9cb-469f-a165-70867728950e
+              turnstileToken: 0.abc
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebInterpretation"
+              example:
+                id: q3Xr9k2LmQs
+                title: The staircase that turned to water
+                lens: psychology
+                text: This dream sets you in a place where you were once measured and judged...
+                symbols:
+                  - name: Old school
+                    meaning: Being tested by old standards
+                  - name: Staircase
+                    meaning: Effort toward a goal
+                  - name: Water
+                    meaning: Feelings rising underneath
+                safetyFlag: false
+                remainingToday: 2
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "403":
+          description: "Error: BOT_CHECK_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: BOT_CHECK_FAILED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED, LIMIT_REACHED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+        "503":
+          description: "Error: PROVIDER_UNAVAILABLE"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: PROVIDER_UNAVAILABLE
+                  message: See the code
+  /v1/web/interpretations/{id}/share:
+    post:
+      operationId: webShare
+      tags:
+        - Web
+      summary: The share link of a web interpretation
+      description: Only the browser that asked for the interpretation can share it; a safety-flagged one cannot (CONFLICT). The page at the link (dreamerapp.io/d/{id}) shows the reading and the symbols - never the dream - and is noindex.
+      security:
+        - webProxy: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebShareRequest"
+            example:
+              deviceId: 0f8fad5b-d9cb-469f-a165-70867728950e
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebShare"
+              example:
+                url: https://dreamerapp.io/d/q3Xr9k2LmQs
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "404":
+          description: "Error: NOT_FOUND"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: See the code
+        "409":
+          description: "Error: CONFLICT"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: CONFLICT
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/web/leads:
+    post:
+      operationId: webLead
+      tags:
+        - Web
+      summary: 'Leave an email: "Send to my phone" or the Android waitlist'
+      description: Emails the App Store link (send_to_phone) or a waitlist confirmation (android_waitlist) - once per address and purpose in ten minutes. Marketing emails only with `marketingConsent`.
+      security:
+        - webProxy: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebLeadRequest"
+            example:
+              email: anna@example.com
+              source: send_to_phone
+              marketingConsent: true
+              deviceId: 0f8fad5b-d9cb-469f-a165-70867728950e
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebLead"
+              example:
+                ok: true
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/web/events:
+    post:
+      operationId: webEvent
+      tags:
+        - Web
+      summary: A funnel event of the web interpreter, sent on to analytics
+      security:
+        - webProxy: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebEventRequest"
+            example:
+              event: appstore_click
+              deviceId: 0f8fad5b-d9cb-469f-a165-70867728950e
+              platform: ios
+              cta: button
+      responses:
+        "204":
+          description: Done, no body
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
 components:
   securitySchemes:
     bearer:
@@ -3241,6 +3566,11 @@ components:
       in: header
       name: Authorization
       description: The value configured in RevenueCat for the webhook
+    webProxy:
+      type: apiKey
+      in: header
+      name: x-web-proxy-key
+      description: WEB_PROXY_KEY - added by the site's proxy; browsers never call these directly
     kieCallback:
       type: apiKey
       in: query
@@ -3285,6 +3615,7 @@ components:
         - TTS_UNAVAILABLE
         - PROVIDER_UNAVAILABLE
         - LIMIT_REACHED
+        - BOT_CHECK_FAILED
         - INTERNAL_ERROR
     AppleSignIn:
       type: object
@@ -3653,6 +3984,7 @@ components:
                   - stt
                   - library
                   - eval
+                  - web_interpret
               calls:
                 type: integer
                 minimum: -9007199254740991
@@ -4815,6 +5147,178 @@ components:
           pattern: ^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)*$|^UTC$
         nightMode:
           type: boolean
+    WebConfig:
+      type: object
+      properties:
+        turnstileSiteKey:
+          type:
+            - string
+            - "null"
+        dailyLimit:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+      required:
+        - turnstileSiteKey
+        - dailyLimit
+      additionalProperties: false
+    WebEventRequest:
+      type: object
+      properties:
+        event:
+          type: string
+          enum:
+            - interpret_submit
+            - result_view
+            - locked_lens_click
+            - appstore_click
+            - email_submit
+        deviceId:
+          type: string
+          format: uuid
+        platform:
+          type: string
+          enum:
+            - ios
+            - android
+            - desktop
+        locked:
+          type: string
+          enum:
+            - spiritual
+            - dreamBook
+            - image
+            - voice
+            - journal
+        cta:
+          type: string
+          enum:
+            - button
+            - qr
+            - locked
+            - share_page
+            - send_to_phone
+            - android_waitlist
+      required:
+        - event
+        - deviceId
+        - platform
+    WebInterpretRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 20
+          maxLength: 3000
+        emotions:
+          default: []
+          maxItems: 5
+          type: array
+          items:
+            type: string
+            enum:
+              - anxious
+              - calm
+              - scared
+              - happy
+              - confused
+        deviceId:
+          type: string
+          format: uuid
+        turnstileToken:
+          type: string
+          maxLength: 2048
+      required:
+        - text
+        - deviceId
+    WebInterpretation:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        lens:
+          type: string
+          const: psychology
+        text:
+          type: string
+        symbols:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              meaning:
+                type: string
+            required:
+              - name
+              - meaning
+            additionalProperties: false
+        safetyFlag:
+          type: boolean
+        remainingToday:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+      required:
+        - id
+        - title
+        - lens
+        - text
+        - symbols
+        - safetyFlag
+        - remainingToday
+      additionalProperties: false
+    WebLead:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          const: true
+      required:
+        - ok
+      additionalProperties: false
+    WebLeadRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          maxLength: 254
+          format: email
+        source:
+          type: string
+          enum:
+            - send_to_phone
+            - android_waitlist
+        marketingConsent:
+          default: false
+          type: boolean
+        deviceId:
+          type: string
+          format: uuid
+      required:
+        - email
+        - source
+        - deviceId
+    WebShare:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+      required:
+        - url
+      additionalProperties: false
+    WebShareRequest:
+      type: object
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+      required:
+        - deviceId
     WeekInsight:
       type: object
       properties:

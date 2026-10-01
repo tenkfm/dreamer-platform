@@ -144,6 +144,11 @@ export const envSchema = z
       .string()
       .regex(/^[\w.-]+$/)
       .default('v1'),
+    /** Prompt of the free web interpreter (prompts/web-interpret). */
+    PROMPT_VERSION_WEB_INTERPRET: z
+      .string()
+      .regex(/^[\w.-]+$/)
+      .default('v1'),
     /**
      * Prices, JSON: { "models": { "<model>": { "inputPerMTok": 0.3, "outputPerMTok": 2.5 } },
      * "kieCreditUsd": 0.005 }. Costs come from here only - never hardcoded.
@@ -232,6 +237,20 @@ export const envSchema = z
      * staging sets it to true for the iOS developer.
      */
     API_DOCS_ENABLED: z.enum(['true', 'false']).optional(),
+    /**
+     * The web interpreter (dreamerapp.io/dream-interpreter). The site's proxy
+     * sends WEB_PROXY_KEY with every call; without the key these endpoints
+     * answer 401 in production. TURNSTILE_SECRET_KEY switches bot checks on.
+     */
+    WEB_PROXY_KEY: optional,
+    TURNSTILE_SECRET_KEY: optional,
+    TURNSTILE_SITE_KEY: optional,
+    WEB_INTERPRET_PER_DAY: positiveInt(3),
+    WEB_INTERPRET_PER_IP_PER_DAY: positiveInt(10),
+    /** Where the site's App Store links lead (the "Send to my phone" email). */
+    APP_STORE_URL: z.string().url().default('https://apps.apple.com/app/id6817921054'),
+    /** The public site - share links point here (/d/<id>). */
+    WEB_SITE_URL: z.string().url().default('https://dreamerapp.io'),
     /** Share of new users (0-100) in the `oneFree` paywall variant; the rest get the hard paywall. */
     PAYWALL_ONE_FREE_PERCENT: z.coerce.number().int().min(0).max(100).default(0),
   })

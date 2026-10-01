@@ -169,6 +169,8 @@ function security(endpoint: Endpoint) {
       return [{ revenuecatWebhook: [] }];
     case 'kie':
       return [{ kieCallback: [] }];
+    case 'webProxy':
+      return [{ webProxy: [] }];
     default:
       return [];
   }
@@ -183,6 +185,7 @@ const TAG_DESCRIPTIONS: Record<string, string> = {
   Recordings: 'Server-side speech-to-text fallback',
   Insights: 'Patterns for Home and Journal',
   Library: 'The dream-symbol library',
+  Web: 'The free dream interpreter of dreamerapp.io - called by the site, not by the app',
   Subscription: 'Premium status',
   Devices: 'APNs tokens',
   Webhooks: 'Called by RevenueCat and kie.ai, not by the app',
@@ -267,6 +270,13 @@ export function buildOpenApi() {
           in: 'header',
           name: 'Authorization',
           description: 'The value configured in RevenueCat for the webhook',
+        },
+        webProxy: {
+          type: 'apiKey',
+          in: 'header',
+          name: 'x-web-proxy-key',
+          description:
+            "WEB_PROXY_KEY - added by the site's proxy; browsers never call these directly",
         },
         kieCallback: {
           type: 'apiKey',

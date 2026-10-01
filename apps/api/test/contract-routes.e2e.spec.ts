@@ -5,7 +5,13 @@ import { createTestApp } from './app';
 import { mountedRoutes } from './routes';
 
 /** Browser pages for universal links - not part of the API contract. */
-const NOT_API = new Set(['get /.well-known/apple-app-site-association', 'get /auth/verify']);
+const NOT_API = new Set([
+  'get /.well-known/apple-app-site-association',
+  'get /auth/verify',
+  // The share page of a web interpretation and its preview image (dreamerapp.io/d/{id}).
+  'get /v1/web/share/{id}',
+  'get /v1/web/share/{id}/card.png',
+]);
 
 describe('routes vs openapi.yaml', () => {
   let app: INestApplication;

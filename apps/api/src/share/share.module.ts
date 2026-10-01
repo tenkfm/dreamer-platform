@@ -9,5 +9,7 @@ import { ShareCardService } from './share-card.service';
   imports: [DreamsModule],
   controllers: [ShareCardController],
   providers: [ShareCardService, ShareCardProcessor, BrowserService],
+  // The web interpreter renders its share previews on the same warm browser.
+  exports: [BrowserService],
 })
 export class ShareModule {}

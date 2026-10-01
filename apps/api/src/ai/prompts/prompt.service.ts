@@ -7,7 +7,7 @@ import type { LlmPrompt } from '../llm/llm.types';
 /** apps/api/prompts, from src/ai/prompts (dev) and dist/ai/prompts (build) alike. */
 export const PROMPTS_DIR = resolve(__dirname, '../../../prompts');
 
-export type PromptName = 'interpret' | 'interpret-main-lens' | 'library-symbol';
+export type PromptName = 'interpret' | 'interpret-main-lens' | 'library-symbol' | 'web-interpret';
 
 export interface RenderedPrompt extends LlmPrompt {
   /** "interpret/v1" - written into every interpretation. */
@@ -30,6 +30,7 @@ export class PromptService implements OnModuleInit {
   onModuleInit(): void {
     this.load('interpret', this.version());
     this.load('interpret-main-lens', this.version());
+    this.load('web-interpret', this.config.get('PROMPT_VERSION_WEB_INTERPRET'));
   }
 
   version(): string {

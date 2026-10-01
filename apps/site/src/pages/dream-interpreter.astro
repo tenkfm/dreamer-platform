@@ -1,0 +1,746 @@
+---
+import QRCode from 'qrcode';
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import Sparkle from '../components/Sparkle.astro';
+import StoreButton from '../components/StoreButton.astro';
+import { publishedArticles } from '../lib/published';
+import { appStoreLink } from '../lib/site';
+import { symbolIndex } from '../lib/symbol-links';
+
+const index = symbolIndex(await publishedArticles());
+// Scanned from a desktop screen: the App Store on the visitor's phone, tagged.
+const qr = await QRCode.toString(appStoreLink('web_interpreter_qr'), {
+  type: 'svg',
+  margin: 1,
+  color: { dark: '#1e2a4a', light: '#ffffff' },
+});
+
+const emotions = [
+  { id: 'anxious', label: 'Anxious', color: 'var(--emotion-anxiety)' },
+  { id: 'calm', label: 'Calm', color: 'var(--emotion-calm)' },
+  { id: 'scared', label: 'Scared', color: 'var(--emotion-fear)' },
+  { id: 'happy', label: 'Happy', color: 'var(--emotion-joy)' },
+  { id: 'confused', label: 'Confused', color: 'var(--emotion-confusion)' },
+];
+
+const faq = [
+  {
+    q: 'Is the dream interpreter really free?',
+    a: 'Yes. You can interpret up to three dreams a day here, with no account. Each reading gives you the psychological lens and the three key symbols of your dream. The spiritual and dream-book lenses, an image of your dream, voice read-out and a journal of your patterns are in the Dreamer app.',
+  },
+  {
+    q: 'How does the AI dream interpreter work?',
+    a: 'It reads the dream you describe together with the feelings you mark, and writes an interpretation grounded in sleep research - what your mind may be working through and why it chose these images. It does not predict the future and it is not therapy: it is a starting point for your own reflection.',
+  },
+  {
+    q: 'What happens to the dream I type?',
+    a: 'Your dream is encrypted on our servers, never used for advertising and deleted after 90 days. It is never shown to anyone. If you share a reading, the share page shows the interpretation and the symbols, never the text of your dream, and search engines do not index it.',
+  },
+  {
+    q: 'How can I get a better interpretation?',
+    a: 'Describe the dream in your own words with as much detail as you remember: where you were, who was there, what happened and how it ended. Mark how it felt. The feeling often matters more than any single image, and it changes what the same symbol can mean.',
+  },
+  {
+    q: 'Why does the app give a different, fuller reading?',
+    a: 'In Dreamer you tell your dream by voice right after waking, and the app reads it through all three lenses, remembers your earlier dreams and shows recurring symbols and emotions over time. A single dream on a website cannot see those patterns.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Dreamer - Free AI Dream Interpreter',
+    url: 'https://dreamerapp.io/dream-interpreter',
+    applicationCategory: 'LifestyleApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description:
+      'Describe your dream and get a free AI interpretation through a psychological lens, with the three key symbols of your dream.',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<Base
+  title="Free AI Dream Interpreter: Decode Your Dream | Dreamer"
+  description="Describe your dream and get a free AI dream interpretation in seconds: what your mind is working through and the three key symbols of your dream. No sign-up."
+  jsonLd={jsonLd}
+  promo={false}
+  campaign="web_interpreter"
+>
+  <div class="container tool">
+    <header class="head">
+      <p class="overline"><Sparkle /> Free, no sign-up</p>
+      <h1>Free AI Dream Interpreter</h1>
+      <p class="lead">
+        Describe your dream, mark how it felt and see what your mind may be working through - with
+        the key symbols behind it.
+      </p>
+    </header>
+
+    <form id="dream-form" class="form glass" novalidate>
+      <label class="label" for="dream-text">Describe your dream</label>
+      <div class="field">
+        <textarea
+          id="dream-text"
+          name="text"
+          rows="6"
+          minlength="20"
+          maxlength="3000"
+          required
+          placeholder="I was back in my grandmother's house, and the hallway kept getting longer..."
+        ></textarea>
+        <button type="button" id="mic" class="mic" aria-label="Tell your dream by voice" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+            <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"></path>
+          </svg>
+        </button>
+      </div>
+      <p id="mic-status" class="hint" aria-live="polite"></p>
+
+      <fieldset class="emotions">
+        <legend class="label">How did it feel?</legend>
+        <div class="chips">
+          {
+            emotions.map((e) => (
+              <button type="button" class="chip" data-emotion={e.id} aria-pressed="false" style={`--chip:${e.color}`}>
+                {e.label}
+              </button>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <div id="turnstile" class="turnstile"></div>
+      <button type="submit" id="submit" class="btn btn-primary submit">Interpret my dream</button>
+      <p id="form-note" class="hint" aria-live="polite"></p>
+    </form>
+
+    <section id="loading" class="loading glass" hidden aria-live="polite">
+      <div class="orb" aria-hidden="true"></div>
+      <p>Reading your dream...</p>
+    </section>
+
+    <section id="safety" class="safety glass" hidden aria-labelledby="safety-title">
+      <h2 id="safety-title">You don't have to carry this alone</h2>
+      <p id="safety-text"></p>
+      <p>If you are thinking about harming yourself or you are not safe, please reach out now:</p>
+      <ul>
+        <li>US: call or text <a href="tel:988">988</a> (Suicide & Crisis Lifeline)</li>
+        <li>UK and Ireland: call Samaritans on <a href="tel:116123">116 123</a></li>
+        <li>Anywhere else: <a href="https://findahelpline.com" rel="noopener">findahelpline.com</a></li>
+      </ul>
+      <p class="small">In an emergency, call your local emergency number.</p>
+    </section>
+
+    <section id="result" class="result" hidden aria-labelledby="result-title">
+      <p class="overline">Your dream</p>
+      <h2 id="result-title" class="result__title"></h2>
+
+      <article class="lens glass">
+        <p class="lens__label"><span class="dot"></span> Psychology</p>
+        <p id="result-text" class="lens__text"></p>
+      </article>
+
+      <h3 class="sub">Key symbols</h3>
+      <ul id="symbols" class="symbols"></ul>
+
+      <h3 class="sub">More in the Dreamer app</h3>
+      <div class="locked-grid">
+        <button type="button" class="locked glass-lite" data-locked="spiritual">
+          <span class="locked__label">Spiritual lens</span>
+          <span class="locked__blur" aria-hidden="true">
+            Signs, symbols and inner guidance in your dream, read through the spiritual lens - what this
+            image may be inviting you to notice in yourself right now.
+          </span>
+          <span class="lock">Unlock in Dreamer</span>
+        </button>
+        <button type="button" class="locked glass-lite" data-locked="dreamBook">
+          <span class="locked__label">Dream book lens</span>
+          <span class="locked__blur" aria-hidden="true">
+            The classic meanings of each image of your dream, gathered from centuries of dream books -
+            what the old interpreters would have said.
+          </span>
+          <span class="lock">Unlock in Dreamer</span>
+        </button>
+        <button type="button" class="locked locked--image" data-locked="image">
+          <span class="locked__img" aria-hidden="true"></span>
+          <span class="locked__label locked__label--light">An image of your dream</span>
+          <span class="lock">Unlock in Dreamer</span>
+        </button>
+      </div>
+      <ul class="features">
+        <li><button type="button" data-locked="voice">Listen to your interpretation</button></li>
+        <li><button type="button" data-locked="journal">A journal of your dreams</button></li>
+        <li><button type="button" data-locked="journal">Recurring symbols and patterns</button></li>
+      </ul>
+
+      <div id="cta" class="cta glass">
+        <div data-platform="ios" hidden>
+          <h3>See all three lenses for this dream</h3>
+          <p>Tell your next dream by voice in Dreamer and get the full reading, the image and your patterns.</p>
+          <StoreButton campaign="web_interpreter" />
+        </div>
+        <div data-platform="desktop" hidden class="cta__desktop">
+          <div>
+            <h3>Get Dreamer on your iPhone</h3>
+            <p>Scan the code with your phone's camera, or get the link by email.</p>
+            <form class="email-form" data-source="send_to_phone" novalidate>
+              <label class="sr" for="email-desktop">Your email</label>
+              <input id="email-desktop" type="email" name="email" placeholder="you@example.com" autocomplete="email" required />
+              <button type="submit" class="btn btn-primary">Send to my phone</button>
+              <label class="consent">
+                <input type="checkbox" name="consent" /> Also send me occasional tips about dreams and news
+                from Dreamer
+              </label>
+              <p class="hint" aria-live="polite"></p>
+            </form>
+          </div>
+          <a class="qr" href={appStoreLink('web_interpreter_qr')} aria-label="Dreamer on the App Store" data-cta="qr" set:html={qr} />
+        </div>
+        <div data-platform="android" hidden>
+          <h3>Dreamer is on iPhone for now</h3>
+          <p>Leave your email and we'll write once when it comes to Android.</p>
+          <form class="email-form" data-source="android_waitlist" novalidate>
+            <label class="sr" for="email-android">Your email</label>
+            <input id="email-android" type="email" name="email" placeholder="you@example.com" autocomplete="email" required />
+            <button type="submit" class="btn btn-primary">Join the Android waitlist</button>
+            <label class="consent">
+              <input type="checkbox" name="consent" /> Also send me occasional tips about dreams
+            </label>
+            <p class="hint" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+
+      <div class="after">
+        <button type="button" id="share" class="btn btn-pill">Share my dream</button>
+        <a href="#dream-form" id="again" class="again">Interpret another dream</a>
+      </div>
+      <p id="share-note" class="hint" aria-live="polite"></p>
+      <p class="small">
+        Dreamer is a tool for reflection, not medical or psychological care. Your dream is encrypted
+        and deleted after 90 days.
+      </p>
+    </section>
+
+    <section id="limit" class="limit glass" hidden>
+      <h2>That's all the free interpretations for today</h2>
+      <p>Come back tomorrow - or tell every dream in the Dreamer app, with all three lenses.</p>
+    </section>
+  </div>
+
+  <section class="container section about">
+    <div class="about__grid">
+      <div>
+        <h2 class="h2">How the free dream interpreter works</h2>
+        <p>
+          Describe your dream the way you remember it and mark how it felt. The interpreter reads it
+          through a psychological lens - what your mind may be processing, and why it reached for
+          these images - and picks out the three symbols that carry the most weight.
+        </p>
+        <p>
+          It leans on what sleep research says about dreams: they follow the concerns of your waking
+          life and help you work through emotions. Read more in{' '}
+          <a href="/dream-interpretation/is-it-real">Is dream interpretation real?</a> and{' '}
+          <a href="/dream-interpretation/interpret-my-dream">how to interpret your own dream</a>.
+        </p>
+      </div>
+      <div>
+        <h2 class="h2">Why one lens here, three in the app</h2>
+        <p>
+          A dream means most against your life and your other dreams. In{' '}
+          <a href="/dream-interpretation/ai">the Dreamer app</a> you tell it by voice right after
+          waking, see it through psychology, a spiritual lens and the classic dream book, get an
+          image of it, and watch recurring symbols surface over the weeks.
+        </p>
+        <p>
+          Looking for one image? Start with{' '}
+          <a href="/dream-meaning/teeth-falling-out">teeth falling out</a>,{' '}
+          <a href="/dream-meaning/snakes">snakes</a>,{' '}
+          <a href="/dream-meaning/being-chased">being chased</a> or{' '}
+          <a href="/dream-meaning/falling">falling</a>.
+        </p>
+      </div>
+    </div>
+    <h2 class="h2 faq-title">Questions about the dream interpreter</h2>
+    <Faq items={faq} />
+  </section>
+
+  <script type="application/json" id="symbol-index" set:html={JSON.stringify(index)} />
+</Base>
+
+<script>
+  import '../scripts/interpreter';
+</script>
+
+<style>
+  .tool {
+    max-width: 760px;
+    padding-top: 32px;
+  }
+  .head {
+    text-align: center;
+  }
+  .head .overline {
+    justify-content: center;
+  }
+  .head h1 {
+    font-size: 34px;
+    line-height: 1.15;
+    letter-spacing: -0.4px;
+    text-shadow: 0 1px 18px rgb(255 255 255 / 0.55);
+  }
+  .lead {
+    margin: 12px auto 0;
+    max-width: 560px;
+    color: var(--text-secondary);
+    font-size: 17px;
+  }
+  @media (min-width: 900px) {
+    .tool {
+      padding-top: 56px;
+    }
+    .head h1 {
+      font-size: 48px;
+    }
+  }
+
+  .form {
+    margin-top: 28px;
+    padding: 22px;
+    display: grid;
+    gap: 14px;
+  }
+  .label {
+    font-weight: 500;
+    font-size: 15px;
+    padding: 0;
+  }
+  .field {
+    position: relative;
+  }
+  textarea {
+    width: 100%;
+    resize: vertical;
+    min-height: 150px;
+    padding: 16px 64px 16px 16px;
+    border-radius: 20px;
+    border: 1px solid rgb(var(--line) / 0.25);
+    background: rgb(255 255 255 / 0.75);
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--text-primary);
+  }
+  textarea:focus {
+    outline: 2px solid var(--icon-soft);
+    outline-offset: 1px;
+  }
+  .mic {
+    position: absolute;
+    right: 10px;
+    bottom: 12px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 0;
+    display: grid;
+    place-items: center;
+    color: var(--icon-soft);
+    background: radial-gradient(circle at 50% 35%, #fff 0%, #f6f9fe 70%, #e9f0fa 100%);
+    box-shadow: 0 8px 20px rgb(70 105 170 / 0.22);
+    cursor: pointer;
+  }
+  .mic svg {
+    width: 22px;
+    height: 22px;
+  }
+  .mic[aria-pressed='true'] {
+    color: #fff;
+    background: var(--record-dot, #e9826a);
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    50% {
+      box-shadow: 0 0 0 10px rgb(233 130 106 / 0.18);
+    }
+  }
+  .emotions {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .chips {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--line) / 0.25);
+    background: rgb(255 255 255 / 0.6);
+    font: inherit;
+    font-size: 14px;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--chip);
+    border-color: transparent;
+  }
+  .turnstile:empty {
+    display: none;
+  }
+  .submit {
+    width: 100%;
+    border: 0;
+    cursor: pointer;
+  }
+  .submit[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .hint {
+    font-size: 14px;
+    color: var(--text-tertiary);
+  }
+  .hint:empty {
+    display: none;
+  }
+  .hint.error {
+    color: var(--destructive, #b4453c);
+  }
+
+  .loading {
+    margin-top: 24px;
+    padding: 36px 24px;
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    color: var(--text-secondary);
+  }
+  .orb {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, #fff 0%, #f6f9fe 70%, #e9f0fa 100%);
+    box-shadow: 0 14px 32px rgb(70 105 170 / 0.22);
+    animation: breathe 2.4s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    50% {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 16px rgb(127 162 220 / 0.15);
+    }
+  }
+
+  .result {
+    margin-top: 32px;
+    display: grid;
+    gap: 14px;
+  }
+  .result__title {
+    font-size: 30px;
+    line-height: 1.2;
+  }
+  .lens {
+    padding: 22px 24px;
+  }
+  .lens__label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--overline);
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--peach);
+  }
+  .lens__text {
+    margin-top: 10px;
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+  .sub {
+    margin-top: 12px;
+    font-size: 19px;
+  }
+  .symbols {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  @media (min-width: 700px) {
+    .symbols {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .symbols :global(li) {
+    padding: 16px 18px;
+    border-radius: 20px;
+    background: rgb(255 255 255 / 0.6);
+    border: 1px solid rgb(255 255 255 / 0.8);
+    display: grid;
+    gap: 4px;
+  }
+  .symbols :global(strong) {
+    font-weight: 500;
+  }
+  .symbols :global(span) {
+    font-size: 14px;
+    color: var(--text-tertiary);
+  }
+  .symbols :global(a) {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--accent);
+  }
+
+  .locked-grid {
+    display: grid;
+    gap: 10px;
+  }
+  @media (min-width: 700px) {
+    .locked-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .locked {
+    position: relative;
+    overflow: hidden;
+    min-height: 170px;
+    padding: 16px 18px;
+    border-radius: 20px;
+    border: 1px solid rgb(255 255 255 / 0.8);
+    text-align: left;
+    font: inherit;
+    color: var(--text-primary);
+    cursor: pointer;
+    display: grid;
+    align-content: start;
+    gap: 8px;
+  }
+  .locked__label {
+    font-weight: 500;
+  }
+  .locked__label--light {
+    position: relative;
+    color: #fff;
+    text-shadow: 0 1px 10px rgb(70 110 180 / 0.6);
+  }
+  .locked__blur {
+    font-size: 14px;
+    color: var(--text-secondary);
+    filter: blur(4px);
+    user-select: none;
+  }
+  .locked--image {
+    background: none;
+  }
+  .locked__img {
+    position: absolute;
+    inset: -12px;
+    background: url('/images/dream-3.webp') center / cover;
+    filter: blur(10px);
+  }
+  .lock {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    translate: -50% 0;
+    white-space: nowrap;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--cta);
+    color: #fff;
+    font-size: 13px;
+    box-shadow: 0 8px 18px rgb(46 70 119 / 0.3);
+  }
+  .lock::before {
+    content: '';
+    display: inline-block;
+    width: 9px;
+    height: 10px;
+    margin-right: 6px;
+    border: 1.6px solid #fff;
+    border-radius: 2px 2px 3px 3px;
+    border-top-width: 4px;
+    vertical-align: -1px;
+  }
+  .features {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .features button {
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px dashed rgb(46 70 119 / 0.3);
+    background: rgb(255 255 255 / 0.5);
+    font: inherit;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .cta {
+    margin-top: 10px;
+    padding: 24px;
+    background:
+      linear-gradient(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.55)),
+      url('/images/sky-top.webp') center / cover;
+  }
+  .cta h3 {
+    font-size: 22px;
+  }
+  .cta p {
+    margin: 8px 0 16px;
+    color: var(--text-secondary);
+  }
+  .cta__desktop {
+    display: grid;
+    gap: 20px;
+    align-items: center;
+  }
+  @media (min-width: 700px) {
+    .cta__desktop:not([hidden]) {
+      grid-template-columns: 1fr 180px;
+    }
+  }
+  .qr {
+    display: block;
+    width: 180px;
+    padding: 10px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 10px 24px rgb(var(--shadow) / 0.15);
+  }
+  .email-form {
+    display: grid;
+    gap: 10px;
+  }
+  .email-form input[type='email'] {
+    min-height: 52px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--line) / 0.25);
+    background: rgb(255 255 255 / 0.85);
+    font: inherit;
+    font-size: 16px;
+  }
+  .email-form .btn {
+    border: 0;
+    cursor: pointer;
+  }
+  .consent {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 13px;
+    color: var(--text-tertiary);
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .after {
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+  }
+  .after .btn {
+    border: 0;
+    cursor: pointer;
+  }
+  .again {
+    color: var(--accent);
+    font-size: 15px;
+  }
+  .small {
+    font-size: 13px;
+    color: var(--text-tertiary);
+  }
+
+  .safety,
+  .limit {
+    margin-top: 28px;
+    padding: 24px;
+    display: grid;
+    gap: 12px;
+    color: var(--text-secondary);
+  }
+  .safety h2,
+  .limit h2 {
+    font-size: 24px;
+    color: var(--text-primary);
+  }
+  .safety a {
+    color: var(--accent);
+  }
+  .safety ul {
+    margin: 0;
+    padding-left: 1.2em;
+    display: grid;
+    gap: 6px;
+  }
+
+  .about {
+    max-width: 980px;
+  }
+  .about__grid {
+    display: grid;
+    gap: 28px;
+  }
+  @media (min-width: 900px) {
+    .about__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+    }
+  }
+  .about p {
+    margin-top: 12px;
+    color: var(--text-secondary);
+  }
+  .about a {
+    color: var(--accent);
+  }
+  .about .h2 {
+    font-size: 26px;
+  }
+  .faq-title {
+    margin: 56px 0 20px;
+    text-align: center;
+  }
+</style>

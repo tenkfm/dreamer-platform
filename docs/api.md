@@ -101,6 +101,7 @@ Every failure has one shape; branch on `code`, never on `message` (it is for log
 | `DREAM_FAILED`         |    422 | The interpretation failed - offer "Try again" (`POST /v1/dreams/:id/retry`)          |
 | `RATE_LIMITED`         |    429 | Wait `Retry-After`; a daily AI limit says which and `resetAt` ("come back tomorrow") |
 | `LIMIT_REACHED`        |    429 | A per-feature ceiling; same handling as above                                        |
+| `BOT_CHECK_FAILED`     |    403 | Web interpreter only (the site): the Turnstile check failed - show it again          |
 | `PROVIDER_UNAVAILABLE` |    503 | A model is down after the fallback too - "try again in a minute"                     |
 | `TTS_UNAVAILABLE`      |    503 | Voice-over is off or failed - read aloud with the system voice                       |
 | `INTERNAL_ERROR`       |    500 | Retry later; the message says nothing on purpose                                     |

@@ -85,4 +85,5 @@ export const AiKindSchemaForExport = z.enum([
   'stt',
   'library',
   'eval',
+  'web_interpret',
 ]);

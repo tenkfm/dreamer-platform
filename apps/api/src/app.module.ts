@@ -22,6 +22,7 @@ import { InsightsModule } from './insights/insights.module';
 import { InterpretationModule } from './interpretation/interpretation.module';
 import { IntegrationsModule } from './integrations/integrations.module';
 import { ShareModule } from './share/share.module';
+import { WebModule } from './web/web.module';
 import { StorageModule } from './storage/storage.module';
 import { PremiumGuard } from './subscriptions/requires-premium';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
@@ -64,6 +65,7 @@ import { VoiceModule } from './voice/voice.module';
     InsightsModule,
     ImagesModule,
     ShareModule,
+    WebModule,
     VoiceModule,
     RecordingsModule,
     LibraryModule,
