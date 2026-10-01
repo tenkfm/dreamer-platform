@@ -34,7 +34,7 @@ describe('email sign-in', () => {
     expect(outbox.sent).toHaveLength(1);
     expect(outbox.sent[0]).toMatchObject({
       to: 'anna@example.com',
-      subject: 'Your Dreamer sign-in link',
+      subject: 'Sign in to Dreamer',
       tag: 'magic_link',
     });
     expect(outbox.sent[0]?.html).toContain('/auth/verify?token=');

@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
@@ -13,9 +13,12 @@ import { join } from 'node:path';
  * secret from .env): pnpm --filter @dreamer/api e2e:journey
  * CI passes E2E_OUTBOX and E2E_REVENUECAT_WEBHOOK_AUTH explicitly.
  *
- * Staging smoke (real providers, run by hand): a test account's refresh token
- * instead of the email link, and a sandbox purchase already on it:
- *   E2E_BASE_URL=https://staging-api.<domain> E2E_REFRESH_TOKEN=... pnpm ... e2e:journey
+ * Staging smoke (real providers, run by hand): a test account's session
+ * instead of the email link, and premium already on it:
+ *   E2E_BASE_URL=https://staging-api.dreamerapp.io E2E_SESSION_FILE=<file> pnpm ... e2e:journey
+ * The file holds { "refreshToken": ... } (the answer of /v1/auth/email/verify
+ * will do); refresh tokens rotate on use, so the new one is written back and
+ * the file keeps working run after run. E2E_REFRESH_TOKEN works for one run.
  * The account is deleted at the end only with E2E_DELETE_ACCOUNT=true.
  */
 
@@ -28,7 +31,13 @@ type Json = Record<string, any>;
 
 const base = (process.env.E2E_BASE_URL ?? 'http://localhost:3100').replace(/\/$/, '');
 const timeoutMs = Number(process.env.E2E_STEP_TIMEOUT_MS ?? 60_000);
-const smoke = !!process.env.E2E_REFRESH_TOKEN;
+const sessionFile = process.env.E2E_SESSION_FILE;
+const refreshToken =
+  process.env.E2E_REFRESH_TOKEN ??
+  (sessionFile && existsSync(sessionFile)
+    ? (JSON.parse(readFileSync(sessionFile, 'utf8')) as { refreshToken?: string }).refreshToken
+    : undefined);
+const smoke = !!refreshToken;
 let access = '';
 
 async function call(
@@ -93,11 +102,13 @@ step('health', async () => {
 step('sign in', async () => {
   if (smoke) {
     const res = await call('POST', '/v1/auth/refresh', {
-      refreshToken: process.env.E2E_REFRESH_TOKEN,
+      refreshToken,
     });
     expectStatus(res, 200);
     access = res.body.accessToken;
     state.userId = res.body.user.id;
+    // The old token is spent now; keep the session usable for the next run.
+    if (sessionFile) writeFileSync(sessionFile, JSON.stringify(res.body), { mode: 0o600 });
     return;
   }
   const email = `e2e-${Date.now()}@example.com`;
