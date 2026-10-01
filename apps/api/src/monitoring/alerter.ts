@@ -23,6 +23,15 @@ export class ChannelAlerter implements Alerter {
     @Inject(EMAIL_TRANSPORT) private readonly email: EmailTransport,
   ) {}
 
+  /** Which stage speaks - staging and production may share a chat. */
+  private get source(): string {
+    try {
+      return `Dreamer ${new URL(this.config.get('APP_URL')).host}`;
+    } catch {
+      return 'Dreamer API';
+    }
+  }
+
   async send(message: string): Promise<void> {
     this.logger.error(message);
     const token = this.config.get('ALERTS_TELEGRAM_BOT_TOKEN');
@@ -32,7 +41,7 @@ export class ChannelAlerter implements Alerter {
         const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: chat, text: `Dreamer API: ${message}` }),
+          body: JSON.stringify({ chat_id: chat, text: `${this.source}: ${message}` }),
           signal: AbortSignal.timeout(10_000),
         });
         if (!res.ok) throw new Error(`Telegram HTTP ${res.status}`);
@@ -42,7 +51,7 @@ export class ChannelAlerter implements Alerter {
       if (to)
         await this.email.send({
           to,
-          subject: 'Dreamer API alert',
+          subject: `${this.source} alert`,
           text: message,
           html: `<p>${escapeHtml(message)}</p>`,
           tag: 'alert',

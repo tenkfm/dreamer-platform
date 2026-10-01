@@ -143,13 +143,17 @@ describe('ChannelAlerter', () => {
     const calls = stubFetch({ status: 200, body: { ok: true } });
     const email = new MemoryTransport();
     await new ChannelAlerter(
-      config({ ALERTS_TELEGRAM_BOT_TOKEN: 'bot-token', ALERTS_TELEGRAM_CHAT_ID: '-100' }),
+      config({
+        ALERTS_TELEGRAM_BOT_TOKEN: 'bot-token',
+        ALERTS_TELEGRAM_CHAT_ID: '-100',
+        APP_URL: 'https://staging-api.dreamerapp.io',
+      }),
       email,
     ).send('Queue interpret: 3 of 10 failed');
     expect(calls[0]!.url).toBe('https://api.telegram.org/botbot-token/sendMessage');
     expect(JSON.parse(String(calls[0]!.init?.body))).toEqual({
       chat_id: '-100',
-      text: 'Dreamer API: Queue interpret: 3 of 10 failed',
+      text: 'Dreamer staging-api.dreamerapp.io: Queue interpret: 3 of 10 failed',
     });
     expect(email.sent).toHaveLength(0);
   });
