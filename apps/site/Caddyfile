@@ -19,6 +19,8 @@
 	redir @html {re.html.1} 301
 	@slash path_regexp slash ^(.+)/$
 	redir @slash {re.slash.1} 301
+	# The conventional sitemap address some tools probe first.
+	redir /sitemap.xml /sitemap-index.xml 301
 	# The first articles lived under /articles/ (October 2026).
 	redir /articles/how-to-remember-your-dreams /sleep/how-to-remember-dreams 301
 	redir /articles/dream-about-falling-meaning /dream-meaning/falling 301
