@@ -36,8 +36,9 @@ company) live in `src/lib/site.ts`.
   `robots.txt`. A section without articles gets no page, no link and no sitemap entry; `noindex`
   pages (legal placeholders, 404) stay out of it.
 - Every article links to its section and to three others, so none is an orphan.
-- `public/_headers` (Cloudflare Pages): a year of immutable caching for hashed assets and fonts,
-  a week for images, basic security headers.
+- `Caddyfile`: one URL per page (`www`, `.html` and a trailing slash redirect to the canonical
+  address), a year of immutable caching for hashed assets and fonts, a week for images, security
+  headers, the 404 page with a real 404 status.
 - Lighthouse (mobile, 2026-10-01): performance 99-100, SEO 100, best practices 100,
   accessibility 95 - the only flag is the white logo over the sky, which is the brand and exempt
   as a logotype.
@@ -72,11 +73,16 @@ reference for tone and length.
 
 ## Deploy
 
-After the first deploy: add `dreamerapp.io` to Google Search Console and Bing Webmaster Tools
-(DNS verification on Cloudflare), submit `https://dreamerapp.io/sitemap-index.xml`, and redirect
-`www.dreamerapp.io` to the apex.
+Railway, project `dreamer`, service `site` (in the `staging` environment for now - the site does
+not talk to the API), built from `apps/site/Dockerfile` (`RAILWAY_DOCKERFILE_PATH`): Astro builds
+the HTML, Caddy (`apps/site/Caddyfile`) serves it on `$PORT`. A push to main deploys it with api
+and worker (`.github/workflows/deploy.yml`); by hand:
+`railway up --service site --environment staging`. Locally:
+`docker build -f apps/site/Dockerfile -t dreamer-site . && docker run -p 5191:8080 dreamer-site`.
 
-Not deployed yet. The plan: Cloudflare Pages (the zone is on Cloudflare already), project built
-from `apps/site` (`pnpm --filter @dreamer/site build`, output `apps/site/dist`), domain
-`dreamerapp.io` + `www` redirect. The App Store link (`site.appStoreUrl`) works once the app is
-released.
+Domains `dreamerapp.io` and `www.dreamerapp.io` point at the service (Cloudflare CNAMEs, proxied
+for the CDN cache); Caddy redirects `www` to the apex.
+
+After the first deploy: add `dreamerapp.io` to Google Search Console and Bing Webmaster Tools
+(DNS verification on Cloudflare) and submit `https://dreamerapp.io/sitemap-index.xml`. The App
+Store link (`site.appStoreUrl`) works once the app is released.

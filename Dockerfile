@@ -14,6 +14,7 @@ WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
+COPY apps/site/package.json apps/site/
 COPY packages/shared/package.json packages/shared/
 COPY apps/api/prisma apps/api/prisma
 # The API and what it depends on only - the web app's toolchain stays out.

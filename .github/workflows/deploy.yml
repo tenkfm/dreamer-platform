@@ -24,7 +24,7 @@ on:
       services:
         description: What to replace
         type: choice
-        options: [all, api, worker]
+        options: [all, api, worker, site]
         default: all
 
 permissions:
@@ -47,15 +47,15 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      # The same image for both, built by Railway from this commit; the API
-      # migrates on start (MIGRATE_ON_START) and Railway switches traffic only
-      # once /health answers.
+      # The same image for api and worker, built by Railway from this commit; the
+      # API migrates on start (MIGRATE_ON_START) and Railway switches traffic only
+      # once /health answers. "site" is the marketing site (apps/site/Dockerfile).
       - name: Deploy to Railway
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
           SERVICES: ${{ github.event.inputs.services || 'all' }}
         run: |
-          case "$SERVICES" in all) set -- api worker ;; *) set -- "$SERVICES" ;; esac
+          case "$SERVICES" in all) set -- api worker site ;; *) set -- "$SERVICES" ;; esac
           for service in "$@"; do
             npx -y @railway/cli@4.45.0 up --service "$service" --environment staging --ci \
               --message "${GITHUB_SHA::7} $(git log -1 --format=%s | cut -c1-60)"
