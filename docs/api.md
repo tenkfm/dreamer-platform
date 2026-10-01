@@ -60,9 +60,15 @@ All three answer `{ accessToken, accessExpiresAt, refreshToken, refreshExpiresAt
 
 - Send `Authorization: Bearer <accessToken>` on every private route. It lives 15 minutes.
 - On `401 AUTH_INVALID_TOKEN` (expired): `POST /v1/auth/refresh {refreshToken}` -> a new pair.
-  **The refresh token rotates on every use**: store the new one at once. Sending an old one again
-  is treated as theft - the whole session family is revoked and the user signs in again. Make
-  refresh single-flight (one refresh in the air, other requests wait for it).
+  **The refresh token rotates on every use**: store the new one at once. It lives 365 days from
+  its last use, so a user who opens the app at least once a year is never signed out. An old one
+  sent again within 60 seconds is taken as a retry (the answer was lost, or two requests
+  refreshed at once) and gets a fresh pair; later, it is treated as theft - the whole session
+  family is revoked and the user signs in again. Still make refresh single-flight (one refresh in
+  the air, other requests wait for it), and refresh when the app comes to the foreground with an
+  access token close to expiry.
+- Never drop the session on a network error or a 5xx from `/v1/auth/refresh` - keep the tokens
+  and try again; only a `401` means signing in again.
 - `401 AUTH_REQUIRED` after a refresh: the session is gone (revoked, or the account deleted) -
   back to sign-in.
 - `POST /v1/auth/logout {refreshToken}` ends this device's session (the token and its family).

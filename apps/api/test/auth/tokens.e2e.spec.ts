@@ -73,19 +73,60 @@ describe('tokens and the auth guard', () => {
     expect(third.body.refreshToken).not.toBe(second.body.refreshToken);
   });
 
+  /** Moves the rotation of every revoked token back past the retry grace (60 s). */
+  const ageRotations = () =>
+    prisma.refreshToken.updateMany({
+      where: { revokedAt: { not: null } },
+      data: { revokedAt: new Date(Date.now() - 61_000) },
+    });
+
   it('treats reuse of a rotated refresh token as theft and revokes the whole family', async () => {
     const first = await tokens.issue(userId, true);
     const second = await refresh(first.refreshToken).expect(200);
+    await ageRotations();
     const reused = await refresh(first.refreshToken).expect(401);
     expect(reused.body.error.message).toMatch(/reused/);
     // The legitimate descendant is dead too: the device must sign in again.
     await refresh(second.body.refreshToken).expect(401);
   });
 
-  it('lets only one of two concurrent refreshes win', async () => {
+  it('takes a rotated token sent again at once as a retry, not theft', async () => {
+    // The answer of the first refresh was lost: the app still holds the old token.
+    const first = await tokens.issue(userId, true);
+    const lost = await refresh(first.refreshToken).expect(200);
+    const retried = await refresh(first.refreshToken).expect(200);
+    expect(retried.body.refreshToken).not.toBe(lost.body.refreshToken);
+    await whoami(retried.body.accessToken).expect(200);
+    // Both successors live on; neither is treated as stolen.
+    await refresh(retried.body.refreshToken).expect(200);
+    await refresh(lost.body.refreshToken).expect(200);
+  });
+
+  it('lets both of two concurrent refreshes through', async () => {
     const first = await tokens.issue(userId, true);
     const results = await Promise.all([refresh(first.refreshToken), refresh(first.refreshToken)]);
-    expect(results.map((r) => r.status).sort()).toEqual([200, 401]);
+    expect(results.map((r) => r.status)).toEqual([200, 200]);
+    for (const r of results) await refresh(r.body.refreshToken).expect(200);
+  });
+
+  it('gives no grace to a token whose session was signed out', async () => {
+    const first = await tokens.issue(userId, true);
+    const second = await refresh(first.refreshToken).expect(200);
+    await http()
+      .post('/v1/auth/logout')
+      .set('Authorization', `Bearer ${second.body.accessToken}`)
+      .send({ refreshToken: second.body.refreshToken })
+      .expect(204);
+    await refresh(first.refreshToken).expect(401);
+  });
+
+  it('keeps an active session going: each refresh moves the expiry ahead', async () => {
+    const first = await tokens.issue(userId, true);
+    await new Promise((r) => setTimeout(r, 20));
+    const second = await refresh(first.refreshToken).expect(200);
+    expect(Date.parse(second.body.refreshExpiresAt)).toBeGreaterThan(
+      Date.parse(first.refreshExpiresAt),
+    );
   });
 
   it('refuses an expired or unknown refresh token', async () => {

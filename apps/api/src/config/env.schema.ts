@@ -64,7 +64,10 @@ export const envSchema = z
 
     JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
     JWT_ACCESS_TTL: duration.default('15m'),
-    JWT_REFRESH_TTL: duration.default('60d'),
+    /** Counted from the last refresh: an app opened at least once in this time stays signed in. */
+    JWT_REFRESH_TTL: duration.default('365d'),
+    /** A rotated refresh token sent again this soon is a retry (lost answer), not theft. */
+    JWT_REFRESH_REUSE_GRACE: duration.default('60s'),
     APPLE_TEAM_ID: optional,
     APPLE_BUNDLE_ID: z.string().default('com.braincode.dreamer.io'),
     /**

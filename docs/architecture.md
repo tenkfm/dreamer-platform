@@ -205,8 +205,9 @@ Indexes: dreams by `(userId, createdAt desc)` for the journal; symbols by `keywo
   hash; 5 emails/hour per address and per IP. The link is a universal link into the app
   (`apple-app-site-association` is served by the API). An unknown address becomes an account only
   when the link is opened.
-- **Tokens**: access JWT (HS256, 15 min) + opaque refresh token (60 days, hashed, rotated on every
-  use). Reuse of a rotated token revokes the whole family. `JwtAuthGuard` is global: every route is
+- **Tokens**: access JWT (HS256, 15 min) + opaque refresh token (365 days from its last use,
+  hashed, rotated on every use). A rotated token sent again within 60 s is a retry and gets a new
+  pair; later reuse revokes the whole family. `JwtAuthGuard` is global: every route is
   closed unless `@Public()`, and a deleted account's access token stops working at once.
 
 ## Account deletion

@@ -270,7 +270,7 @@ export const ENDPOINTS: Endpoint[] = [
     tag: 'Auth',
     summary: 'Rotate the tokens',
     description:
-      'The refresh token is single-use: the response carries a new pair. Reusing an old one revokes the session.',
+      'The refresh token is single-use: the response carries a new pair; store it at once. It lives 365 days from its last use. An old one sent again within 60 seconds (a lost answer, two refreshes at once) gets a fresh pair; later, it revokes the session. Only a 401 means signing in again - keep the tokens on network errors and 5xx.',
     auth: 'public',
     body: 'RefreshRequest',
     responses: {
