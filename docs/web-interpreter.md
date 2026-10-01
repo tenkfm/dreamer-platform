@@ -17,7 +17,7 @@ browser -> dreamerapp.io/api/web/*  (Caddy in the site container)
   calls it around the site. The site service has `API_UPSTREAM` and the same `WEB_PROXY_KEY`.
 - The visitor's IP is Cloudflare's `CF-Connecting-IP` (trusted because the call came through
   the proxy). These routes skip the global per-IP throttle (behind the proxy every request shares
-  a socket address) and have their own: 60 requests a minute per visitor.
+  a socket address) and have their own: `WEB_REQUESTS_PER_MINUTE` (10) requests a minute per visitor.
 - Share pages: `dreamerapp.io/d/<id>` -> `/v1/web/share/<id>` (HTML) and
   `/d/<id>/card.png` (the 1200x630 Open Graph image, rendered by the share-card Chromium and
   cached a week in Redis). `noindex` - dreams are private and thin content. They show the title,

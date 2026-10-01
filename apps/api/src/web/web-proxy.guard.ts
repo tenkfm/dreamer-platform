@@ -6,9 +6,6 @@ import { AppConfigService } from '../config/app-config.service';
 import { sha256 } from '../crypto/tokens';
 import { RedisService } from '../redis/redis.service';
 
-/** Requests per minute one visitor may make to the web interpreter's endpoints. */
-export const WEB_REQUESTS_PER_MINUTE = 60;
-
 /** The visitor's IP: Cloudflare's header (the site sits behind it), else the socket's. */
 export function visitorIp(req: Request): string {
   const cf = req.headers['cf-connecting-ip'];
@@ -48,7 +45,7 @@ export class WebProxyGuard implements CanActivate {
     const bucket = `web:rpm:${sha256(visitorIp(req)).slice(0, 32)}:${Math.floor(Date.now() / 60_000)}`;
     const count = await this.redis.client.incr(bucket);
     if (count === 1) await this.redis.client.expire(bucket, 120);
-    if (count > WEB_REQUESTS_PER_MINUTE)
+    if (count > this.config.get('WEB_REQUESTS_PER_MINUTE'))
       throw new AppException('RATE_LIMITED', 'Too many requests - try again in a minute', {
         retryAfterSec: 60,
       });

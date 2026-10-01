@@ -20,7 +20,7 @@ describe('web interpreter', () => {
   const renders: string[] = [];
 
   /** `env`: settings read at request time, over the test env. */
-  async function boot(env: Record<string, string> = {}) {
+  async function boot(env: Record<string, unknown> = {}) {
     outbox = new MemoryTransport();
     app = await createTestApp({
       real: true,
@@ -134,6 +134,13 @@ describe('web interpreter', () => {
     await lead({ source: 'android_waitlist' }).expect(200);
     expect(outbox.sent[1]).toMatchObject({ tag: 'web_android_waitlist' });
     await lead({ email: 'not-an-email' }).expect(400);
+  });
+
+  it('holds one visitor to WEB_REQUESTS_PER_MINUTE', async () => {
+    await boot({ WEB_REQUESTS_PER_MINUTE: 3 });
+    for (let i = 0; i < 3; i++) await http().get('/v1/web/config').expect(200);
+    const refused = await http().get('/v1/web/config').expect(429);
+    expect(refused.body.error.code).toBe('RATE_LIMITED');
   });
 
   it('accepts funnel events and refuses unknown ones', async () => {

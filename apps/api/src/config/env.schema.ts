@@ -246,6 +246,8 @@ export const envSchema = z
     TURNSTILE_SECRET_KEY: optional,
     TURNSTILE_SITE_KEY: optional,
     WEB_INTERPRET_PER_DAY: positiveInt(3),
+    /** Requests a minute one visitor may make to /v1/web/* (page config, interpret, events, share). */
+    WEB_REQUESTS_PER_MINUTE: positiveInt(10),
     WEB_INTERPRET_PER_IP_PER_DAY: positiveInt(10),
     /** Where the site's App Store links lead (the "Send to my phone" email). */
     APP_STORE_URL: z.string().url().default('https://apps.apple.com/app/id6817921054'),
