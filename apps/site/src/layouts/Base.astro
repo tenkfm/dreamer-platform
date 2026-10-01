@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import AppPromo from '../components/AppPromo.astro';
 import { site } from '../lib/site';
+import { canonicalPath } from '../lib/canonical';
 
 interface Props {
   /** The full <title> - write it for the search result, under 60 characters. */
@@ -31,7 +32,7 @@ const {
   promo = true,
   campaign,
 } = Astro.props;
-const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', site.url).href;
+const canonical = new URL(canonicalPath(Astro.url.pathname), site.url).href;
 const ogImage = new URL(site.ogImage, site.url).href;
 ---
 
