@@ -14,6 +14,8 @@ export interface KieTaskInfo {
   result: Record<string, unknown>;
   failCode: string | null;
   failMsg: string | null;
+  /** `creditsConsumed` - what kie.ai billed for the task, when it says. */
+  credits?: number | null;
 }
 
 export class KieError extends Error {
@@ -113,6 +115,7 @@ export class HttpKieClient implements KieClient {
       `/api/v1/jobs/recordInfo?taskId=${encodeURIComponent(taskId)}`,
     );
     const result = parseResult(data.resultJson);
+    const credits = Number(data.creditsConsumed);
     const urls = Array.isArray(result.resultUrls)
       ? result.resultUrls.filter((u): u is string => typeof u === 'string')
       : [];
@@ -123,6 +126,7 @@ export class HttpKieClient implements KieClient {
       result,
       failCode: (data.failCode as string) || null,
       failMsg: (data.failMsg as string) || null,
+      credits: data.creditsConsumed != null && Number.isFinite(credits) ? credits : null,
     };
   }
 

@@ -35,6 +35,8 @@ export function imageInput(model: string, imagePrompt: string): Record<string, u
   const prompt = styledImagePrompt(imagePrompt);
   if (/nano-banana/i.test(model)) return { prompt, output_format: 'png', image_size: '9:16' };
   if (/seedream/i.test(model)) return { prompt, image_size: 'portrait_16_9', max_images: 1 };
+  // 1K is 940 x 1672 at 9:16 - wide enough for the 1080 slot (never enlarged); 2K and 4K cost more.
+  if (/gpt-image/i.test(model)) return { prompt, aspect_ratio: '9:16', resolution: '1K' };
   if (/imagen/i.test(model))
     return { prompt, negative_prompt: IMAGE_NEGATIVE, aspect_ratio: '9:16' };
   return { prompt, aspect_ratio: '9:16' };

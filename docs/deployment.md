@@ -61,7 +61,7 @@ SkillUnits_Projects); the Hetzner scheme below stays the plan for production.
 - The library: `SEED_LIBRARY_ON_START=true` on `api` adds missing symbols after the migrations
   (60 on the first start; the admin's edits are never overwritten).
 - Models: LLM `gemini-3-6-flash` through kie.ai's Gemini API, fallback `gemini-3.6-flash` on
-  Google AI Studio, images `grok-imagine/text-to-image`, voice ElevenLabs directly (Sarah).
+  Google AI Studio, images `gpt-image-2-text-to-image`, voice ElevenLabs directly (Sarah).
   `APP_ATTEST_ROOT_CA` holds Apple's App Attestation root (from apple.com, valid to 2045).
 - Apple: bundle id `com.braincode.dreamer.io` (registered through the App Store Connect API with
   Sign in with Apple, Push, Associated Domains, In-App Purchase), team `LDX2G6X7Y2`;

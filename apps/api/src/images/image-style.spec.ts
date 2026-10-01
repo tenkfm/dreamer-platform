@@ -23,6 +23,11 @@ describe('image style', () => {
       aspect_ratio: '9:16',
       negative_prompt: expect.any(String),
     });
+    expect(imageInput('gpt-image-2-text-to-image', 'lake')).toEqual({
+      prompt: expect.any(String),
+      aspect_ratio: '9:16',
+      resolution: '1K',
+    });
     expect(imageInput('some/new-model', 'lake')).toEqual({
       prompt: expect.any(String),
       aspect_ratio: '9:16',

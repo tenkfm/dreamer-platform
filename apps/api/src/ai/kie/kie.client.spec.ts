@@ -42,6 +42,8 @@ describe('HttpKieClient', () => {
               resultJson: JSON.stringify({ resultUrls: ['https://tempfile.kie.test/a.png'] }),
               failCode: recordState === 'fail' ? '422' : '',
               failMsg: recordState === 'fail' ? 'Content policy' : '',
+              // Shape recorded from gpt-image-2 (2026-10-01): a number, set once the task ran.
+              creditsConsumed: recordState === 'success' ? 6.0 : null,
             },
           }),
         );
@@ -88,12 +90,14 @@ describe('HttpKieClient', () => {
       state: 'success',
       resultUrls: ['https://tempfile.kie.test/a.png'],
       failCode: null,
+      credits: 6,
     });
     recordState = 'fail';
     expect(await client.getTask('abc123')).toMatchObject({
       state: 'fail',
       failCode: '422',
       failMsg: 'Content policy',
+      credits: null,
     });
   });
 

@@ -177,7 +177,7 @@ export class KieTasksService {
         dreamId: task.dreamId,
         provider: this.client.mock ? 'mock' : 'kie',
         model: task.model,
-        usage: { inputTokens: null, outputTokens: null, credits: null },
+        usage: { inputTokens: null, outputTokens: null, credits: info.credits ?? null },
         latencyMs: finishedAt.getTime() - task.createdAt.getTime(),
         success: info.state === 'success',
         errorCode: info.state === 'success' ? null : (info.failCode ?? 'failed'),

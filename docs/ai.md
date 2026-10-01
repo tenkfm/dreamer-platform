@@ -9,7 +9,7 @@ safety net, the delivery to the app and how the quality and the cost are checked
 | ------------------------ | ---------------------------------------------------------------------------- | ------------------------------------ |
 | Interpretation, primary  | `KIE_LLM_MODEL` on `KIE_LLM_BASE_URL`                                        | pending the eval with keys (BE-03.5) |
 | Interpretation, fallback | `GEMINI_FALLBACK_MODEL` on Google AI Studio                                  | pending                              |
-| Dream image              | `KIE_IMAGE_MODEL` (kie.ai task)                                              | pending (BE-04)                      |
+| Dream image              | `KIE_IMAGE_MODEL` (kie.ai task)                                              | `gpt-image-2-text-to-image`          |
 | Voice-over               | ElevenLabs directly - not kie.ai: `ELEVENLABS_MODEL` + `ELEVENLABS_VOICE_ID` | Sarah on staging                     |
 | Speech-to-text (server)  | `STT_MODEL` (kie.ai task)                                                    | pending (BE-05.5)                    |
 | Library drafts (offline) | the interpretation LLM, prompt `library-symbol`                              | -                                    |
@@ -187,6 +187,8 @@ Staging, 2026-09-30 (Tony's choice of models; eval on 5 reference-sample dreams,
 | `KIE_LLM_MODEL`            | `gemini-3-6-flash` (kie.ai Gemini API)                     | 2 of 5 valid; 2 timeouts at 25 s, 1 server error - kie.ai unsteady that day; p50 6.2 s |
 | `GEMINI_FALLBACK_MODEL`    | `gemini-3.6-flash` (Google AI Studio)                      | 5 of 5 valid, 4 of 5 within length, p50 4.4 s                                          |
 | `PROMPT_VERSION_INTERPRET` | `v1.1` (working draft; the product prompt is due, BE-03.2) | v1 -> v1.1: Google schema-valid 33% -> 100%                                            |
+| `KIE_IMAGE_MODEL`          | `gpt-image-2-text-to-image`, 9:16 at 1K (Tony, 2026-10-01) | 940 x 1672 PNG, about 60 s, 6 credits ($0.03); 2K is 10 credits, 4K 16                 |
+| `AI_PRICES`                | `{"kieCreditUsd":0.005}` (6 credits = $0.03)               | Google token prices still to come                                                      |
 
 v1.1 differs from v1 in one line: the dream-book lens is asked for as a full 60-90 word text (v1
 said "short", and both models wrote 25-50 words). Human rating of the CSV (>= 80% "good") and the
@@ -249,8 +251,9 @@ Every task is a row in `kie_tasks` and finishes exactly once, by whichever comes
 A Redis lock per task and the `pending` state make finishing idempotent: a repeated callback
 or a late poll changes nothing. The handler of the kind (image, voice) runs first; if it
 throws (the download failed), the task stays pending and the next check retries. Finishing
-records one `ai_usage` row (kind `image` / `tts`, cost from `AI_PRICES.perCall[model]`),
-successful or not - a failed generation is billed too.
+records one `ai_usage` row (kind `image` / `tts`), successful or not - a failed generation is
+billed too. The cost is the task's `creditsConsumed` times `AI_PRICES.kieCreditUsd`; without
+credits in the answer, `AI_PRICES.perCall[model]`.
 
 Result files are downloaded only over https, at most 25 MB, and copied to R2 - kie.ai's URLs
 are short-lived. Without `KIE_API_KEY` a mock finishes tasks at once with local pastel images.
@@ -264,8 +267,9 @@ After a ready interpretation (not for a safety-flagged dream) the worker queues
    brand style (pastel morning sky, airy, soft light, vertical 9:16) and a negative list (text,
    letters, watermarks, real-person likeness, violence, nudity) - in the prompt, and as
    `negative_prompt` for models that take one. `imageInput()` maps the format field per model
-   family (`image_size` for nano-banana / seedream, `aspect_ratio` otherwise) - check it against
-   the chosen `KIE_IMAGE_MODEL`'s page on kie.ai.
+   family (`image_size` for nano-banana / seedream, `aspect_ratio` plus `resolution: 1K` for
+   gpt-image, `aspect_ratio` otherwise) - check it against the chosen `KIE_IMAGE_MODEL`'s page on
+   kie.ai.
 2. A `dream_images` row (version 1, pending) and a kie.ai task (see above).
 3. When the task finishes: the file is downloaded, turned into WebP at three widths and put in
    R2 under the user's prefix: `image-v<n>.webp` (1080), `-540` (cards), `-270` (journal rows).
