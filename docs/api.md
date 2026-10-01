@@ -27,15 +27,22 @@ what the contract cannot say: how the pieces behave together.
 
 ## Testing against staging
 
-- Sign in with Apple works on staging for the bundle id `com.braincode.dreamer.io` (registered with Sign in with Apple, Push, Associated Domains and In-App Purchase)
-  (`APPLE_BUNDLE_ID`, checked as the token's audience) - not tried with a real device yet. The
-  email link needs Resend, which is not connected yet.
-- Premium: the paywall is hard (a new account gets `402` on `POST /v1/dreams`). Until RevenueCat
-  sandbox is connected, send the backend your user id (`GET /v1/me` -> `id`) and it is granted
-  for 30 days.
-- Real models answer: interpretations in about 8 s, images take about a minute, voice-overs a
-  few seconds after the interpretation. Speech-to-text of recordings is not configured yet
-  (`503 PROVIDER_UNAVAILABLE`); push notifications are recorded but not sent.
+- Bundle id `com.braincode.dreamer.io`, team `LDX2G6X7Y2`. Capabilities: Sign in with Apple, Push
+  Notifications, Associated Domains (`applinks:staging-api.dreamerapp.io` - the email link opens
+  the app), In-App Purchase, App Attest.
+- **Sign in**: email link (real emails from `signin@mail.dreamerapp.io`), Apple and Google
+  (the iOS OAuth client is registered on the server) - Apple and Google not yet tried from a
+  real device.
+- **Premium**: the paywall is hard (a new account gets `402` on `POST /v1/dreams`). Buy in the
+  sandbox (a sandbox tester from App Store Connect, RevenueCat's SDK with the iOS app's public
+  key) - the webhook reaches staging. Without a purchase, send the backend your user id
+  (`GET /v1/me` -> `id`) and premium is granted for 30 days.
+- **Real models**: the main lens starts streaming in about 5 s, the whole interpretation in
+  about 8 s, the image about a minute later, voice-overs in a few seconds. Server
+  speech-to-text is off (`503 PROVIDER_UNAVAILABLE`): recognise speech on the device.
+- **Push**: sent through APNs to the environment the device registered with:
+  `environment: "sandbox"` from Xcode builds, `"production"` from TestFlight and the App Store.
+- **App Attest**: `log` mode - assertions are checked and logged, a missing one is not refused.
 
 ## Authentication
 
