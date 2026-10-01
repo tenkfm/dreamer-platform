@@ -1,5 +1,9 @@
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { LIBRARY_CONTENT } from '@dreamer/shared';
 import type { PrismaClient } from '@prisma/client';
+import type { ObjectStorage } from '../storage/object-storage';
 
 /**
  * Loads the library (content only, no personal data - so unlike the demo
@@ -40,4 +44,36 @@ export async function seedLibrary(
     }
   }
   return { created, updated };
+}
+
+/** apps/api/assets/library, from src/library (dev) and dist/library (build) alike. */
+export const LIBRARY_IMAGES_DIR = resolve(__dirname, '../../assets/library');
+
+/**
+ * Puts the tile images of the library (assets/library/<slug>.webp, in the
+ * repository) into object storage and onto their symbols. The key carries a
+ * hash of the file, so a replaced image gets a new key - no stale cache - and
+ * an unchanged one is never uploaded twice.
+ */
+export async function syncLibraryImages(
+  prisma: PrismaClient,
+  storage: Pick<ObjectStorage, 'put'>,
+  dir = LIBRARY_IMAGES_DIR,
+): Promise<{ uploaded: number }> {
+  if (!existsSync(dir)) return { uploaded: 0 };
+  let uploaded = 0;
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.webp'))) {
+    const slug = file.replace(/\.webp$/, '');
+    const body = readFileSync(join(dir, file));
+    const key = `library/${slug}-${createHash('sha256').update(body).digest('hex').slice(0, 10)}.webp`;
+    const symbol = await prisma.librarySymbol.findUnique({
+      where: { slug },
+      select: { imageKey: true },
+    });
+    if (!symbol || symbol.imageKey === key) continue;
+    await storage.put(key, body, 'image/webp');
+    await prisma.librarySymbol.update({ where: { slug }, data: { imageKey: key } });
+    uploaded++;
+  }
+  return { uploaded };
 }

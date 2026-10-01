@@ -32,3 +32,13 @@ symbol's page) and, in phase 2, the web's SEO pages.
 - Same content for everyone, so answers are cached in Redis by query under a library version
   (`library:version`); an admin edit (BE-09) and `db:seed-library` bump it, and entries expire
   after 10 minutes anyway. A cached answer takes a few milliseconds.
+
+## Tile images
+
+Every symbol has a 16:9 tile image in `apps/api/assets/library/<slug>.webp` (1280x720, about
+90 KB), generated on kie.ai with `gpt-image-2-text-to-image` in one style: a soft pastel palette
+and morning light, the symbol large (at least a third of the frame), a setting that fits it, adult
+people seen whole or from behind, frightening symbols shown gently. The library seed
+(`syncLibraryImages`, run by `SEED_LIBRARY_ON_START` and `pnpm db:seed-library`) puts a new or
+changed file into storage under `library/<slug>-<hash>.webp` and sets the symbol's `imageKey` -
+replacing an image is replacing the file. A test fails when a symbol has no image.
