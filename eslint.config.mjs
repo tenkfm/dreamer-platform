@@ -50,6 +50,7 @@ export default tseslint.config(
   {
     ignores: [
       '**/dist/**',
+      '**/.astro/**',
       '**/build/**',
       '**/node_modules/**',
       '**/coverage/**',

@@ -55,7 +55,7 @@ export class TokenService {
     const refreshToken = randomToken(32);
     const refreshExpiresAt = new Date(now + refreshTtl);
 
-    const row = await this.prisma.refreshToken.create({
+    await this.prisma.refreshToken.create({
       data: { id, userId, familyId, tokenHash: sha256(refreshToken), expiresAt: refreshExpiresAt },
     });
     const accessToken = await this.jwt.signAsync(

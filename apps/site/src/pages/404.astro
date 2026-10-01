@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found | Dreamer" description="This page drifted away like a dream." noindex>
+  <div class="container nf">
+    <h1>This page drifted away like a dream</h1>
+    <p>It may have moved, or the link was mistyped.</p>
+    <p class="nf__links">
+      <a class="btn btn-primary" href="/">Go home</a>
+      <a class="btn btn-pill" href="/articles">Read articles</a>
+    </p>
+  </div>
+</Base>
+
+<style>
+  .nf {
+    padding-top: 96px;
+    padding-bottom: 80px;
+    text-align: center;
+  }
+  .nf h1 {
+    font-size: 34px;
+    line-height: 1.2;
+  }
+  .nf p {
+    margin-top: 14px;
+    color: var(--text-secondary);
+  }
+  .nf__links {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 28px !important;
+  }
+</style>

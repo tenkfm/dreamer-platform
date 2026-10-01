@@ -37,3 +37,4 @@ apps/api/eval/reports/
 # Local keys for setup work - never committed
 .alaccess
 .aiaccess
+.astro

@@ -1,0 +1,93 @@
+---
+import { CATEGORIES } from '../lib/categories';
+import { site } from '../lib/site';
+import StoreButton from './StoreButton.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      <a class="logo footer__logo" href="/">Dreamer</a>
+      <p>A calm dream journal for the morning: tell it, understand it, see it.</p>
+      <StoreButton />
+    </div>
+    <nav aria-label="Articles">
+      <h2 class="footer__title">Articles</h2>
+      <ul>
+        {CATEGORIES.map((c) => <li><a href={`/articles/topic/${c.slug}`}>{c.name}</a></li>)}
+      </ul>
+    </nav>
+    <nav aria-label="Dreamer">
+      <h2 class="footer__title">Dreamer</h2>
+      <ul>
+        <li><a href="/#how-it-works">How it works</a></li>
+        <li><a href="/#science">The science</a></li>
+        <li><a href="/support">Support</a></li>
+        <li><a href="/privacy">Privacy policy</a></li>
+        <li><a href="/terms">Terms of use</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="container footer__legal">
+    <p>© {year} {site.company}</p>
+    <p>Dreamer is a tool for reflection, not medical or psychological treatment.</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: 40px;
+    padding: 56px 0 calc(32px + env(safe-area-inset-bottom));
+    background: linear-gradient(to bottom, transparent, rgb(214 226 244 / 0.6));
+  }
+  .footer__grid {
+    display: grid;
+    gap: 36px;
+  }
+  .footer__brand p {
+    margin: 10px 0 20px;
+    color: var(--text-secondary);
+    max-width: 320px;
+  }
+  .footer__logo {
+    color: var(--cta);
+    text-shadow: none;
+  }
+  .footer__title {
+    font-size: 13px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--overline);
+    margin-bottom: 12px;
+  }
+  .footer ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .footer ul a {
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+  .footer ul a:hover {
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .footer__legal {
+    margin-top: 40px;
+    display: grid;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--text-tertiary);
+  }
+  @media (min-width: 900px) {
+    .footer__grid {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+  }
+</style>

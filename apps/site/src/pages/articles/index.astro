@@ -1,0 +1,103 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import ArticlesHead from '../../components/ArticlesHead.astro';
+import { CATEGORIES } from '../../lib/categories';
+import { site } from '../../lib/site';
+
+const PER_SECTION = 6;
+const articles = (await getCollection('articles', (a) => !a.data.draft)).sort(
+  (a, b) => b.data.published.getTime() - a.data.published.getTime(),
+);
+const sections = CATEGORIES.map((c) => ({
+  ...c,
+  items: articles.filter((a) => a.data.category === c.slug),
+})).filter((s) => s.items.length > 0);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Dreamer articles about dreams',
+    url: `${site.url}/articles`,
+    hasPart: articles.map((a) => ({
+      '@type': 'Article',
+      headline: a.data.title,
+      url: `${site.url}/articles/${a.id}`,
+    })),
+  },
+];
+---
+
+<Base
+  title="Articles about Dreams: Meanings, Science and Tips | Dreamer"
+  description="What dreams mean, why we dream and how to remember more of them. Calm, research-based articles about dream meanings, nightmares, lucid dreaming and dream journaling."
+  jsonLd={jsonLd}
+>
+  <ArticlesHead
+    title="Articles about dreams"
+    lead="What dreams mean, why we have them and how to remember more of them."
+  />
+  <div class="container">
+    {
+      sections.map((s) => (
+        <section class="block" aria-labelledby={`s-${s.slug}`}>
+          <div class="block__head">
+            <h2 id={`s-${s.slug}`}>{s.name}</h2>
+            {s.items.length > PER_SECTION && (
+              <a href={`/articles/topic/${s.slug}`}>All {s.items.length}</a>
+            )}
+          </div>
+          <p class="block__blurb">{s.blurb}</p>
+          <div class="grid">
+            {s.items.slice(0, PER_SECTION).map((a) => (
+              <ArticleCard article={a} />
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .block {
+    margin-top: 48px;
+  }
+  .block__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .block__head h2 {
+    font-size: 24px;
+  }
+  .block__head a {
+    font-size: 14px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .block__blurb {
+    margin-top: 6px;
+    color: var(--text-tertiary);
+    font-size: 15px;
+  }
+  .grid {
+    margin-top: 18px;
+    display: grid;
+    gap: 14px;
+  }
+  @media (min-width: 700px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1000px) {
+    .grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+  }
+</style>

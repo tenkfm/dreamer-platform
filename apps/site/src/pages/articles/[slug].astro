@@ -1,0 +1,286 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Faq from '../../components/Faq.astro';
+import Phone from '../../components/Phone.astro';
+import StoreButton from '../../components/StoreButton.astro';
+import { categoryOf } from '../../lib/categories';
+import { formatDate, readingMinutes, relatedTo } from '../../lib/articles';
+import { site } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles', (a) => !a.data.draft);
+  return articles.map((article) => ({
+    params: { slug: article.id },
+    props: { article, related: relatedTo(article, articles) },
+  }));
+}
+
+const { article, related } = Astro.props;
+const { Content } = await render(article);
+const { title, description, published, updated, faq, sources } = article.data;
+const category = categoryOf(article.data.category);
+const url = `${site.url}/articles/${article.id}`;
+const minutes = readingMinutes(article.body ?? '');
+
+const jsonLd: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description,
+    datePublished: published.toISOString(),
+    dateModified: (updated ?? published).toISOString(),
+    mainEntityOfPage: url,
+    image: new URL(site.ogImage, site.url).href,
+    author: { '@type': 'Organization', name: 'Dreamer', url: site.url },
+    publisher: { '@type': 'Organization', name: site.company },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Dreamer', item: site.url },
+      { '@type': 'ListItem', position: 2, name: 'Articles', item: `${site.url}/articles` },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: category.name,
+        item: `${site.url}/articles/topic/${category.slug}`,
+      },
+      { '@type': 'ListItem', position: 4, name: title, item: url },
+    ],
+  },
+];
+if (faq.length > 0)
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  });
+---
+
+<Base title={`${title} | Dreamer`} description={description} ogType="article" jsonLd={jsonLd}>
+  <article>
+    <header class="head container">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/">Dreamer</a>
+        <span aria-hidden="true">/</span>
+        <a href="/articles">Articles</a>
+        <span aria-hidden="true">/</span>
+        <a href={`/articles/topic/${category.slug}`}>{category.name}</a>
+      </nav>
+      <h1 class="head__title">{title}</h1>
+      <p class="head__meta">
+        <time datetime={published.toISOString()}>{formatDate(published)}</time>
+        {
+          updated && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                Updated <time datetime={updated.toISOString()}>{formatDate(updated)}</time>
+              </span>
+            </>
+          )
+        }
+        <span aria-hidden="true">·</span>
+        <span>{minutes} min read</span>
+      </p>
+    </header>
+
+    <div class="body glass-lite">
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+
+    {
+      faq.length > 0 && (
+        <section class="container extra" aria-labelledby="faq-title">
+          <h2 id="faq-title" class="extra__title">
+            Questions people ask
+          </h2>
+          <Faq items={faq} />
+        </section>
+      )
+    }
+
+    {
+      sources.length > 0 && (
+        <section class="container extra" aria-labelledby="sources-title">
+          <h2 id="sources-title" class="extra__title">
+            Sources
+          </h2>
+          <ol class="sources">
+            {sources.map((s) => (
+              <li>{s}</li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+  </article>
+
+  <aside class="container">
+    <div class="app glass">
+      <div class="app__text">
+        <h2>Keep your dreams. Understand them.</h2>
+        <p>
+          Tell your dream out loud in 10 seconds after you wake up. Dreamer gives you a personal
+          interpretation, its key symbols and an image of your dream.
+        </p>
+        <StoreButton />
+      </div>
+      <Phone screen="interpretation" alt="A dream interpretation in the Dreamer app" class="app__phone" />
+    </div>
+  </aside>
+
+  {
+    related.length > 0 && (
+      <section class="container extra extra--wide" aria-labelledby="related-title">
+        <h2 id="related-title" class="extra__title">
+          Keep reading
+        </h2>
+        <div class="related">
+          {related.map((a) => (
+            <ArticleCard article={a} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .head {
+    max-width: calc(var(--reading) + 2 * var(--gutter));
+    padding-top: 40px;
+    padding-bottom: 28px;
+  }
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .crumbs {
+    color: var(--text-secondary);
+  }
+  .crumbs a {
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    text-decoration: underline;
+  }
+  .head__title {
+    margin-top: 16px;
+    font-size: 32px;
+    line-height: 1.2;
+    letter-spacing: -0.4px;
+    color: var(--text-primary);
+    text-shadow: 0 1px 18px rgb(255 255 255 / 0.55);
+  }
+  .head__meta {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  .body {
+    max-width: calc(var(--reading) + 80px);
+    margin: 0 auto;
+    padding: 28px var(--gutter);
+    border-radius: 28px;
+  }
+  @media (max-width: 760px) {
+    .body {
+      border-radius: 0;
+      border-left: 0;
+      border-right: 0;
+    }
+  }
+  @media (min-width: 900px) {
+    .head {
+      padding-top: 64px;
+    }
+    .head__title {
+      font-size: 44px;
+      letter-spacing: -0.8px;
+    }
+    .body {
+      padding: 48px 40px;
+    }
+  }
+
+  .extra {
+    max-width: calc(var(--reading) + 2 * var(--gutter));
+    margin-top: 48px;
+  }
+  .extra__title {
+    font-size: 24px;
+    margin-bottom: 18px;
+  }
+  .sources {
+    padding-left: 1.3em;
+    display: grid;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-tertiary);
+  }
+
+  .app {
+    margin: 56px auto 0;
+    max-width: 920px;
+    padding: 32px 24px 0;
+    display: grid;
+    gap: 28px;
+    justify-items: center;
+    text-align: center;
+    overflow: hidden;
+  }
+  .app h2 {
+    font-size: 26px;
+    line-height: 1.2;
+  }
+  .app p {
+    margin: 12px 0 22px;
+    color: var(--text-secondary);
+  }
+  .app__phone {
+    width: 220px;
+    margin-bottom: -140px;
+  }
+  @media (min-width: 900px) {
+    .app {
+      grid-template-columns: 1fr auto;
+      text-align: left;
+      justify-items: start;
+      padding: 44px 48px 0;
+      align-items: center;
+    }
+    .app__text {
+      padding-bottom: 44px;
+    }
+  }
+
+  .related {
+    display: grid;
+    gap: 14px;
+  }
+  @media (min-width: 900px) {
+    .related {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .extra--wide {
+      max-width: var(--page);
+    }
+  }
+</style>

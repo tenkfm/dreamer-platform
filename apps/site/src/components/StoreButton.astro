@@ -1,0 +1,27 @@
+---
+import { site } from '../lib/site';
+
+interface Props {
+  size?: 'large' | 'small';
+}
+const { size = 'large' } = Astro.props;
+---
+
+{
+  size === 'small' ? (
+    <a class="btn btn-pill" href={site.appStoreUrl} rel="noopener">
+      Get the app
+    </a>
+  ) : (
+    <a class="store-btn" href={site.appStoreUrl} rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="6" y="2.5" width="12" height="19" rx="3" />
+        <path d="M12 7.5v6.5M9.2 11.4 12 14.2l2.8-2.8M10.5 18.5h3" />
+      </svg>
+      <span>
+        <small>Download on the</small>
+        <strong>App Store</strong>
+      </span>
+    </a>
+  )
+}

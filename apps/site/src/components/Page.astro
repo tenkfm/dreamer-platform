@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  title: string;
+  heading: string;
+  description: string;
+  noindex?: boolean;
+}
+const { title, heading, description, noindex } = Astro.props;
+---
+
+<Base title={title} description={description} noindex={noindex}>
+  <div class="container page">
+    <h1 class="page__title">{heading}</h1>
+    <div class="page__body glass-lite">
+      <div class="prose">
+        <slot />
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page {
+    max-width: calc(var(--reading) + 2 * var(--gutter));
+    padding-top: 48px;
+  }
+  .page__title {
+    font-size: 34px;
+    line-height: 1.2;
+    margin-bottom: 28px;
+  }
+  .page__body {
+    padding: 28px 24px;
+    border-radius: 28px;
+  }
+  @media (min-width: 900px) {
+    .page {
+      padding-top: 72px;
+    }
+    .page__title {
+      font-size: 46px;
+    }
+    .page__body {
+      padding: 40px;
+    }
+  }
+</style>

@@ -10,6 +10,7 @@
     "dev": "pnpm build:shared && pnpm -r --parallel --filter=!@dreamer/shared dev",
     "dev:api": "pnpm build:shared && pnpm --filter @dreamer/api dev",
     "dev:web": "pnpm --filter @dreamer/web dev",
+    "dev:site": "pnpm --filter @dreamer/site dev",
     "build": "pnpm build:shared && pnpm -r --filter=!@dreamer/shared build",
     "build:shared": "pnpm --filter @dreamer/shared build",
     "lint": "eslint .",

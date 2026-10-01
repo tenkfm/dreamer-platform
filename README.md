@@ -8,6 +8,7 @@ voice-over. The iOS app is the product; this repo is its backend and the web app
 | ----------------- | -------------------------------------------------------------------------------------------- |
 | `apps/api`        | NestJS 11 API + BullMQ worker (one image, `RUN_WORKERS`), Prisma 6 on Postgres 16, Redis 7   |
 | `apps/web`        | React 19 + Vite web app built from the design handoff (Phase 2 web2app runs on the same API) |
+| `apps/site`       | Astro static marketing site for dreamerapp.io: landing, the science, SEO articles            |
 | `packages/shared` | zod schemas and rules both sides use: DTOs, error codes, pricing, access, insights, library  |
 | `openapi.yaml`    | The API contract for iOS, generated from the zod schemas (CI fails when it drifts from code) |
 | `deploy/`         | Production: nginx template, deploy and rollback, backups and restore, server setup           |
@@ -104,6 +105,7 @@ docs/                see below
 | [docs/ai.md](docs/ai.md)                                                                            | Prompts, context, safety, eval, models, cost                     |
 | [docs/security.md](docs/security.md)                                                                | Threat model, encryption, retention, App Attest, breach runbook  |
 | [docs/deployment.md](docs/deployment.md)                                                            | Server, stages, deploy, rollback, backups                        |
+| [docs/site.md](docs/site.md)                                                                        | The marketing site: pages, SEO, adding articles                  |
 | [docs/runbook.md](docs/runbook.md)                                                                  | Incidents: what to check and do                                  |
 | [docs/production-checklist.md](docs/production-checklist.md)                                        | The gate before the first production deploy                      |
 | subscriptions, voice, push, library, admin, analytics, observability, testing, gate1, tracking-plan | one module each                                                  |

@@ -1,0 +1,17 @@
+---
+import Page from '../components/Page.astro';
+import { site } from '../lib/site';
+---
+
+<!-- The document itself is written with legal counsel before launch; until then the page says so. -->
+<Page
+  title="Terms of use | Dreamer"
+  heading="Terms of use"
+  description="The terms of use of Dreamer, the dream journal for iPhone."
+  noindex
+>
+  <p>The full terms of use of Dreamer will be published here before launch.</p>
+  <p>
+    Questions in the meantime? Write to <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>.
+  </p>
+</Page>

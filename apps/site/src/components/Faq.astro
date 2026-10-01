@@ -1,0 +1,65 @@
+---
+interface Props {
+  items: { q: string; a: string }[];
+}
+const { items } = Astro.props;
+---
+
+<div class="faq">
+  {
+    items.map((item) => (
+      <details class="faq__item glass-lite">
+        <summary>
+          <h3>{item.q}</h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </summary>
+        <p>{item.a}</p>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .faq {
+    max-width: 760px;
+    margin: 0 auto;
+    display: grid;
+    gap: 12px;
+  }
+  .faq__item {
+    padding: 0 22px;
+    border-radius: 22px;
+  }
+  summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary h3 {
+    font-size: 17px;
+    line-height: 1.35;
+  }
+  summary svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    color: var(--icon);
+    transition: rotate 0.35s var(--ease-soft);
+  }
+  details[open] summary svg {
+    rotate: 180deg;
+  }
+  .faq__item p {
+    padding-bottom: 20px;
+    color: var(--text-secondary);
+  }
+</style>
