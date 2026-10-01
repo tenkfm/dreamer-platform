@@ -55,7 +55,9 @@ SkillUnits_Projects); the Hetzner scheme below stays the plan for production.
   read them in the Railway dashboard, never in logs or chat.
 - Checked: `/health` with the database and Redis up, all 12 migrations applied, the worker
   consuming its 7 queues, `smoke:edge` 9 of 10 (AASA waits for `APPLE_TEAM_ID`).
-- `deploy.yml`'s staging job targets the Hetzner server and fails until that exists.
+- `deploy.yml`: a push to `main` runs CI, then `railway up` for `api` and `worker` (secret
+  `RAILWAY_TOKEN`, a project token of the staging environment) and `smoke:edge` against `API_URL`.
+  The production job (Hetzner scheme) runs only when started by hand until production is decided.
 - The library: `SEED_LIBRARY_ON_START=true` on `api` adds missing symbols after the migrations
   (60 on the first start; the admin's edits are never overwritten).
 - Models: LLM `gemini-3-6-flash` through kie.ai's Gemini API, fallback `gemini-3.6-flash` on
