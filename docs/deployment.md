@@ -66,6 +66,10 @@ SkillUnits_Projects); the Hetzner scheme below stays the plan for production.
 - Apple: bundle id `com.braincode.dreamer.io` (registered through the App Store Connect API with
   Sign in with Apple, Push, Associated Domains, In-App Purchase), team `LDX2G6X7Y2`;
   `APPLE_BUNDLE_ID` and `APPLE_TEAM_ID` set - the AASA file answers, `smoke:edge` 10 of 10.
+- One Apple key (`9JN24UC6FY`, APNs + Sign in with Apple) as `APNS_*` and `APPLE_SIWA_*` on both
+  services, `APNS_ENV=sandbox`; checked against Apple (APNs: BadDeviceToken for a made-up token,
+  i.e. authenticated; the token endpoint: invalid_grant for a made-up code, i.e. the client secret is
+  accepted). The key file lives outside the repo (`~/.appstoreconnect/private_keys/`).
 - Premium for a test account until RevenueCat is connected:
   `railway run -s api -e staging -- pnpm --filter @dreamer/api staging:grant-premium --user <id> [--days 30] [--revoke]`.
 
