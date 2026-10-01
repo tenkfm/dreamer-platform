@@ -1,21 +1,15 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import ArticleCard from '../../../components/ArticleCard.astro';
 import ArticlesHead from '../../../components/ArticlesHead.astro';
-import { CATEGORIES } from '../../../lib/categories';
+import { liveCategories, publishedArticles } from '../../../lib/published';
 import { site } from '../../../lib/site';
 
 export async function getStaticPaths() {
-  const articles = await getCollection('articles', (a) => !a.data.draft);
-  return CATEGORIES.map((category) => ({
+  const articles = await publishedArticles();
+  return (await liveCategories()).map((category) => ({
     params: { category: category.slug },
-    props: {
-      category,
-      items: articles
-        .filter((a) => a.data.category === category.slug)
-        .sort((a, b) => b.data.published.getTime() - a.data.published.getTime()),
-    },
+    props: { category, items: articles.filter((a) => a.data.category === category.slug) },
   }));
 }
 
@@ -42,12 +36,10 @@ const jsonLd = [
   title={`${category.name}: Articles about Dreams | Dreamer`}
   description={category.blurb}
   jsonLd={jsonLd}
-  noindex={items.length === 0}
 >
   <ArticlesHead title={category.name} lead={category.blurb} current={category.slug} />
   <div class="container grid">
     {items.map((a) => <ArticleCard article={a} />)}
-    {items.length === 0 && <p class="empty">New articles in this section are on their way.</p>}
   </div>
 </Base>
 
@@ -56,10 +48,6 @@ const jsonLd = [
     margin-top: 40px;
     display: grid;
     gap: 14px;
-  }
-  .empty {
-    text-align: center;
-    color: var(--text-tertiary);
   }
   @media (min-width: 700px) {
     .grid {

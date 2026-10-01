@@ -1,9 +1,10 @@
 ---
-import { CATEGORIES } from '../lib/categories';
+import { liveCategories } from '../lib/published';
 import { site } from '../lib/site';
 import StoreButton from './StoreButton.astro';
 
 const year = new Date().getFullYear();
+const categories = await liveCategories();
 ---
 
 <footer class="footer">
@@ -16,7 +17,7 @@ const year = new Date().getFullYear();
     <nav aria-label="Articles">
       <h2 class="footer__title">Articles</h2>
       <ul>
-        {CATEGORIES.map((c) => <li><a href={`/articles/topic/${c.slug}`}>{c.name}</a></li>)}
+        {categories.map((c) => <li><a href={`/articles/topic/${c.slug}`}>{c.name}</a></li>)}
       </ul>
     </nav>
     <nav aria-label="Dreamer">

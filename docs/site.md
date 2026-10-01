@@ -32,8 +32,15 @@ company) live in `src/lib/site.ts`.
   Graph and Twitter card (`public/images/og.jpg`), `apple-itunes-app` smart banner.
 - Structured data: `MobileApplication`, `WebSite` and `FAQPage` on the landing; `Article`,
   `BreadcrumbList` and `FAQPage` on articles; `CollectionPage` / `BreadcrumbList` on lists.
-- `sitemap-index.xml` (generated) and `robots.txt`.
+- `sitemap-index.xml` (generated, articles carry `lastmod` from `updated` / `published`) and
+  `robots.txt`. A section without articles gets no page, no link and no sitemap entry; `noindex`
+  pages (legal placeholders, 404) stay out of it.
 - Every article links to its section and to three others, so none is an orphan.
+- `public/_headers` (Cloudflare Pages): a year of immutable caching for hashed assets and fonts,
+  a week for images, basic security headers.
+- Lighthouse (mobile, 2026-10-01): performance 99-100, SEO 100, best practices 100,
+  accessibility 95 - the only flag is the white logo over the sky, which is the brand and exempt
+  as a logotype.
 
 ## Articles
 
@@ -64,6 +71,10 @@ paragraph about how Dreamer fits (a blockquote). The three articles in the folde
 reference for tone and length.
 
 ## Deploy
+
+After the first deploy: add `dreamerapp.io` to Google Search Console and Bing Webmaster Tools
+(DNS verification on Cloudflare), submit `https://dreamerapp.io/sitemap-index.xml`, and redirect
+`www.dreamerapp.io` to the apex.
 
 Not deployed yet. The plan: Cloudflare Pages (the zone is on Cloudflare already), project built
 from `apps/site` (`pnpm --filter @dreamer/site build`, output `apps/site/dist`), domain
