@@ -5,12 +5,15 @@ import { join, resolve } from 'node:path';
 import { Injectable, Logger } from '@nestjs/common';
 import { AppConfigService } from '../config/app-config.service';
 import { VIDEO_SIZE, captionsAss, type TimedWord } from './captions';
+import type { MusicCut } from './music';
 
 /** apps/api/assets/fonts, from src/video (dev) and dist/video (build) alike. */
 const FONTS_DIR = resolve(__dirname, '../../assets/fonts');
 const FPS = 30;
 /** A breath of silence after the last word, so the video does not stop mid-syllable. */
 export const VIDEO_TAIL_SEC = 0.8;
+const MUSIC_FADE_IN_SEC = 1;
+const MUSIC_FADE_OUT_SEC = 1.5;
 
 export interface VideoInput {
   /** The dream image (WebP/PNG/JPEG), ideally 9:16. */
@@ -20,12 +23,15 @@ export interface VideoInput {
   words: TimedWord[];
   /** Length of the voice-over. */
   audioSec: number;
+  /** Background music under the voice, at `volume` (0-1). */
+  music?: MusicCut & { volume: number };
 }
 
 /**
  * Burns a dream video with ffmpeg: the image with a slow Ken Burns move (zoom
  * in, a gentle drift), the voice-over, and word-by-word captions in the
- * middle. 1080x1920, H.264 + AAC, faststart - plays inline on iOS.
+ * middle, over quiet background music when there is some. 1080x1920,
+ * H.264 + AAC, faststart - plays inline on iOS.
  */
 @Injectable()
 export class VideoRenderer {
@@ -53,6 +59,23 @@ export class VideoRenderer {
         `ass=captions.ass:fontsdir=${FONTS_DIR}`,
         'format=yuv420p',
       ].join(',');
+      const music = input.music && input.music.volume > 0 ? input.music : null;
+      // The voice runs on into silence (apad) and the music, cut to the video's length, sets the end.
+      const audioGraph = music
+        ? `;[2:a]atrim=duration=${durationSec},asetpts=PTS-STARTPTS,volume=${music.volume},` +
+          `afade=t=in:st=0:d=${MUSIC_FADE_IN_SEC},` +
+          `afade=t=out:st=${Math.max(0, durationSec - MUSIC_FADE_OUT_SEC)}:d=${MUSIC_FADE_OUT_SEC}[m];` +
+          `[1:a]apad[vo];[vo][m]amix=inputs=2:duration=shortest:normalize=0[a]`
+        : '';
+      const musicInput = music
+        ? [
+            ...(music.loop ? ['-stream_loop', '-1'] : []),
+            '-ss',
+            String(music.offsetSec),
+            '-i',
+            music.path,
+          ]
+        : [];
       const args = [
         '-y',
         '-hide_banner',
@@ -62,12 +85,13 @@ export class VideoRenderer {
         'image',
         '-i',
         'voice.mp3',
+        ...musicInput,
         '-filter_complex',
-        `[0:v]${camera}[v]`,
+        `[0:v]${camera}[v]${audioGraph}`,
         '-map',
         '[v]',
         '-map',
-        '1:a',
+        music ? '[a]' : '1:a',
         '-c:v',
         'libx264',
         '-preset',

@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import type { DreamVideo, Lens } from '@dreamer/shared';
+import type { DreamVideo, Emotion, Lens } from '@dreamer/shared';
 import type { DreamAudio as AudioRow, DreamImage as ImageRow } from '@prisma/client';
+import { AppConfigService } from '../config/app-config.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { QUEUE, jobId } from '../queue/queue.constants';
 import { QueueService } from '../queue/queue.service';
@@ -9,10 +10,14 @@ import { RedisService } from '../redis/redis.service';
 import { OBJECT_STORAGE, storageKeys, type ObjectStorage } from '../storage/object-storage';
 import { ProfileService } from '../users/profile.service';
 import { VIDEO_SIZE, type TimedWord } from './captions';
+import { MusicLibrary } from './music';
 import { VIDEO_TAIL_SEC, VideoRenderer } from './video-renderer';
 
-/** Bump to re-render every video (a new caption style, camera move). */
-export const VIDEO_TEMPLATE_VERSION = 'v1';
+/**
+ * Bump to re-render every video (a new caption style, camera move, music).
+ * An old video is re-rendered the first time its dream is opened.
+ */
+export const VIDEO_TEMPLATE_VERSION = 'v2';
 export const DREAM_VIDEO_JOB = 'render';
 export interface DreamVideoJob {
   dreamId: string;
@@ -23,6 +28,8 @@ const FAILED_TTL_SEC = 7 * 24 * 3600;
 interface DreamForVideo {
   id: string;
   userId: string;
+  /** Picks the music. */
+  emotions: Emotion[];
   interpretation: { safetyFlag: boolean } | null;
   images: ImageRow[];
   audio: AudioRow[];
@@ -51,6 +58,8 @@ export class DreamVideoService {
     private readonly redis: RedisService,
     private readonly profiles: ProfileService,
     private readonly renderer: VideoRenderer,
+    private readonly music: MusicLibrary,
+    private readonly config: AppConfigService,
     @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
   ) {}
 
@@ -98,6 +107,9 @@ export class DreamVideoService {
         durationSec: Math.round((plan.audio.durationSec! + VIDEO_TAIL_SEC) * 100) / 100,
       };
     const failed = await this.redis.client.exists(`video:failed:${plan.hash}`);
+    // Inputs ready but no file: a new template version, or a lost job. One job per hash, however
+    // often the app asks.
+    if (!failed) await this.request(dream.id, plan.hash);
     return { ...base, status: failed ? 'failed' : 'pending' };
   }
 
@@ -117,6 +129,7 @@ export class DreamVideoService {
       select: {
         id: true,
         userId: true,
+        emotions: true,
         interpretation: { select: { safetyFlag: true } },
         images: true,
         audio: true,
@@ -137,17 +150,23 @@ export class DreamVideoService {
         this.storage.get(plan.audio.r2Key!),
       ]);
       if (!image || !audio) throw new Error('image or voice-over missing in storage');
+      const audioSec = plan.audio.durationSec!;
+      // Seeded by the video's hash: random across dreams, the same track on every retry.
+      const music = await this.music.cut(plan.hash, dream.emotions, audioSec + VIDEO_TAIL_SEC);
       const { mp4 } = await this.renderer.render({
         image,
         audio,
         words: (plan.audio.wordTimings as TimedWord[] | null) ?? [],
-        audioSec: plan.audio.durationSec!,
+        audioSec,
+        music: music ? { ...music, volume: this.config.get('VIDEO_MUSIC_VOLUME') } : undefined,
       });
       await this.storage.put(plan.key, mp4, 'video/mp4');
       const prefix = storageKeys.dreamPrefix(dream.userId, dream.id);
       for (const old of await this.storage.list(`${prefix}video-`))
         if (old !== plan.key) await this.storage.delete(old);
-      this.logger.log(`Video of dream ${dream.id} stored (${plan.lens})`);
+      this.logger.log(
+        `Video of dream ${dream.id} stored (${plan.lens}, ${music ? 'with music' : 'no music'})`,
+      );
     } catch (error) {
       this.logger.warn(`Video of dream ${dream.id} failed: ${(error as Error).message}`);
       if (finalAttempt)

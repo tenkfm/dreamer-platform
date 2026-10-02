@@ -25,6 +25,7 @@
     "eval": "dotenv -e ../../.env -- node -r @swc-node/register scripts/eval.ts",
     "ai:cost": "dotenv -e ../../.env -- node -r @swc-node/register scripts/ai-cost.ts",
     "db:seed-library": "dotenv -e ../../.env -- tsx src/cli/seed-library.ts",
+    "music:sync": "dotenv -e ../../.env -- tsx src/cli/sync-music.ts",
     "library:drafts": "dotenv -e ../../.env -- node -r @swc-node/register scripts/library-drafts.ts",
     "ad-spend:import": "dotenv -e ../../.env -- node -r @swc-node/register scripts/import-ad-spend.ts",
     "posthog:dashboard": "dotenv -e ../../.env -- tsx scripts/posthog-dashboard.ts",

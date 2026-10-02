@@ -1,8 +1,8 @@
 # Dream video
 
 Every interpreted dream gets a short vertical video: the dream image with a slow camera move, the
-voice-over of the main lens and word-by-word captions in the middle - made on the server, ready
-to watch and share.
+voice-over of the main lens over quiet music of the dream's feeling, and word-by-word captions in
+the middle - made on the server, ready to watch and share.
 
 ## How it is made
 
@@ -19,10 +19,34 @@ to watch and share.
    alignment), held until the next word starts, eased in. The logo's Cormorant Garamond
    SemiBold Italic (`assets/fonts/*.ttf`, converted from the WOFF2 - OFL), white with a soft
    navy outline. A quiet "Dreamer" mark at the bottom.
-5. Stored at `users/<user>/dreams/<dream>/video-<hash>.mp4`; the hash is of the template
+5. Music (`music.ts`): a set per feeling in storage - `music/<fear|joy|anxiety|calm|confusion>/`,
+   and `music/neutral/` for a dream without feelings or a feeling whose set is empty. A dream
+   with several feelings takes one of them; then a track of the set, and a start anywhere that
+   keeps the whole video inside the track (clear of its last 3 s). A track shorter than the
+   video starts at 0 and repeats. The choices are random across dreams but seeded by the
+   video's hash, so a retried render picks the same. Mixed under the voice at
+   `VIDEO_MUSIC_VOLUME` (0.2), faded in over 1 s and out over 1.5 s; it carries on through the
+   0.8 s tail. No music in storage, or a download that fails: the video is made without it.
+   The worker keeps the tracks it played in its temp folder (keys carry a content hash).
+6. Stored at `users/<user>/dreams/<dream>/video-<hash>.mp4`; the hash is of the template
    version, the image key and the voice-over key, so a new image (regeneration) or a new main
    lens makes a new video and the old one is deleted. No database row: the detail works the
    state out from what exists.
+
+## The music library
+
+Tracks are not in git (about 110 MB): `pnpm --filter @dreamer/api music:sync <dir>` takes a
+folder of `fear/ joy/ anxiety/ calm/ confusion/ neutral/` MP3s and uploads them to the storage of
+the environment (R2 env vars; the local `.storage` without them). Every track is prepared first:
+silence trimmed at both ends, loudness set to -16 LUFS (EBU R128, a speech level - so the volume
+is a share of the voice), CBR 128 kbps stereo without tags, which lets the worker read a track's
+length from its size. A set in storage ends up exactly as its folder; a set without a folder is
+left alone. About 5 minutes for 46 tracks.
+
+The first library (October 2026) is 46 tracks from Pixabay (Pixabay Content License: free for
+commercial use in videos, no attribution; the originals live outside the repo). Before
+production, check each track for Content ID claims - some Pixabay authors register their music,
+which can mute a shared video on YouTube or Instagram.
 
 ## In the API
 
@@ -36,4 +60,6 @@ the voice-over the dream already has.
 
 No model call - ffmpeg only. One render at a time per worker (`QUEUE_CONCURRENCY_DREAM_VIDEO`
 to change it); a 30-second video takes about 10 s on a laptop, a few times that on a small
-Railway CPU. `VIDEO_TEMPLATE_VERSION` re-renders every video when the look changes.
+Railway CPU. `VIDEO_TEMPLATE_VERSION` re-renders every video when the look changes: a dream whose
+video is missing while its image and voice-over are ready queues a render when it is opened (one
+job per video hash, however often the app asks). v2 (October 2026) added the music.

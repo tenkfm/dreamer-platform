@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { INestApplication } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -8,7 +9,9 @@ import { VideoRenderer } from '../src/video/video-renderer';
 import { OBJECT_STORAGE } from '../src/storage/object-storage';
 import { MemoryStorage } from '../src/storage/memory.storage';
 import { AppConfigService } from '../src/config/app-config.service';
-import { createTestApp } from './app';
+import { QueueService } from '../src/queue/queue.service';
+import { MUSIC_BITRATE } from '../src/video/music';
+import { createTestApp, fakeQueue } from './app';
 import { resetDatabase, testPrisma } from './database';
 import { resetRedis } from './redis';
 
@@ -25,24 +28,32 @@ describe('dream video', () => {
   let app: INestApplication;
   const prisma = testPrisma();
   const storage = new MemoryStorage();
-  const renders: { audioSec: number; words: number }[] = [];
+  type Music = { path: string; offsetSec: number; loop: boolean; volume: number };
+  const renders: { audioSec: number; words: number; music?: Music }[] = [];
   let failRender = false;
+  let queue = fakeQueue();
 
   beforeEach(async () => {
     await Promise.all([resetDatabase(prisma), resetRedis()]);
     storage.objects.clear();
     renders.length = 0;
     failRender = false;
+    queue = fakeQueue();
     app = await createTestApp({
       real: true,
       overrides: [
         [OBJECT_STORAGE, storage],
+        [QueueService, queue],
         [
           VideoRenderer,
           {
-            render: async (input: { audioSec: number; words: unknown[] }) => {
+            render: async (input: { audioSec: number; words: unknown[]; music?: Music }) => {
               if (failRender) throw new Error('ffmpeg exited with 1');
-              renders.push({ audioSec: input.audioSec, words: input.words.length });
+              renders.push({
+                audioSec: input.audioSec,
+                words: input.words.length,
+                ...(input.music ? { music: input.music } : {}),
+              });
               return { mp4: Buffer.from('mp4'), durationSec: input.audioSec + 0.8 };
             },
           },
@@ -59,6 +70,7 @@ describe('dream video', () => {
       image?: 'ready' | 'pending' | 'failed';
       audio?: 'ready' | 'pending';
       safety?: boolean;
+      emotions?: Array<'fear' | 'joy' | 'anxiety' | 'calm' | 'confusion'>;
     } = {},
   ) {
     const user = await prisma.user.create({
@@ -70,6 +82,7 @@ describe('dream video', () => {
         clientId: `c-${Math.random()}`,
         text: 'x',
         status: 'ready',
+        emotions: opts.emotions ?? [],
         interpretation: {
           create: {
             content: {},
@@ -165,6 +178,45 @@ describe('dream video', () => {
     expect((await videos().status(noImage, 'psychology'))?.status).toBe('failed');
   });
 
+  it('lays music of the dream’s feeling under the voice, a random cut inside the track', async () => {
+    // 120 s of CBR 128 kbps: the length is read from the size.
+    const track = Buffer.alloc((120 * MUSIC_BITRATE) / 8);
+    await storage.put('music/calm/sea-1a2b3c.mp3', track, 'audio/mpeg');
+    await storage.put('music/neutral/dream-4d5e6f.mp3', Buffer.alloc(1000), 'audio/mpeg');
+    const calm = await dream({ image: 'ready', audio: 'ready', emotions: ['calm'] });
+    await videos().render(calm.id, true);
+    const music = renders[0]!.music!;
+    expect(music.path).toMatch(/music_calm_sea-1a2b3c\.mp3$/);
+    expect(music.volume).toBe(0.2);
+    expect(music.loop).toBe(false);
+    // The 13.3 s video and a margin stay inside the track.
+    expect(music.offsetSec).toBeGreaterThanOrEqual(0);
+    expect(music.offsetSec).toBeLessThanOrEqual(120 - 13.3 - 3);
+
+    // No set for fear: the neutral one, on repeat since that track is shorter than the video.
+    const fear = await dream({ image: 'ready', audio: 'ready', emotions: ['fear'] });
+    await videos().render(fear.id, true);
+    expect(renders[1]!.music).toMatchObject({ offsetSec: 0, loop: true });
+    expect(renders[1]!.music!.path).toMatch(/music_neutral_dream-4d5e6f\.mp3$/);
+  });
+
+  it('renders without music when there is none', async () => {
+    const d = await dream({ image: 'ready', audio: 'ready', emotions: ['joy'] });
+    await videos().render(d.id, true);
+    expect(renders).toHaveLength(1);
+    expect(renders[0]!.music).toBeUndefined();
+  });
+
+  it('a dream whose video is missing (new template version) asks the worker for it', async () => {
+    const d = await dream({ image: 'ready', audio: 'ready' });
+    expect((await videos().status(d, 'psychology'))?.status).toBe('pending');
+    expect(queue.added.map((j) => j.queue)).toEqual(['dream-video']);
+    await videos().render(d.id, true);
+    queue.added.length = 0;
+    expect((await videos().status(d, 'psychology'))?.status).toBe('ready');
+    expect(queue.added).toHaveLength(0);
+  });
+
   it.skipIf(!hasFfmpeg)(
     'burns a real MP4 with ffmpeg',
     async () => {
@@ -192,6 +244,53 @@ describe('dream video', () => {
       });
       expect(durationSec).toBe(2.8);
       expect(mp4.subarray(4, 8).toString()).toBe('ftyp');
+    },
+    60_000,
+  );
+
+  it.skipIf(!hasFfmpeg)(
+    'mixes music under the voice, looped when short, for the whole video',
+    async () => {
+      const dir = mkdtempSync(join(tmpdir(), 'dreamer-music-test-'));
+      const tone = (seconds: number) =>
+        execFileSync('ffmpeg', [
+          '-loglevel',
+          'error',
+          '-f',
+          'lavfi',
+          '-i',
+          `sine=frequency=330:duration=${seconds}`,
+          '-f',
+          'mp3',
+          'pipe:1',
+        ]);
+      const musicPath = join(dir, 'music.mp3');
+      writeFileSync(musicPath, tone(1));
+      const renderer = new VideoRenderer(app.get(AppConfigService));
+      const { mp4 } = await renderer.render({
+        image: readFileSync(join(__dirname, '../assets/library/falling.webp')),
+        audio: tone(2),
+        words: [],
+        audioSec: 2,
+        music: { path: musicPath, offsetSec: 0, loop: true, volume: 0.2 },
+      });
+      const out = join(dir, 'out.mp4');
+      writeFileSync(out, mp4);
+      const audioSec = Number(
+        execFileSync('ffprobe', [
+          '-v',
+          'error',
+          '-select_streams',
+          'a',
+          '-show_entries',
+          'stream=duration',
+          '-of',
+          'csv=p=0',
+          out,
+        ]).toString(),
+      );
+      expect(audioSec).toBeGreaterThan(2.7);
+      rmSync(dir, { recursive: true, force: true });
     },
     60_000,
   );
