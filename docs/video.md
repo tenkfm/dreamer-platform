@@ -22,7 +22,11 @@ the middle - made on the server, ready to watch and share.
 4. Captions: one word at a time in the middle, from the voice-over's word timings (ElevenLabs
    alignment), held until the next word starts, eased in. The logo's Cormorant Garamond
    SemiBold Italic (`assets/fonts/*.ttf`, converted from the WOFF2 - OFL), white with a soft
-   navy outline. A quiet "Dreamer" mark at the bottom.
+   navy outline.
+   The mark at the bottom (`brand-mark.ts`): the app icon in a circle (`assets/brand/app-icon.png`,
+   256 px from the 1024 px App Store icon) and "Mooncatch: Dream Meaning" in the caption face,
+   drawn once per process as a transparent PNG and laid over every frame after the vignette,
+   120 px above the bottom.
 5. Music (`music.ts`): a set per feeling in storage - `music/<fear|joy|anxiety|calm|confusion>/`,
    and `music/neutral/` for a dream without feelings or a feeling whose set is empty. A dream
    with several feelings takes one of them; then a track of the set, and a start anywhere that
@@ -66,5 +70,6 @@ No model call - ffmpeg only. One render at a time per worker (`QUEUE_CONCURRENCY
 to change it); a 30-second video takes about 10 s on a laptop, a few times that on a small
 Railway CPU. `VIDEO_TEMPLATE_VERSION` re-renders every video when the look changes: a dream whose
 video is missing while its image and voice-over are ready queues a render when it is opened (one
-job per video hash, however often the app asks). v2 (October 2026) added the music, v3 the Skia camera, v4 a stronger move and quieter music
+job per video hash, however often the app asks). v2 (October 2026) added the music, v3 the Skia camera, v4 a stronger move and quieter music, v5 the icon and the
+Mooncatch name in the mark
 (0.15).

@@ -24,7 +24,7 @@ const clean = (word: string) => word.replace(/[{}\\]/g, '').trim();
  * Word-by-word captions as an ASS script for ffmpeg's libass: one word at a
  * time in the middle of the frame, in the logo's italic serif, each held until
  * the next one starts (no flicker between words) and eased in with a small
- * scale. A quiet "Dreamer" mark sits at the bottom for the whole video.
+ * scale. The mark at the bottom (icon and app name) is brand-mark.ts.
  */
 export function captionsAss(words: TimedWord[], durationSec: number): string {
   const { width, height } = VIDEO_SIZE;
@@ -47,12 +47,10 @@ export function captionsAss(words: TimedWord[], durationSec: number): string {
     'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
     // White words, a soft navy outline and shadow (the app's #1e2a4a) so they read on any sky.
     `Style: Word,${CAPTION_FONT},156,&H00FFFFFF,&H00FFFFFF,&H604A2A1E,&H7A4A2A1E,0,1,0,0,100,100,0,0,1,3,5,5,60,60,0,1`,
-    `Style: Mark,${CAPTION_FONT},58,&H40FFFFFF,&H40FFFFFF,&H804A2A1E,&H904A2A1E,0,1,0,0,100,100,1,0,1,1.5,2,2,60,60,120,1`,
     '',
     '[Events]',
     'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text',
     ...events,
-    `Dialogue: 1,${time(0)},${time(durationSec)},Mark,,0,0,0,,Dreamer`,
     '',
   ].join('\n');
 }

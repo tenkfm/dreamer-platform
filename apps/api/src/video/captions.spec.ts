@@ -19,11 +19,11 @@ describe('captionsAss', () => {
     expect(events[2]).toMatch(/^Dialogue: 0,0:00:01\.60,0:00:02\.70,Word,/);
   });
 
-  it('keeps ASS markup out of the words and sets the frame and the mark', () => {
+  it('keeps ASS markup out of the words and sets the frame; the mark is drawn apart', () => {
     expect(events[1]).toMatch(/\}stairsb1$/);
     expect(ass).toContain('PlayResX: 1080');
     expect(ass).toContain('PlayResY: 1920');
     expect(ass).toMatch(/Style: Word,Cormorant Garamond/);
-    expect(ass).toContain('Dialogue: 1,0:00:00.00,0:00:03.00,Mark,,0,0,0,,Dreamer');
+    expect(ass).not.toContain('Mark');
   });
 });

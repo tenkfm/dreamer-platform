@@ -7,6 +7,7 @@ import { setImmediate as nextTick } from 'node:timers/promises';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { Injectable, Logger } from '@nestjs/common';
 import { AppConfigService } from '../config/app-config.service';
+import { BRAND_MARK_BOTTOM, brandMark } from './brand-mark';
 import { cameraAt } from './camera';
 import { VIDEO_SIZE, captionsAss, type TimedWord } from './captions';
 import type { MusicCut } from './music';
@@ -54,13 +55,13 @@ export class VideoRenderer {
       const frames = Math.ceil(durationSec * FPS);
       await writeFile(join(dir, 'voice.mp3'), input.audio);
       await writeFile(join(dir, 'captions.ass'), captionsAss(input.words, durationSec));
+      await writeFile(join(dir, 'mark.png'), await brandMark());
       const { width, height } = VIDEO_SIZE;
       const look = [
         // A soft vignette and a touch less brightness: white words stay readable on a pale sky.
         'vignette=PI/5',
         'eq=brightness=-0.03',
         `ass=captions.ass:fontsdir=${FONTS_DIR}`,
-        'format=yuv420p',
       ].join(',');
       const music = input.music && input.music.volume > 0 ? input.music : null;
       // The voice runs on into silence (apad) and the music, cut to the video's length, sets the end.
@@ -79,6 +80,8 @@ export class VideoRenderer {
             music.path,
           ]
         : [];
+      // Inputs: 0 frames, 1 voice, 2 music when there is some, then the mark.
+      const markInput = music ? 3 : 2;
       const args = [
         '-y',
         '-hide_banner',
@@ -97,8 +100,15 @@ export class VideoRenderer {
         '-i',
         'voice.mp3',
         ...musicInput,
+        '-loop',
+        '1',
+        '-i',
+        'mark.png',
         '-filter_complex',
-        `[0:v]${look}[v]${audioGraph}`,
+        // The mark goes over the vignette, like the captions: crisp and white.
+        `[0:v]${look}[base];[${markInput}:v]format=rgba[mark];` +
+          `[base][mark]overlay=x=(W-w)/2:y=H-h-${BRAND_MARK_BOTTOM}:shortest=1,format=yuv420p[v]` +
+          audioGraph,
         '-map',
         '[v]',
         '-map',
