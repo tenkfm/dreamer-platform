@@ -4,6 +4,7 @@ import type { DreamVideo, Emotion, Lens } from '@dreamer/shared';
 import type { DreamAudio as AudioRow, DreamImage as ImageRow } from '@prisma/client';
 import { AppConfigService } from '../config/app-config.service';
 import { PrismaService } from '../prisma/prisma.service';
+import type { PushJob } from '../push/push.service';
 import { QUEUE, jobId } from '../queue/queue.constants';
 import { QueueService } from '../queue/queue.service';
 import { RedisService } from '../redis/redis.service';
@@ -22,12 +23,18 @@ export const DREAM_VIDEO_JOB = 'render';
 export interface DreamVideoJob {
   dreamId: string;
 }
+/**
+ * A dream's first video pushes "ready" only while the dream is this fresh: a
+ * dream opened later (a video made for an old dream, a new template) is not news.
+ */
+const PUSH_WITHIN_MS = 60 * 60_000;
 /** A video that failed every attempt is not tried again for this long (same inputs). */
 const FAILED_TTL_SEC = 7 * 24 * 3600;
 
 interface DreamForVideo {
   id: string;
   userId: string;
+  createdAt: Date;
   /** Picks the music. */
   emotions: Emotion[];
   interpretation: { safetyFlag: boolean } | null;
@@ -129,6 +136,7 @@ export class DreamVideoService {
       select: {
         id: true,
         userId: true,
+        createdAt: true,
         emotions: true,
         interpretation: { select: { safetyFlag: true } },
         images: true,
@@ -162,10 +170,19 @@ export class DreamVideoService {
       });
       await this.storage.put(plan.key, mp4, 'video/mp4');
       const prefix = storageKeys.dreamPrefix(dream.userId, dream.id);
-      for (const old of await this.storage.list(`${prefix}video-`))
-        if (old !== plan.key) await this.storage.delete(old);
+      const older = (await this.storage.list(`${prefix}video-`)).filter((k) => k !== plan.key);
+      for (const old of older) await this.storage.delete(old);
+      // The dream's first video, minutes after it was told: tell the user (the second push of a
+      // dream, after "interpretation ready"). One job per dream, however often this runs.
+      if (older.length === 0 && Date.now() - dream.createdAt.getTime() < PUSH_WITHIN_MS)
+        await this.queue.add<PushJob>(
+          QUEUE.PUSH,
+          'video_ready',
+          { userId: dream.userId, dreamId: dream.id, type: 'video_ready' },
+          { jobId: jobId('push', 'video', dream.id) },
+        );
       this.logger.log(
-        `Video of dream ${dream.id} stored (${plan.lens}, ${music ? 'with music' : 'no music'})`,
+        `Video of dream ${dream.id} stored (${plan.lens}, ${music ? `music ${music.path.split('_').slice(-1)[0]}` : 'no music'})`,
       );
     } catch (error) {
       this.logger.warn(`Video of dream ${dream.id} failed: ${(error as Error).message}`);

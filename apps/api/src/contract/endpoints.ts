@@ -704,7 +704,7 @@ export const ENDPOINTS: Endpoint[] = [
     tag: 'Devices',
     summary: 'Register the APNs token of this device',
     description:
-      'Call on every launch with notification permission (tokens rotate). A token belongs to one account: registering it moves it from whoever had it. `environment` is the APNs environment of the build (sandbox for Xcode/TestFlight debug, production for the App Store). Pushes carry `dreamId` and `type` (`interpretation_ready`, `image_ready`) to open the dream; both use the collapse id `dream-<id>`.',
+      'Call on every launch with notification permission (tokens rotate). A token belongs to one account: registering it moves it from whoever had it. `environment` is the APNs environment of the build (sandbox for Xcode/TestFlight debug, production for the App Store). Pushes carry `dreamId` and `type` (`interpretation_ready`, then `video_ready` when the dream video is made; older builds may still see `image_ready`) to open the dream; both use the collapse id `dream-<id>`.',
     auth: 'bearer',
     body: 'RegisterDevice',
     bodyExample: { token: 'a'.repeat(64), environment: 'production' },

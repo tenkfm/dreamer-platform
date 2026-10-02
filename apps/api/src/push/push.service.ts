@@ -4,7 +4,8 @@ import { AnalyticsService } from '../analytics/analytics.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { APNS_SENDER, type ApnsSender } from './apns.client';
 
-export type PushType = 'interpretation_ready' | 'image_ready';
+/** `image_ready` is no longer sent (the video push took its place); kept for queued jobs. */
+export type PushType = 'interpretation_ready' | 'video_ready' | 'image_ready';
 
 export interface PushJob {
   userId: string;
@@ -18,15 +19,16 @@ export interface PushJob {
  */
 const ALERTS: Record<PushType, { title: string; body: string }> = {
   interpretation_ready: { title: 'Your dream is ready', body: 'Tap to read what it means.' },
+  video_ready: { title: 'Your dream video is ready', body: 'Tap to watch it.' },
   image_ready: { title: 'Your dream has a picture', body: 'Tap to see it.' },
 };
 
 /**
  * Event pushes (the morning reminder is a local notification in the app):
- * the interpretation and the image are ready while the app is in the
- * background. Both use the dream as collapse id, so the image replaces the
- * first notification instead of adding a second one; in the foreground the
- * app does not show them.
+ * the interpretation is ready, then the dream's video (image, voice-over and
+ * music in one) is. Both use the dream as collapse id, so the video replaces
+ * the first notification instead of adding a second one; in the foreground
+ * the app does not show them.
  */
 @Injectable()
 export class PushService implements OnApplicationShutdown {
@@ -63,7 +65,10 @@ export class PushService implements OnApplicationShutdown {
     const devices = await this.prisma.deviceToken.findMany({
       where: { userId: job.userId, invalidatedAt: null },
     });
-    if (devices.length === 0) return;
+    if (devices.length === 0) {
+      this.logger.log(`Push ${job.type} of dream ${job.dreamId}: the user has no devices`);
+      return;
+    }
 
     const payload = {
       aps: { alert: ALERTS[job.type], sound: 'default', 'thread-id': 'dreams' },
@@ -72,7 +77,7 @@ export class PushService implements OnApplicationShutdown {
       type: job.type,
     };
     let retry = false;
-    let sent = false;
+    let sent = 0;
     for (const device of devices) {
       const result = await this.apns.send({
         token: device.token,
@@ -80,14 +85,18 @@ export class PushService implements OnApplicationShutdown {
         payload,
         collapseId: `dream-${job.dreamId}`,
       });
-      if (result === 'sent') sent = true;
+      if (result === 'sent') sent++;
       else if (result === 'invalid_token') {
         // Uninstalled or rotated: never used again.
         await this.prisma.deviceToken.delete({ where: { id: device.id } }).catch(() => undefined);
         this.logger.log(`Removed an invalid device token of user ${job.userId}`);
       } else retry = true;
     }
-    if (sent) this.analytics.capture(job.userId, 'push_sent', { type: job.type });
+    // Ids and counts only: a push's delivery can be followed in the log, never its token.
+    this.logger.log(
+      `Push ${job.type} of dream ${job.dreamId}: sent to ${sent} of ${devices.length} device(s)`,
+    );
+    if (sent > 0) this.analytics.capture(job.userId, 'push_sent', { type: job.type });
     if (retry) throw new Error('APNs asked to try again later');
   }
 

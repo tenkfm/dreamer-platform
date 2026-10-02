@@ -263,13 +263,13 @@ export const TRACKING_PLAN = {
     'server',
     ['posthog'],
     'A push notification was sent.',
-    z.object({ type: z.enum(['interpretation_ready', 'image_ready', 'reminder']) }),
+    z.object({ type: z.enum(['interpretation_ready', 'video_ready', 'image_ready', 'reminder']) }),
   ),
   push_opened: event(
     'client',
     ['posthog'],
     'The app was opened from a push.',
-    z.object({ type: z.enum(['interpretation_ready', 'image_ready', 'reminder']) }),
+    z.object({ type: z.enum(['interpretation_ready', 'video_ready', 'image_ready', 'reminder']) }),
   ),
 
   // ---------- Monetization ----------

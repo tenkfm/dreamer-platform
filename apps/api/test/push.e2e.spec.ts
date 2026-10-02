@@ -106,10 +106,13 @@ describe('devices and push', () => {
         type: 'interpretation_ready',
       },
     });
-    await push.send({ userId: user.id, dreamId: 'dream-1', type: 'image_ready' });
+    await push.send({ userId: user.id, dreamId: 'dream-1', type: 'video_ready' });
     expect(apns.sent.at(-1)).toMatchObject({
       collapseId: 'dream-dream-1',
-      payload: { type: 'image_ready' },
+      payload: {
+        aps: { alert: { title: 'Your dream video is ready', body: 'Tap to watch it.' } },
+        type: 'video_ready',
+      },
     });
     expect(events.filter((e) => e.event === 'push_sent')).toHaveLength(2);
   });

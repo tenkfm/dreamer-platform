@@ -71,6 +71,7 @@ describe('dream video', () => {
       audio?: 'ready' | 'pending';
       safety?: boolean;
       emotions?: Array<'fear' | 'joy' | 'anxiety' | 'calm' | 'confusion'>;
+      createdAt?: Date;
     } = {},
   ) {
     const user = await prisma.user.create({
@@ -83,6 +84,7 @@ describe('dream video', () => {
         text: 'x',
         status: 'ready',
         emotions: opts.emotions ?? [],
+        ...(opts.createdAt ? { createdAt: opts.createdAt } : {}),
         interpretation: {
           create: {
             content: {},
@@ -198,6 +200,51 @@ describe('dream video', () => {
     await videos().render(fear.id, true);
     expect(renders[1]!.music).toMatchObject({ offsetSec: 0, loop: true });
     expect(renders[1]!.music!.path).toMatch(/music_neutral_dream-4d5e6f\.mp3$/);
+  });
+
+  it('the first video of a fresh dream pushes "video ready" once; re-renders and old dreams do not', async () => {
+    const pushes = () => queue.added.filter((j) => j.queue === 'push');
+    const fresh = await dream({ image: 'ready', audio: 'ready' });
+    await videos().render(fresh.id, true);
+    await videos().render(fresh.id, true);
+    expect(pushes()).toEqual([
+      expect.objectContaining({
+        name: 'video_ready',
+        data: { userId: fresh.userId, dreamId: fresh.id, type: 'video_ready' },
+        options: expect.objectContaining({ jobId: `push.video.${fresh.id}` }),
+      }),
+    ]);
+
+    // A new image makes a new video of the same dream: no second push.
+    await prisma.dreamImage.create({
+      data: {
+        dreamId: fresh.id,
+        version: 2,
+        status: 'ready',
+        provider: 'kie',
+        model: 'm',
+        prompt: 'p',
+        r2Key: `users/${fresh.userId}/dreams/${fresh.id}/image-v2.webp`,
+      },
+    });
+    await storage.put(
+      `users/${fresh.userId}/dreams/${fresh.id}/image-v2.webp`,
+      Buffer.from('img'),
+      'image/webp',
+    );
+    await videos().render(fresh.id, true);
+    expect(renders).toHaveLength(2);
+    expect(pushes()).toHaveLength(1);
+
+    // A dream told hours ago getting its first video (opened later, a new template): no push.
+    const old = await dream({
+      image: 'ready',
+      audio: 'ready',
+      createdAt: new Date(Date.now() - 3 * 3600_000),
+    });
+    await videos().render(old.id, true);
+    expect(renders).toHaveLength(3);
+    expect(pushes()).toHaveLength(1);
   });
 
   it('renders without music when there is none', async () => {

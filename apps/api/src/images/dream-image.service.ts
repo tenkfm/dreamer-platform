@@ -9,7 +9,6 @@ import { AnalyticsService } from '../analytics/analytics.service';
 import { AppException } from '../common/errors/app-exception';
 import { AppConfigService } from '../config/app-config.service';
 import { StoredContentSchema } from '../dreams/dream.mapper';
-import type { FollowUpJobs } from '../interpretation/interpretation.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { QUEUE, jobId } from '../queue/queue.constants';
 import { QueueService } from '../queue/queue.service';
@@ -259,12 +258,7 @@ export class DreamImageService implements KieTaskHandler, OnModuleInit {
       }),
       regeneration,
     });
-    await this.queue.add<FollowUpJobs['push']>(
-      QUEUE.PUSH,
-      'image_ready',
-      { userId: image.dream.userId, dreamId: image.dreamId, type: 'image_ready' },
-      { jobId: jobId('push', 'image', image.dreamId, image.version) },
-    );
+    // No push of its own: the dream's video (image, voice and music) sends one when it is ready.
   }
 
   /** Keeps the newest ready version and the one before it (to go back); older files go. */

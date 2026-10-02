@@ -116,10 +116,8 @@ describe('dream image', () => {
       height: 1920,
       version: 1,
     });
-    expect(queue.added.find((j) => j.name === 'image_ready')).toMatchObject({
-      queue: 'push',
-      data: { dreamId, type: 'image_ready' },
-    });
+    // No push for the picture: the dream's video sends the second push.
+    expect(queue.added.filter((j) => j.queue === 'push' && j.name === 'image_ready')).toEqual([]);
     expect(events.find((e) => e.event === 'image_ready')?.props).toMatchObject({
       model: 'google/nano-banana',
       regeneration: false,

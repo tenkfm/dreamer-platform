@@ -22,6 +22,7 @@ import { reindexDream } from '../dreams/dream-search';
 import { DreamTextCipher } from '../dreams/dream-text';
 import { InsightsService } from '../insights/insights.service';
 import { PrismaService } from '../prisma/prisma.service';
+import type { PushType } from '../push/push.service';
 import { QUEUE, jobId } from '../queue/queue.constants';
 import { QueueService } from '../queue/queue.service';
 import { RedisService } from '../redis/redis.service';
@@ -37,7 +38,7 @@ const RECURRING_WINDOW_DAYS = 30;
 export interface FollowUpJobs {
   image: { dreamId: string };
   tts: { dreamId: string; lens: Lens };
-  push: { userId: string; dreamId: string; type: 'interpretation_ready' | 'image_ready' };
+  push: { userId: string; dreamId: string; type: PushType };
 }
 
 /**
