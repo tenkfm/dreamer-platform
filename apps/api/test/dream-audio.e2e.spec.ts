@@ -8,6 +8,7 @@ import { AnalyticsService } from '../src/analytics/analytics.service';
 import { InterpretationService } from '../src/interpretation/interpretation.service';
 import { MemoryStorage } from '../src/storage/memory.storage';
 import { OBJECT_STORAGE } from '../src/storage/object-storage';
+import { DreamAudioService } from '../src/voice/dream-audio.service';
 import { ElevenLabsClient } from '../src/voice/elevenlabs.client';
 import { evenAlignment, silentMp3 } from '../src/voice/timings';
 import { TtsProcessor } from '../src/voice/tts.processor';
@@ -172,6 +173,17 @@ describe('dream audio', () => {
     expect(
       await prisma.dreamAudio.findFirst({ where: { dreamId: body.id }, select: { voiceId: true } }),
     ).toEqual({ voiceId: 'JBFqnCBsd6RMkjVDRZzb' });
+  });
+
+  it('a ready voice-over is final: a new model never voices the dream again', async () => {
+    const { auth, dreamId } = await interpretedDream();
+    await runTts();
+    const first = (await audio(auth, dreamId, 'psychology').expect(200)).body.url;
+    eleven.model = 'eleven_v5';
+    expect((await audio(auth, dreamId, 'psychology', 'post').expect(200)).body.url).toBe(first);
+    await app.get(DreamAudioService).prepare(dreamId, 'psychology');
+    await runTts();
+    expect(eleven.calls).toBe(1);
   });
 
   it('the request itself never waits for ElevenLabs - the worker voices it', async () => {

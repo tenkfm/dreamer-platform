@@ -217,11 +217,12 @@ In the admin: Reports -> AI cost (`/admin/reports/ai-cost`); from a shell:
 ### Daily limits (anti-abuse)
 
 Ceilings per user and calendar day in the user's time zone - not the paywall, a cap on what
-one account can cost:
+one account can cost. Three new dreams a day (October 2026) is also the product's rule for
+everyone, premium included:
 
 | Limit                     | Env                                | Default | Where                              |
 | ------------------------- | ---------------------------------- | ------: | ---------------------------------- |
-| `interpretations_per_day` | `AI_LIMIT_INTERPRETATIONS_PER_DAY` |      10 | `POST /v1/dreams` (a new dream)    |
+| `interpretations_per_day` | `AI_LIMIT_INTERPRETATIONS_PER_DAY` |       3 | `POST /v1/dreams` (a new dream)    |
 | `image_regen_per_day`     | `AI_LIMIT_IMAGE_REGEN_PER_DAY`     |       3 | image regeneration (BE-04)         |
 | `tts_alt_per_day`         | `AI_LIMIT_TTS_ALT_PER_DAY`         |      10 | voice-over of another lens (BE-15) |
 

@@ -23,6 +23,32 @@ const NAVY = '30, 42, 74';
 
 let mark: Promise<Buffer> | null = null;
 
+/**
+ * Where a capital's ink really is, relative to the baseline it was drawn on
+ * (negative = above): read off a drawn "M", because Skia's metrics for this
+ * italic do not match where it puts the glyph, and centring by them set the
+ * icon visibly low.
+ */
+function capInk(font: string): { top: number; bottom: number } {
+  const size = FONT_SIZE * 3;
+  const canvas = createCanvas(size, size);
+  const ctx = canvas.getContext('2d');
+  ctx.font = font;
+  ctx.fillStyle = '#fff';
+  const baseline = Math.round(size * 0.66);
+  ctx.fillText('M', FONT_SIZE / 2, baseline);
+  const { data } = ctx.getImageData(0, 0, size, size);
+  const inked = (y: number) => {
+    for (let x = 0; x < size; x++) if (data[(y * size + x) * 4 + 3]! > 128) return true;
+    return false;
+  };
+  let top = 0;
+  while (top < size && !inked(top)) top++;
+  let bottom = size - 1;
+  while (bottom > top && !inked(bottom)) bottom--;
+  return { top: top - baseline, bottom: bottom + 1 - baseline };
+}
+
 async function draw(): Promise<Buffer> {
   if (!GlobalFonts.has(FONT_FAMILY))
     GlobalFonts.registerFromPath(
@@ -34,8 +60,16 @@ async function draw(): Promise<Buffer> {
   measure.font = font;
   const metrics = measure.measureText(BRAND_NAME);
   const textWidth = Math.ceil(metrics.width);
-  const textHeight = Math.ceil(metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent);
-  const height = Math.max(ICON, textHeight) + PAD * 2;
+  // The icon's centre sits on the middle of the capitals: centring the whole text box would
+  // count the tail of the "g" and leave the words riding high next to the icon. (The 8 px
+  // keep ink that strays past the metrics inside the canvas.)
+  const ink = capInk(font);
+  // Baseline offset that puts the middle of the capitals on the icon's centre.
+  const shift = -(ink.top + ink.bottom) / 2;
+  const above = Math.max(ICON / 2, metrics.actualBoundingBoxAscent - shift + 8);
+  const below = Math.max(ICON / 2, shift + metrics.actualBoundingBoxDescent + 8);
+  const half = Math.ceil(Math.max(above, below));
+  const height = half * 2 + PAD * 2;
   const canvas = createCanvas(PAD * 2 + ICON + GAP + textWidth, height);
   const ctx = canvas.getContext('2d');
   const middle = height / 2;
@@ -68,8 +102,7 @@ async function draw(): Promise<Buffer> {
 
   // The name: white at three quarters, a navy outline and shadow - the old ASS "Mark" style.
   const x = PAD + ICON + GAP;
-  const baseline =
-    middle + (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
+  const baseline = middle + shift;
   ctx.font = font;
   ctx.lineJoin = 'round';
   ctx.shadowColor = `rgba(${NAVY}, 0.45)`;

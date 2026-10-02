@@ -214,7 +214,7 @@ export const envSchema = z
     /** No successful nightly backup for this many hours alerts (BE-12.4); 0 = off. */
     ALERT_BACKUP_MAX_AGE_H: z.coerce.number().min(0).default(0),
 
-    AI_LIMIT_INTERPRETATIONS_PER_DAY: positiveInt(10),
+    AI_LIMIT_INTERPRETATIONS_PER_DAY: positiveInt(3),
     AI_LIMIT_IMAGE_REGEN_PER_DAY: positiveInt(3),
     AI_LIMIT_TTS_ALT_PER_DAY: positiveInt(10),
     /** Chromium for the share card; empty = Playwright's own, else a system Chrome. */

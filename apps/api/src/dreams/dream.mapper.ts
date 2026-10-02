@@ -32,6 +32,7 @@ export const DREAM_RELATIONS = {
   symbols: { orderBy: { position: 'asc' } },
   images: { orderBy: { version: 'desc' } },
   audio: true,
+  video: true,
 } as const;
 
 /** What is stored in Interpretation.content (schemaVersion 1). */

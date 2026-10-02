@@ -57,7 +57,8 @@ isDefault }], defaultVoiceId }`. The app filters by `gender` (male / female / ne
 
 - After a ready interpretation (not safety-flagged) the worker queues `tts/lens` for the
   **main lens**: it is voiced while the user reads, so "Listen" plays at once.
-- `dream_audio` holds one row per (dream, lens) and the ElevenLabs `voiceId` it was read in. Its
+- `dream_audio` holds one row per (dream, lens) and the ElevenLabs `voiceId` it was read in.
+  **A ready voice-over is final**: a new voice, model or setting never voices a dream again. Its
   `textHash` covers the text, the voice and the model: the same text is never voiced twice, and a changed one never plays stale audio.
   The MP3 goes to R2 as `users/<user>/dreams/<dream>/audio-<lens>-<hash>.mp3` (deleted with the
   dream and the account).

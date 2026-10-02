@@ -26,7 +26,8 @@ the middle - made on the server, ready to watch and share.
    The mark at the bottom (`brand-mark.ts`): the app icon in a circle (`assets/brand/app-icon.png`,
    256 px from the 1024 px App Store icon) and "Mooncatch: Dream Meaning" in the caption face,
    drawn once per process as a transparent PNG and laid over every frame after the vignette,
-   120 px above the bottom.
+   120 px above the bottom. The icon's centre sits on the middle of the capitals, read off a
+   drawn "M" (Skia's metrics for this italic do not match where it draws the glyph).
 5. Music (`music.ts`): a set per feeling in storage - `music/<fear|joy|anxiety|calm|confusion>/`,
    and `music/neutral/` for a dream without feelings or a feeling whose set is empty. A dream
    with several feelings takes one of them; then a track of the set, and a start anywhere that
@@ -36,10 +37,13 @@ the middle - made on the server, ready to watch and share.
    `VIDEO_MUSIC_VOLUME` (0.15), faded in over 1 s and out over 1.5 s; it carries on through the
    0.8 s tail. No music in storage, or a download that fails: the video is made without it.
    The worker keeps the tracks it played in its temp folder (keys carry a content hash).
-6. Stored at `users/<user>/dreams/<dream>/video-<hash>.mp4`; the hash is of the template
-   version, the image key and the voice-over key, so a new image (regeneration) or a new main
-   lens makes a new video and the old one is deleted. No database row: the detail works the
-   state out from what exists.
+6. Stored at `users/<user>/dreams/<dream>/video-<hash>.mp4` (the hash is of the template
+   version, the image key and the voice-over key) and recorded in `dream_videos` (key,
+   duration, lens, the image it was made from). **Once made, a video is fixed**: a new voice,
+   main lens, voice-over, model or template never re-renders it. The one exception is an image
+   the user regenerates: the video is made again with the new image and the same voice-over
+   (the old one plays until then, and its file is deleted after). A video made before
+   `dream_videos` existed is adopted by the next render job, not rendered again.
 
 ## The music library
 
@@ -68,8 +72,8 @@ the voice-over the dream already has.
 
 No model call - ffmpeg only. One render at a time per worker (`QUEUE_CONCURRENCY_DREAM_VIDEO`
 to change it); a 30-second video takes about 10 s on a laptop, a few times that on a small
-Railway CPU. `VIDEO_TEMPLATE_VERSION` re-renders every video when the look changes: a dream whose
-video is missing while its image and voice-over are ready queues a render when it is opened (one
-job per video hash, however often the app asks). v2 (October 2026) added the music, v3 the Skia camera, v4 a stronger move and quieter music, v5 the icon and the
-Mooncatch name in the mark
-(0.15).
+Railway CPU. `VIDEO_TEMPLATE_VERSION` marks a change of the look; it applies to new videos only
+(made ones are fixed). A dream without a video while its image and voice-over are ready (a lost
+job) queues a render when it is opened - one job per video hash, however often the app asks.
+v2 (October 2026) added the music, v3 the Skia camera, v4 a stronger move and quieter music
+(0.15), v5 the icon and the Mooncatch name in the mark, v6 the icon centred on the capitals.

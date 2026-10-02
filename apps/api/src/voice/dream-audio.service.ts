@@ -23,9 +23,10 @@ const Timings = z.array(WordTimingSchema);
 /**
  * The voice-over of one lens of one dream, cached: the main lens is voiced
  * right after the interpretation (so "Listen" plays at once), the others on
- * request. A row per (dream, lens); its `textHash` covers the text, voice and
- * model, so the same text is never voiced twice and a changed one never plays
- * stale audio. A dream keeps the voice it was first voiced in (`voiceOf`). HTTP only marks a row pending and queues it; the `tts` queue
+ * request. A row per (dream, lens); once ready it is final - a new voice or
+ * model never voices a dream again. Its `textHash` (text, voice, model) names
+ * the file and tells a pending job from a stale one. A dream keeps the voice it
+ * was first voiced in (`voiceOf`). HTTP only marks a row pending and queues it; the `tts` queue
  * does the synthesis (ElevenLabs, a few seconds).
  */
 @Injectable()
@@ -80,10 +81,15 @@ export class DreamAudioService {
     return this.prisma.dreamAudio.findUnique({ where: { dreamId_lens: { dreamId, lens } } });
   }
 
-  /** Is this lens already voiced (or being voiced) for its current text? */
+  /**
+   * Is this lens already voiced (or being voiced)? A ready voice-over is final:
+   * the text of an interpretation never changes, and a new voice, model or
+   * setting never voices a dream again (it would cost and change its video).
+   */
   async cached(dreamId: string, lens: Lens): Promise<AudioRow | null> {
     const row = await this.row(dreamId, lens);
     if (!row || row.status === 'failed') return null;
+    if (row.status === 'ready') return row;
     const { hash } = await this.lensText(dreamId, lens);
     return row.textHash === hash ? row : null;
   }
@@ -136,9 +142,9 @@ export class DreamAudioService {
    * the app reads the lens with the system voice.
    */
   async prepare(dreamId: string, lens: Lens, finalAttempt = true): Promise<AudioRow> {
-    const { userId, text, hash, voice } = await this.lensText(dreamId, lens);
     const existing = await this.row(dreamId, lens);
-    if (existing?.status === 'ready' && existing.textHash === hash) return existing;
+    if (existing?.status === 'ready') return existing;
+    const { userId, text, hash, voice } = await this.lensText(dreamId, lens);
     const row =
       existing?.status === 'pending' && existing.textHash === hash
         ? existing

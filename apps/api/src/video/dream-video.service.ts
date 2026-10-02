@@ -1,7 +1,11 @@
 import { createHash } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { DreamVideo, Emotion, Lens } from '@dreamer/shared';
-import type { DreamAudio as AudioRow, DreamImage as ImageRow } from '@prisma/client';
+import type {
+  DreamAudio as AudioRow,
+  DreamImage as ImageRow,
+  DreamVideo as VideoRow,
+} from '@prisma/client';
 import { AppConfigService } from '../config/app-config.service';
 import { PrismaService } from '../prisma/prisma.service';
 import type { PushJob } from '../push/push.service';
@@ -15,10 +19,10 @@ import { MusicLibrary } from './music';
 import { VIDEO_TAIL_SEC, VideoRenderer } from './video-renderer';
 
 /**
- * Bump to re-render every video (a new caption style, camera move, music).
- * An old video is re-rendered the first time its dream is opened.
+ * Bump when the look changes (captions, camera, music): new videos get it.
+ * A dream's video, once made, is never re-rendered for it.
  */
-export const VIDEO_TEMPLATE_VERSION = 'v5';
+export const VIDEO_TEMPLATE_VERSION = 'v6';
 export const DREAM_VIDEO_JOB = 'render';
 export interface DreamVideoJob {
   dreamId: string;
@@ -40,6 +44,7 @@ interface DreamForVideo {
   interpretation: { safetyFlag: boolean } | null;
   images: ImageRow[];
   audio: AudioRow[];
+  video: VideoRow | null;
 }
 
 type Plan =
@@ -49,11 +54,11 @@ type Plan =
 
 /**
  * The dream video: the dream image with a slow camera move, the voice-over of
- * the main lens and word-by-word captions (VideoRenderer). Derived, like the
- * share card: its key is a hash of the image and the voice-over, so a new image
- * or a new main lens makes a new video, and there is no row to keep in sync.
- * The image and the voice-over each queue a render when they are ready; the
- * render runs once both are.
+ * the main lens, music and word-by-word captions (VideoRenderer). The image and
+ * the voice-over each queue a render when they are ready; the render runs once
+ * both are. Once made, the video is fixed (`dream_videos`): a new voice, main
+ * lens, model or template never re-renders it. The one exception is an image
+ * the user regenerates - the video follows it, read by the same voice-over.
  */
 @Injectable()
 export class DreamVideoService {
@@ -99,22 +104,36 @@ export class DreamVideoService {
     };
   }
 
+  /** The newest ready image: the video is made of it. */
+  private currentImage(dream: DreamForVideo): ImageRow | undefined {
+    return [...dream.images]
+      .sort((a, b) => b.version - a.version)
+      .find((i) => i.status === 'ready' && i.r2Key);
+  }
+
   /** The `video` of a dream's detail: ready with a URL, pending, failed or null. */
   async status(dream: DreamForVideo, mainLens: Lens): Promise<DreamVideo | null> {
+    if (!dream.interpretation || dream.interpretation.safetyFlag) return null;
+    const made = dream.video;
+    if (made) {
+      // A regenerated image: the new video is queued, the made one plays until it is ready.
+      const image = this.currentImage(dream);
+      if (image && image.id !== made.imageId) await this.request(dream.id, `image-${image.id}`);
+      return {
+        status: 'ready',
+        url: await this.storage.url(made.r2Key),
+        durationSec: made.durationSec,
+        lens: made.lens,
+        ...VIDEO_SIZE,
+      };
+    }
     const plan = this.plan(dream, mainLens);
     if (plan.state === 'none') return null;
     const base = { url: null, durationSec: null, lens: plan.lens, ...VIDEO_SIZE };
     if (plan.state !== 'ready')
       return { ...base, status: plan.state === 'failed' ? 'failed' : 'pending' };
-    if ((await this.storage.list(plan.key)).includes(plan.key))
-      return {
-        ...base,
-        status: 'ready',
-        url: await this.storage.url(plan.key),
-        durationSec: Math.round((plan.audio.durationSec! + VIDEO_TAIL_SEC) * 100) / 100,
-      };
     const failed = await this.redis.client.exists(`video:failed:${plan.hash}`);
-    // Inputs ready but no file: a new template version, or a lost job. One job per hash, however
+    // Inputs ready but no video yet: the job may be queued or lost. One job per hash, however
     // often the app asks.
     if (!failed) await this.request(dream.id, plan.hash);
     return { ...base, status: failed ? 'failed' : 'pending' };
@@ -141,17 +160,39 @@ export class DreamVideoService {
         interpretation: { select: { safetyFlag: true } },
         images: true,
         audio: true,
+        video: true,
       },
     });
   }
 
-  /** The job: burn the video the dream should have now, unless it exists; drop older ones. */
+  /**
+   * The job: make the dream's video unless it has one. A made video is kept -
+   * re-rendered only when the user regenerated the image, with the voice-over
+   * it was made with.
+   */
   async render(dreamId: string, finalAttempt: boolean): Promise<void> {
     const dream = await this.load(dreamId);
     if (!dream) return;
-    const plan = this.plan(dream, await this.profiles.preferredLens(dream.userId));
+    const made = dream.video;
+    const lens = made?.lens ?? (await this.profiles.preferredLens(dream.userId));
+    const plan = this.plan(dream, lens);
     if (plan.state !== 'ready') return;
-    if ((await this.storage.list(plan.key)).includes(plan.key)) return;
+    if (made && made.imageId === plan.image.id) return;
+    const prefix = storageKeys.dreamPrefix(dream.userId, dream.id);
+    const existing = await this.storage.list(`${prefix}video-`);
+    if (!made && existing.length > 0) {
+      // A video made before videos were recorded: adopt it, never re-render it.
+      await this.prisma.dreamVideo.create({
+        data: {
+          dreamId: dream.id,
+          r2Key: existing.includes(plan.key) ? plan.key : existing[0]!,
+          durationSec: this.durationOf(plan.audio),
+          lens: plan.lens,
+          imageId: plan.image.id,
+        },
+      });
+      return;
+    }
     try {
       const [image, audio] = await Promise.all([
         this.storage.get(plan.image.r2Key!),
@@ -169,12 +210,21 @@ export class DreamVideoService {
         music: music ? { ...music, volume: this.config.get('VIDEO_MUSIC_VOLUME') } : undefined,
       });
       await this.storage.put(plan.key, mp4, 'video/mp4');
-      const prefix = storageKeys.dreamPrefix(dream.userId, dream.id);
-      const older = (await this.storage.list(`${prefix}video-`)).filter((k) => k !== plan.key);
-      for (const old of older) await this.storage.delete(old);
+      const row = {
+        r2Key: plan.key,
+        durationSec: this.durationOf(plan.audio),
+        lens: plan.lens,
+        imageId: plan.image.id,
+      };
+      await this.prisma.dreamVideo.upsert({
+        where: { dreamId: dream.id },
+        create: { dreamId: dream.id, ...row },
+        update: row,
+      });
+      for (const old of existing) if (old !== plan.key) await this.storage.delete(old);
       // The dream's first video, minutes after it was told: tell the user (the second push of a
       // dream, after "interpretation ready"). One job per dream, however often this runs.
-      if (older.length === 0 && Date.now() - dream.createdAt.getTime() < PUSH_WITHIN_MS)
+      if (!made && Date.now() - dream.createdAt.getTime() < PUSH_WITHIN_MS)
         await this.queue.add<PushJob>(
           QUEUE.PUSH,
           'video_ready',
@@ -190,5 +240,9 @@ export class DreamVideoService {
         await this.redis.client.set(`video:failed:${plan.hash}`, '1', 'EX', FAILED_TTL_SEC);
       throw error;
     }
+  }
+
+  private durationOf(audio: AudioRow): number {
+    return Math.round((audio.durationSec! + VIDEO_TAIL_SEC) * 100) / 100;
   }
 }

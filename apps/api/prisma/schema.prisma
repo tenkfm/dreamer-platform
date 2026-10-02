@@ -263,6 +263,7 @@ model Dream {
   symbols        DreamSymbol[]
   images         DreamImage[]
   audio          DreamAudio[]
+  video          DreamVideo?
   aiUsage        AiUsage[]
   kieTasks       KieTask[]
 
@@ -363,6 +364,23 @@ model DreamAudio {
 
   @@unique([dreamId, lens])
   @@map("dream_audio")
+}
+
+/// The dream's video, once made: fixed from then on (a new voice, model or template never
+/// re-renders it); only an image the user regenerates makes a new one.
+model DreamVideo {
+  dreamId     String   @id @db.Uuid
+  r2Key       String
+  durationSec Float
+  lens        Lens
+  /// The DreamImage it was made from: another ready image means the user regenerated it.
+  imageId     String   @db.Uuid
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  dream Dream @relation(fields: [dreamId], references: [id], onDelete: Cascade)
+
+  @@map("dream_videos")
 }
 
 // ---------- Billing ----------

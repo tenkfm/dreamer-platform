@@ -137,9 +137,15 @@ describe('dream video', () => {
     }
     return prisma.dream.findUniqueOrThrow({
       where: { id: d.id },
-      include: { interpretation: true, images: true, audio: true },
+      include: { interpretation: true, images: true, audio: true, video: true },
     });
   }
+
+  const reload = (id: string) =>
+    prisma.dream.findUniqueOrThrow({
+      where: { id },
+      include: { interpretation: true, images: true, audio: true, video: true },
+    });
 
   it('waits for the image and the voice-over, then renders once and is ready', async () => {
     const waiting = await dream({ image: 'pending', audio: 'ready' });
@@ -155,7 +161,7 @@ describe('dream video', () => {
     await videos().render(both.id, true);
     await videos().render(both.id, true);
     expect(renders).toEqual([{ audioSec: 12.5, words: 1 }]);
-    expect(await videos().status(both, 'psychology')).toMatchObject({
+    expect(await videos().status(await reload(both.id), 'psychology')).toMatchObject({
       status: 'ready',
       lens: 'psychology',
       durationSec: 13.3,
@@ -254,14 +260,96 @@ describe('dream video', () => {
     expect(renders[0]!.music).toBeUndefined();
   });
 
-  it('a dream whose video is missing (new template version) asks the worker for it', async () => {
+  it('a dream whose video is missing (a lost job) asks the worker for it', async () => {
     const d = await dream({ image: 'ready', audio: 'ready' });
     expect((await videos().status(d, 'psychology'))?.status).toBe('pending');
     expect(queue.added.map((j) => j.queue)).toEqual(['dream-video']);
     await videos().render(d.id, true);
     queue.added.length = 0;
-    expect((await videos().status(d, 'psychology'))?.status).toBe('ready');
+    expect((await videos().status(await reload(d.id), 'psychology'))?.status).toBe('ready');
     expect(queue.added).toHaveLength(0);
+  });
+
+  it('a made video is kept: another main lens or voice-over never re-renders it', async () => {
+    const d = await dream({ image: 'ready', audio: 'ready' });
+    await videos().render(d.id, true);
+    const before = await videos().status(await reload(d.id), 'psychology');
+
+    // The user switches the main lens and voices it (a new voice, a new model: the same).
+    await prisma.profile.upsert({
+      where: { userId: d.userId },
+      create: { userId: d.userId, preferredLens: 'spiritual' },
+      update: { preferredLens: 'spiritual' },
+    });
+    await prisma.dreamAudio.create({
+      data: {
+        dreamId: d.id,
+        lens: 'spiritual',
+        status: 'ready',
+        provider: 'elevenlabs',
+        voiceId: 'another-voice',
+        textHash: 'fedcba0987654321',
+        r2Key: `users/${d.userId}/dreams/${d.id}/audio-spiritual.mp3`,
+        durationSec: 20,
+        wordTimings: [],
+      },
+    });
+    await storage.put(
+      `users/${d.userId}/dreams/${d.id}/audio-spiritual.mp3`,
+      Buffer.from('mp3'),
+      'audio/mpeg',
+    );
+    queue.added.length = 0;
+    await videos().render(d.id, true);
+    expect(renders).toHaveLength(1);
+    const after = await videos().status(await reload(d.id), 'spiritual');
+    expect(after).toEqual(before);
+    expect(after?.lens).toBe('psychology');
+    expect(queue.added).toHaveLength(0);
+  });
+
+  it('a regenerated image makes a new video, read by the same voice-over', async () => {
+    const d = await dream({ image: 'ready', audio: 'ready' });
+    await videos().render(d.id, true);
+    const first = (await reload(d.id)).video!;
+    await prisma.dreamImage.create({
+      data: {
+        dreamId: d.id,
+        version: 2,
+        status: 'ready',
+        provider: 'kie',
+        model: 'm',
+        prompt: 'p',
+        r2Key: `users/${d.userId}/dreams/${d.id}/image-v2.webp`,
+      },
+    });
+    await storage.put(
+      `users/${d.userId}/dreams/${d.id}/image-v2.webp`,
+      Buffer.from('i'),
+      'image/webp',
+    );
+
+    // Until the new one is made, the made video still plays; a render is queued.
+    queue.added.length = 0;
+    expect((await videos().status(await reload(d.id), 'psychology'))?.status).toBe('ready');
+    expect(queue.added.map((j) => j.queue)).toEqual(['dream-video']);
+
+    await videos().render(d.id, true);
+    expect(renders).toHaveLength(2);
+    const second = (await reload(d.id)).video!;
+    expect(second.r2Key).not.toBe(first.r2Key);
+    expect(second.lens).toBe('psychology');
+    expect(await storage.list(`users/${d.userId}/dreams/${d.id}/video-`)).toEqual([second.r2Key]);
+  });
+
+  it('a video made before videos were recorded is adopted, not rendered again', async () => {
+    const d = await dream({ image: 'ready', audio: 'ready' });
+    const key = `users/${d.userId}/dreams/${d.id}/video-0123456789abcdef.mp4`;
+    await storage.put(key, Buffer.from('mp4'), 'video/mp4');
+    await videos().render(d.id, true);
+    expect(renders).toHaveLength(0);
+    expect((await reload(d.id)).video).toMatchObject({ r2Key: key, lens: 'psychology' });
+    expect(queue.added.filter((j) => j.queue === 'push')).toHaveLength(0);
   });
 
   it.skipIf(!hasFfmpeg)(

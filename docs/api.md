@@ -151,7 +151,9 @@ lens and word-by-word captions, 1080x1920 MP4 (plays inline, ready to share). `n
 without an interpretation or a safety-flagged one; `pending` until the image and the voice-over
 are ready and the server has rendered it (about a minute after the interpretation, like the
 image); then `ready` with `url`, `durationSec` and the `lens` read. `failed` means no video for
-this dream - show the image and the voice-over as before. Details: [video.md](video.md).
+this dream - show the image and the voice-over as before. Once `ready`, a dream's video stays
+the same (a new voice or main lens does not change it); only an image the user regenerates makes
+a new one, and the old video keeps playing until it is ready. Details: [video.md](video.md).
 
 ## Resources that take a moment (202)
 
