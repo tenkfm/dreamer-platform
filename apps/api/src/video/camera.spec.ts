@@ -29,7 +29,7 @@ describe('the video camera', () => {
     const middle = steps[Math.floor(steps.length / 2)]!;
     expect(steps[0]!).toBeLessThan(middle / 50);
     expect(steps.at(-1)!).toBeLessThan(middle / 50);
-    expect(widths.at(-1)! / widths[0]!).toBeCloseTo(1.16 / 1.04, 5);
+    expect(widths.at(-1)! / widths[0]!).toBeCloseTo(1.28 / 1.04, 5);
   });
 
   it('moves in fractional pixels, never in whole-pixel jumps', () => {

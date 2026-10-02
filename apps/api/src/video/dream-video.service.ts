@@ -17,7 +17,7 @@ import { VIDEO_TAIL_SEC, VideoRenderer } from './video-renderer';
  * Bump to re-render every video (a new caption style, camera move, music).
  * An old video is re-rendered the first time its dream is opened.
  */
-export const VIDEO_TEMPLATE_VERSION = 'v3';
+export const VIDEO_TEMPLATE_VERSION = 'v4';
 export const DREAM_VIDEO_JOB = 'render';
 export interface DreamVideoJob {
   dreamId: string;

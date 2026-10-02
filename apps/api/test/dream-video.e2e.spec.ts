@@ -187,7 +187,7 @@ describe('dream video', () => {
     await videos().render(calm.id, true);
     const music = renders[0]!.music!;
     expect(music.path).toMatch(/music_calm_sea-1a2b3c\.mp3$/);
-    expect(music.volume).toBe(0.2);
+    expect(music.volume).toBe(0.15);
     expect(music.loop).toBe(false);
     // The 13.3 s video and a margin stay inside the track.
     expect(music.offsetSec).toBeGreaterThanOrEqual(0);

@@ -11,8 +11,8 @@ the middle - made on the server, ready to watch and share.
 2. Each, when ready, queues `dream-video/render` (`DreamVideoService.request`). The render runs
    once both are there; the first of the two finds the other missing and ends.
 3. `VideoRenderer` makes it in two parts. Skia (`@napi-rs/canvas`) draws every frame of the
-   camera move (`camera.ts`): a zoom from 1.04 to 1.16 with a gentle sway and rise, eased in and
-   out, in fractional pixels with smoothing - ffmpeg's `zoompan` rounds to whole pixels, so its
+   camera move (`camera.ts`): a zoom from 1.04 to 1.28 with a sway (4.5% of the width) and a rise
+   (4% of the height), eased in and out, in fractional pixels with smoothing - ffmpeg's `zoompan` rounds to whole pixels, so its
    slow moves stepped and juddered (about one frame in four stood still, then jumped). The raw
    frames are piped to ffmpeg, which adds a soft vignette, burns the captions (an ASS script,
    `captions.ts`, through libass), mixes the voice-over and the music, and encodes: 1080x1920,
@@ -29,7 +29,7 @@ the middle - made on the server, ready to watch and share.
    keeps the whole video inside the track (clear of its last 3 s). A track shorter than the
    video starts at 0 and repeats. The choices are random across dreams but seeded by the
    video's hash, so a retried render picks the same. Mixed under the voice at
-   `VIDEO_MUSIC_VOLUME` (0.2), faded in over 1 s and out over 1.5 s; it carries on through the
+   `VIDEO_MUSIC_VOLUME` (0.15), faded in over 1 s and out over 1.5 s; it carries on through the
    0.8 s tail. No music in storage, or a download that fails: the video is made without it.
    The worker keeps the tracks it played in its temp folder (keys carry a content hash).
 6. Stored at `users/<user>/dreams/<dream>/video-<hash>.mp4`; the hash is of the template
@@ -66,4 +66,5 @@ No model call - ffmpeg only. One render at a time per worker (`QUEUE_CONCURRENCY
 to change it); a 30-second video takes about 10 s on a laptop, a few times that on a small
 Railway CPU. `VIDEO_TEMPLATE_VERSION` re-renders every video when the look changes: a dream whose
 video is missing while its image and voice-over are ready queues a render when it is opened (one
-job per video hash, however often the app asks). v2 (October 2026) added the music, v3 the Skia camera.
+job per video hash, however often the app asks). v2 (October 2026) added the music, v3 the Skia camera, v4 a stronger move and quieter music
+(0.15).

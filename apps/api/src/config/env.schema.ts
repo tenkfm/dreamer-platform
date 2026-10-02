@@ -254,7 +254,7 @@ export const envSchema = z
     /** The ffmpeg binary that burns dream videos (apt's in the image). */
     FFMPEG_PATH: z.string().default('ffmpeg'),
     /** Background music of a dream video, 0-1 of its loudness-matched level (0 = no music). */
-    VIDEO_MUSIC_VOLUME: z.coerce.number().min(0).max(1).default(0.2),
+    VIDEO_MUSIC_VOLUME: z.coerce.number().min(0).max(1).default(0.15),
     /** The public site - share links point here (/d/<id>). */
     WEB_SITE_URL: z.string().url().default('https://dreamerapp.io'),
     /** Share of new users (0-100) in the `oneFree` paywall variant; the rest get the hard paywall. */

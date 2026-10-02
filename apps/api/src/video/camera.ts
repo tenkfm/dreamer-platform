@@ -7,10 +7,10 @@
 
 /** The image covers the frame at this zoom from the first frame, leaving room for the drift. */
 const ZOOM_FROM = 1.04;
-const ZOOM_TO = 1.16;
+const ZOOM_TO = 1.28;
 /** A sideways sway and a rise, as shares of the frame. */
-const SWAY = 0.025;
-const RISE = 0.02;
+const SWAY = 0.045;
+const RISE = 0.04;
 
 export interface Placement {
   /** Top-left corner of the drawn image in the frame. */
