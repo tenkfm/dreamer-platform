@@ -299,6 +299,13 @@ scene ("gentle, calm and abstract, family-friendly"); a second refusal fails it
 (`image_failed`, reason `moderation`). Text in the frame is prevented by the prompt, not
 detected afterwards.
 
+The mood of the image follows the feelings marked on the Details screen
+(`EMOTION_MOODS` in `src/images/image-style.ts`, style `v2`): calm - serene, still reflections;
+joy - warm golden light, brighter pastels; anxiety - hazy amber light, wind, a tilted frame;
+confusion - surreal, impossible geometry; fear - twilight indigo, mist, one warm light, never
+horror. Several feelings are blended in one prompt; none keeps the brand's calm morning sky. The
+image and the voice-over then make the dream video ([video.md](video.md)).
+
 ## Share card (BE-04.4)
 
 `GET /v1/dreams/:id/share-card` - the 9:16 card for Stories: the dream image full-bleed under

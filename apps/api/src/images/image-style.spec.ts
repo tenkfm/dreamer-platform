@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { imageInput, styledImagePrompt } from './image-style';
+import { EMOTION_MOODS, imageInput, moodOf, styledImagePrompt } from './image-style';
 
 describe('image style', () => {
   it('wraps the scene in the brand style and forbids text in the frame', () => {
@@ -11,7 +11,22 @@ describe('image style', () => {
   });
 
   it('caps a runaway scene', () => {
-    expect(styledImagePrompt('x'.repeat(5000)).length).toBeLessThan(1400);
+    expect(
+      styledImagePrompt('x'.repeat(5000), ['fear', 'joy', 'anxiety', 'calm', 'confusion']).length,
+    ).toBeLessThan(2400);
+  });
+
+  it('takes its mood from the feelings of the dream, blending several', () => {
+    expect(moodOf([])).toContain('pastel morning-sky');
+    expect(moodOf(['confusion'])).toBe(`A ${EMOTION_MOODS.confusion}.`);
+    const mixed = moodOf(['confusion', 'anxiety']);
+    expect(mixed).toMatch(/^The mood blends several feelings at once: /);
+    // A stable order (the EMOTIONS list), whatever order they were marked in.
+    expect(mixed.indexOf('restless')).toBeLessThan(mixed.indexOf('surreal'));
+    expect(styledImagePrompt('a lake', ['fear'])).toContain('uneasy twilight mood');
+    expect(imageInput('gpt-image-2-text-to-image', 'a lake', ['joy']).prompt).toContain(
+      'joyful mood',
+    );
   });
 
   it('asks every model family for a vertical image in its own field', () => {

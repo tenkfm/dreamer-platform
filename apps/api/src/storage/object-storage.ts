@@ -38,6 +38,9 @@ export const storageKeys = {
   imageVariant: (key: string, width: number) => key.replace(/(\.\w+)$/, `-${width}$1`),
   dreamAudio: (userId: string, dreamId: string, lens: string, textHash: string) =>
     `users/${userId}/dreams/${dreamId}/audio-${lens}-${textHash.slice(0, 12)}.mp3`,
+  /** `hash` of what the video is made of: a new image or voice-over is a new file. */
+  dreamVideo: (userId: string, dreamId: string, hash: string) =>
+    `users/${userId}/dreams/${dreamId}/video-${hash}.mp4`,
   /** `hash` of what is on the card: a new title or image is a new file. */
   shareCard: (userId: string, dreamId: string, hash: string) =>
     `users/${userId}/dreams/${dreamId}/share-card-${hash}.png`,

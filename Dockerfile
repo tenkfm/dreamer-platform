@@ -34,9 +34,10 @@ RUN rm -rf node_modules apps/api/node_modules packages/shared/node_modules \
 
 # ---------- runtime ----------
 FROM node:22-bookworm-slim AS runtime
-# openssl for Prisma's engine; Chromium (with its fonts) renders the share card in the worker.
+# openssl for Prisma's engine; Chromium (with its fonts) renders the share card in the worker;
+# ffmpeg (with libass) burns the dream videos.
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends openssl ca-certificates chromium fonts-liberation \
+  && apt-get install -y --no-install-recommends openssl ca-certificates chromium fonts-liberation ffmpeg \
   && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production \
     ADMIN_JS_SKIP_BUNDLE=true \

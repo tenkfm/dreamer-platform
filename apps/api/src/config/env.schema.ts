@@ -251,6 +251,8 @@ export const envSchema = z
     WEB_INTERPRET_PER_IP_PER_DAY: positiveInt(10),
     /** Where the site's App Store links lead (the "Send to my phone" email). */
     APP_STORE_URL: z.string().url().default('https://apps.apple.com/app/id6817921054'),
+    /** The ffmpeg binary that burns dream videos (apt's in the image). */
+    FFMPEG_PATH: z.string().default('ffmpeg'),
     /** The public site - share links point here (/d/<id>). */
     WEB_SITE_URL: z.string().url().default('https://dreamerapp.io'),
     /** Share of new users (0-100) in the `oneFree` paywall variant; the rest get the hard paywall. */

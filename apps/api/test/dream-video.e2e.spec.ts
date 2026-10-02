@@ -1,0 +1,198 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { INestApplication } from '@nestjs/common';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { DreamVideoService } from '../src/video/dream-video.service';
+import { VideoRenderer } from '../src/video/video-renderer';
+import { OBJECT_STORAGE } from '../src/storage/object-storage';
+import { MemoryStorage } from '../src/storage/memory.storage';
+import { AppConfigService } from '../src/config/app-config.service';
+import { createTestApp } from './app';
+import { resetDatabase, testPrisma } from './database';
+import { resetRedis } from './redis';
+
+const hasFfmpeg = (() => {
+  try {
+    execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+})();
+
+describe('dream video', () => {
+  let app: INestApplication;
+  const prisma = testPrisma();
+  const storage = new MemoryStorage();
+  const renders: { audioSec: number; words: number }[] = [];
+  let failRender = false;
+
+  beforeEach(async () => {
+    await Promise.all([resetDatabase(prisma), resetRedis()]);
+    storage.objects.clear();
+    renders.length = 0;
+    failRender = false;
+    app = await createTestApp({
+      real: true,
+      overrides: [
+        [OBJECT_STORAGE, storage],
+        [
+          VideoRenderer,
+          {
+            render: async (input: { audioSec: number; words: unknown[] }) => {
+              if (failRender) throw new Error('ffmpeg exited with 1');
+              renders.push({ audioSec: input.audioSec, words: input.words.length });
+              return { mp4: Buffer.from('mp4'), durationSec: input.audioSec + 0.8 };
+            },
+          },
+        ],
+      ],
+    });
+  });
+  afterEach(() => app.close());
+
+  const videos = () => app.get(DreamVideoService);
+
+  async function dream(
+    opts: {
+      image?: 'ready' | 'pending' | 'failed';
+      audio?: 'ready' | 'pending';
+      safety?: boolean;
+    } = {},
+  ) {
+    const user = await prisma.user.create({
+      data: { email: `v${Date.now()}${Math.random()}@example.com` },
+    });
+    const d = await prisma.dream.create({
+      data: {
+        userId: user.id,
+        clientId: `c-${Math.random()}`,
+        text: 'x',
+        status: 'ready',
+        interpretation: {
+          create: {
+            content: {},
+            schemaVersion: 1,
+            provider: 'mock',
+            model: 'mock',
+            promptVersion: 'v1',
+            safetyFlag: opts.safety ?? false,
+          },
+        },
+      },
+    });
+    if (opts.image) {
+      await prisma.dreamImage.create({
+        data: {
+          dreamId: d.id,
+          status: opts.image,
+          provider: 'kie',
+          model: 'm',
+          prompt: 'p',
+          r2Key: opts.image === 'ready' ? `users/${user.id}/dreams/${d.id}/image-v1.webp` : null,
+        },
+      });
+      if (opts.image === 'ready')
+        await storage.put(
+          `users/${user.id}/dreams/${d.id}/image-v1.webp`,
+          Buffer.from('img'),
+          'image/webp',
+        );
+    }
+    if (opts.audio) {
+      await prisma.dreamAudio.create({
+        data: {
+          dreamId: d.id,
+          lens: 'psychology',
+          status: opts.audio,
+          provider: 'elevenlabs',
+          textHash: 'abcdef1234567890',
+          r2Key: opts.audio === 'ready' ? `users/${user.id}/dreams/${d.id}/audio.mp3` : null,
+          durationSec: opts.audio === 'ready' ? 12.5 : null,
+          wordTimings: [{ word: 'Hello', startSec: 0, endSec: 0.4 }],
+        },
+      });
+      if (opts.audio === 'ready')
+        await storage.put(
+          `users/${user.id}/dreams/${d.id}/audio.mp3`,
+          Buffer.from('mp3'),
+          'audio/mpeg',
+        );
+    }
+    return prisma.dream.findUniqueOrThrow({
+      where: { id: d.id },
+      include: { interpretation: true, images: true, audio: true },
+    });
+  }
+
+  it('waits for the image and the voice-over, then renders once and is ready', async () => {
+    const waiting = await dream({ image: 'pending', audio: 'ready' });
+    expect(await videos().status(waiting, 'psychology')).toMatchObject({
+      status: 'pending',
+      url: null,
+    });
+    await videos().render(waiting.id, true);
+    expect(renders).toHaveLength(0);
+
+    const both = await dream({ image: 'ready', audio: 'ready' });
+    expect((await videos().status(both, 'psychology'))?.status).toBe('pending');
+    await videos().render(both.id, true);
+    await videos().render(both.id, true);
+    expect(renders).toEqual([{ audioSec: 12.5, words: 1 }]);
+    expect(await videos().status(both, 'psychology')).toMatchObject({
+      status: 'ready',
+      lens: 'psychology',
+      durationSec: 13.3,
+      width: 1080,
+      height: 1920,
+      url: expect.stringContaining('/video-'),
+    });
+  });
+
+  it('has no video for a safety-flagged dream, and says failed when a render keeps failing', async () => {
+    const flagged = await dream({ image: 'ready', audio: 'ready', safety: true });
+    expect(await videos().status(flagged, 'psychology')).toBeNull();
+
+    const broken = await dream({ image: 'ready', audio: 'ready' });
+    failRender = true;
+    await expect(videos().render(broken.id, false)).rejects.toThrow(/ffmpeg/);
+    expect((await videos().status(broken, 'psychology'))?.status).toBe('pending');
+    await expect(videos().render(broken.id, true)).rejects.toThrow(/ffmpeg/);
+    expect((await videos().status(broken, 'psychology'))?.status).toBe('failed');
+
+    const noImage = await dream({ image: 'failed', audio: 'ready' });
+    expect((await videos().status(noImage, 'psychology'))?.status).toBe('failed');
+  });
+
+  it.skipIf(!hasFfmpeg)(
+    'burns a real MP4 with ffmpeg',
+    async () => {
+      const renderer = new VideoRenderer(app.get(AppConfigService));
+      const image = readFileSync(join(__dirname, '../assets/library/falling.webp'));
+      const audio = execFileSync('ffmpeg', [
+        '-loglevel',
+        'error',
+        '-f',
+        'lavfi',
+        '-i',
+        'sine=frequency=440:duration=2',
+        '-f',
+        'mp3',
+        'pipe:1',
+      ]);
+      const { mp4, durationSec } = await renderer.render({
+        image,
+        audio,
+        words: [
+          { word: 'A', startSec: 0, endSec: 0.5 },
+          { word: 'test.', startSec: 0.6, endSec: 1.6 },
+        ],
+        audioSec: 2,
+      });
+      expect(durationSec).toBe(2.8);
+      expect(mp4.subarray(4, 8).toString()).toBe('ftyp');
+    },
+    60_000,
+  );
+});

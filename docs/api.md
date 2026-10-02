@@ -142,6 +142,15 @@ meaning gets a new code, so treat an unknown code like `INTERNAL_ERROR`.
    show the support screen.
 4. `status: "failed"` with `errorCode` -> "Try again": `POST /v1/dreams/:id/retry`.
 
+## The dream video
+
+`GET /v1/dreams/:id` -> `video`: the image with a slow camera move, the voice-over of the main
+lens and word-by-word captions, 1080x1920 MP4 (plays inline, ready to share). `null` for a dream
+without an interpretation or a safety-flagged one; `pending` until the image and the voice-over
+are ready and the server has rendered it (about a minute after the interpretation, like the
+image); then `ready` with `url`, `durationSec` and the `lens` read. `failed` means no video for
+this dream - show the image and the voice-over as before. Details: [video.md](video.md).
+
 ## Resources that take a moment (202)
 
 Image regeneration, voice-over of a lens and the share card are made by the worker:

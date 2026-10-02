@@ -14,6 +14,7 @@ import {
   type DreamDetail,
   type DreamImage,
   type DreamListItem,
+  type DreamVideo,
 } from '@dreamer/shared';
 import { z } from 'zod';
 import { IMAGE_WIDTHS } from '../images/image-style';
@@ -93,6 +94,7 @@ export async function toDreamDetail(
   dream: DreamWithRelations,
   mainLens: Lens,
   urlOf: UrlOf,
+  video: DreamVideo | null = null,
 ): Promise<DreamDetail> {
   const stored = dream.interpretation
     ? StoredContentSchema.safeParse(dream.interpretation.content)
@@ -132,6 +134,7 @@ export async function toDreamDetail(
       spiritual: await audio(dream.audio, 'spiritual', urlOf),
       dreamBook: await audio(dream.audio, 'dreamBook', urlOf),
     },
+    video,
     notes: dream.notes,
     updatedAt: dream.updatedAt.toISOString(),
   };

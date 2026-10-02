@@ -13,6 +13,8 @@ export const QUEUE = {
   SHARE_CARD: 'share-card',
   /** Voice-over of a lens through ElevenLabs (kie.ai). */
   TTS: 'tts',
+  /** The dream video (image + voice-over + captions) burned with ffmpeg. */
+  DREAM_VIDEO: 'dream-video',
   /** APNs notifications. */
   PUSH: 'push',
   /** Periodic housekeeping: expired tokens, orphaned files, retention. */
@@ -65,6 +67,8 @@ export const WORKER_OPTIONS: Partial<Record<QueueName, Partial<WorkerOptions>>> 
   [QUEUE.DREAM_IMAGE]: { concurrency: 10 },
   [QUEUE.TTS]: { concurrency: 10 },
   [QUEUE.SHARE_CARD]: { concurrency: 2 },
+  // ffmpeg takes the CPU: one render at a time per worker.
+  [QUEUE.DREAM_VIDEO]: { concurrency: 1 },
   [QUEUE.PUSH]: { concurrency: 20 },
   [QUEUE.CLEANUP]: { concurrency: 1 },
   [QUEUE.MONITOR]: { concurrency: 1 },

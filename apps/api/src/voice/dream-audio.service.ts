@@ -1,3 +1,4 @@
+import { DreamVideoService } from '../video/dream-video.service';
 import { createHash } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { DreamAudio as AudioRow, Lens } from '@prisma/client';
@@ -37,6 +38,7 @@ export class DreamAudioService {
     private readonly usage: AiUsageService,
     private readonly analytics: AnalyticsService,
     @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
+    private readonly videos: DreamVideoService,
   ) {}
 
   private async lensText(dreamId: string, lens: Lens) {
@@ -144,6 +146,7 @@ export class DreamAudioService {
         completedAt: new Date(),
       },
     });
+    await this.videos.request(row.dreamId, `audio-${row.lens}-${row.textHash.slice(0, 12)}`);
     this.analytics.capture(userId, 'audio_ready', {
       lens: row.lens,
       latencyMs: Date.now() - row.createdAt.getTime(),

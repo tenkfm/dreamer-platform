@@ -1,15 +1,45 @@
+import { EMOTIONS, type Emotion } from '@dreamer/shared';
+
 /*
-  The brand style of every dream image (docs/00): a pastel morning sky, airy
-  and soft, never any text in the frame. The interpretation's `imagePrompt`
-  is only the scene; this wrapper makes every image look like Dreamer.
+  The brand style of every dream image (docs/00): pastel, airy and soft, never
+  any text in the frame - with a mood that follows the feelings of the dream.
+  The interpretation's `imagePrompt` is only the scene; this wrapper makes
+  every image look like Dreamer.
 */
 
-export const IMAGE_STYLE_VERSION = 'v1';
+export const IMAGE_STYLE_VERSION = 'v2';
 
-const STYLE =
-  'Dreamy, airy illustration in soft pastel morning-sky colours - blush pink, powder blue, pale gold, lavender haze. ' +
-  'Gentle gradients, soft diffused light, a quiet glow, painterly texture, calm and hopeful mood. ' +
-  'Vertical 9:16 composition with open space at the top.';
+/** What every dream image shares: the Dreamer look and a subject that reads in a small frame. */
+const BASE =
+  'Dreamy, painterly illustration in the Dreamer look: a soft pastel palette, gentle gradients, diffused light, painterly texture. ' +
+  'Vertical 9:16 composition; the main subject is large and clear. ' +
+  'Any people are adults, seen whole or from behind, never a close-up of a face.';
+
+/** Without feelings marked: the brand's calm, hopeful morning. */
+const NEUTRAL_MOOD =
+  'Calm and hopeful mood in soft pastel morning-sky colours - blush pink, powder blue, pale gold, lavender haze, a quiet glow.';
+
+/**
+ * The mood of the picture follows the feelings the dreamer marked (Details
+ * screen). Several marked: their moods are blended in one prompt.
+ */
+export const EMOTION_MOODS: Record<Emotion, string> = {
+  calm: 'serene mood - still air, mirror-like reflections, powder blue and blush tones, a balanced symmetric composition, wide open space, morning light',
+  joy: 'joyful mood - warm golden sunlight, brighter pastels (peach, butter yellow, fresh mint), soft light flares, petals or sparkles drifting upward, an uplifting composition',
+  anxiety:
+    'restless mood - hazy amber and dusty rose light, wind-swept elements, a slightly tilted composition, scattered shapes and swirling air, tension that stays soft, never harsh',
+  confusion:
+    'surreal, disorienting mood - impossible geometry, repeating and mirrored shapes, things floating out of place, lavender fog and layered translucent planes, like an Escher dream in pastel',
+  fear: 'uneasy twilight mood - deeper indigo, violet and slate tones, long soft shadows and drifting mist, a single warm light holding back the dark, eerie and atmospheric but never horror or gore',
+};
+
+/** The mood sentence for the marked feelings, in a stable order. */
+export function moodOf(emotions: readonly Emotion[] = []): string {
+  const marked = EMOTIONS.filter((e) => emotions.includes(e));
+  if (marked.length === 0) return NEUTRAL_MOOD;
+  if (marked.length === 1) return `A ${EMOTION_MOODS[marked[0]!]}.`;
+  return `The mood blends several feelings at once: ${marked.map((e) => EMOTION_MOODS[e]).join('; and ')}.`;
+}
 
 /** What must never be in the picture - also appended to the prompt for models without a negative prompt. */
 export const IMAGE_NEGATIVE =
@@ -21,8 +51,8 @@ function scene(imagePrompt: string): string {
   return imagePrompt.replace(/\s+/g, ' ').trim().slice(0, 600);
 }
 
-export function styledImagePrompt(imagePrompt: string): string {
-  return `${STYLE} Scene: ${scene(imagePrompt)}. No text or lettering of any kind. Avoid: ${IMAGE_NEGATIVE}.`;
+export function styledImagePrompt(imagePrompt: string, emotions: readonly Emotion[] = []): string {
+  return `${BASE} ${moodOf(emotions)} Scene: ${scene(imagePrompt)}. No text or lettering of any kind. Avoid: ${IMAGE_NEGATIVE}.`;
 }
 
 /**
@@ -31,8 +61,12 @@ export function styledImagePrompt(imagePrompt: string): string {
  * rest get the common `aspect_ratio`. Verify against the chosen model's page
  * on kie.ai when KIE_IMAGE_MODEL is set (PROGRESS.md, blockers).
  */
-export function imageInput(model: string, imagePrompt: string): Record<string, unknown> {
-  const prompt = styledImagePrompt(imagePrompt);
+export function imageInput(
+  model: string,
+  imagePrompt: string,
+  emotions: readonly Emotion[] = [],
+): Record<string, unknown> {
+  const prompt = styledImagePrompt(imagePrompt, emotions);
   if (/nano-banana/i.test(model)) return { prompt, output_format: 'png', image_size: '9:16' };
   if (/seedream/i.test(model)) return { prompt, image_size: 'portrait_16_9', max_images: 1 };
   // 1K is 940 x 1672 at 9:16 - wide enough for the 1080 slot (never enlarged); 2K and 4K cost more.

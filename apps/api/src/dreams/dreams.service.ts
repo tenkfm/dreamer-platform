@@ -1,3 +1,4 @@
+import { DreamVideoService } from '../video/dream-video.service';
 import { Inject, Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import {
@@ -47,6 +48,7 @@ export class DreamsService {
     private readonly paywall: PaywallService,
     private readonly insights: InsightsService,
     private readonly cipher: DreamTextCipher,
+    private readonly videos: DreamVideoService,
     @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
   ) {}
 
@@ -172,10 +174,12 @@ export class DreamsService {
       include: DREAM_RELATIONS,
     });
     if (!dream) throw notFound('Dream');
+    const mainLens = await this.profiles.preferredLens(userId);
     return toDreamDetail(
       { ...dream, text: this.cipher.open(dream.text), notes: this.cipher.open(dream.notes) },
-      await this.profiles.preferredLens(userId),
+      mainLens,
       (key) => this.storage.url(key),
+      await this.videos.status(dream, mainLens),
     );
   }
 

@@ -35,6 +35,22 @@ export const DreamAudioSchema = z.object({
 });
 export type DreamAudio = z.infer<typeof DreamAudioSchema>;
 
+/**
+ * The dream video: the image with a slow camera move, the voice-over of the
+ * main lens and word-by-word captions, 1080x1920 MP4. Made by the server once
+ * the image and the voice-over are ready; `pending` until then.
+ */
+export const DreamVideoSchema = z.object({
+  status: MediaStatusSchema,
+  url: z.string().url().nullable(),
+  durationSec: z.number().positive().nullable(),
+  /** The lens read in the video (the main lens, or the one already voiced). */
+  lens: LensSchema.nullable(),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+});
+export type DreamVideo = z.infer<typeof DreamVideoSchema>;
+
 /** Short audio status inside the dream: `audio.psychology.status`. */
 export const AudioSummarySchema = z.object({
   status: MediaStatusSchema,

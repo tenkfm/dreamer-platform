@@ -1,3 +1,4 @@
+import { VideoModule } from '../video/video.module';
 import { Module } from '@nestjs/common';
 import { InsightsModule } from '../insights/insights.module';
 import { SubscriptionsModule } from '../subscriptions/subscriptions.module';
@@ -9,7 +10,7 @@ import { DreamsController } from './dreams.controller';
 import { DreamsService } from './dreams.service';
 
 @Module({
-  imports: [UsersModule, SubscriptionsModule, InsightsModule],
+  imports: [UsersModule, SubscriptionsModule, InsightsModule, VideoModule],
   controllers: [DreamsController],
   providers: [DreamsService, DreamEventsService, DreamStreamService, DreamTextCipher],
   exports: [DreamsService, DreamEventsService, DreamTextCipher],

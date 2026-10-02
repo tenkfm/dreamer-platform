@@ -10,7 +10,7 @@ import {
   RecurrenceSchema,
 } from './enums';
 import { LensTextsSchema } from './interpretation';
-import { AudioSummarySchema, DreamImageSchema } from './media';
+import { AudioSummarySchema, DreamImageSchema, DreamVideoSchema } from './media';
 
 /** Details screen answers. Omitted entirely when the user pressed "Skip". */
 export const DreamDetailsSchema = z.object({
@@ -79,6 +79,8 @@ export const DreamDetailSchema = z.object({
     spiritual: AudioSummarySchema.nullable(),
     dreamBook: AudioSummarySchema.nullable(),
   }),
+  /** null when the dream has no video (no interpretation yet, or a safety-flagged one). */
+  video: DreamVideoSchema.nullable(),
   notes: z.string(),
   updatedAt: IsoDateTimeSchema,
 });

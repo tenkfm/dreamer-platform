@@ -1,0 +1,158 @@
+import { createHash } from 'node:crypto';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import type { DreamVideo, Lens } from '@dreamer/shared';
+import type { DreamAudio as AudioRow, DreamImage as ImageRow } from '@prisma/client';
+import { PrismaService } from '../prisma/prisma.service';
+import { QUEUE, jobId } from '../queue/queue.constants';
+import { QueueService } from '../queue/queue.service';
+import { RedisService } from '../redis/redis.service';
+import { OBJECT_STORAGE, storageKeys, type ObjectStorage } from '../storage/object-storage';
+import { ProfileService } from '../users/profile.service';
+import { VIDEO_SIZE, type TimedWord } from './captions';
+import { VIDEO_TAIL_SEC, VideoRenderer } from './video-renderer';
+
+/** Bump to re-render every video (a new caption style, camera move). */
+export const VIDEO_TEMPLATE_VERSION = 'v1';
+export const DREAM_VIDEO_JOB = 'render';
+export interface DreamVideoJob {
+  dreamId: string;
+}
+/** A video that failed every attempt is not tried again for this long (same inputs). */
+const FAILED_TTL_SEC = 7 * 24 * 3600;
+
+interface DreamForVideo {
+  id: string;
+  userId: string;
+  interpretation: { safetyFlag: boolean } | null;
+  images: ImageRow[];
+  audio: AudioRow[];
+}
+
+type Plan =
+  | { state: 'none' }
+  | { state: 'waiting' | 'failed'; lens: Lens | null }
+  | { state: 'ready'; image: ImageRow; audio: AudioRow; lens: Lens; hash: string; key: string };
+
+/**
+ * The dream video: the dream image with a slow camera move, the voice-over of
+ * the main lens and word-by-word captions (VideoRenderer). Derived, like the
+ * share card: its key is a hash of the image and the voice-over, so a new image
+ * or a new main lens makes a new video, and there is no row to keep in sync.
+ * The image and the voice-over each queue a render when they are ready; the
+ * render runs once both are.
+ */
+@Injectable()
+export class DreamVideoService {
+  private readonly logger = new Logger(DreamVideoService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly queue: QueueService,
+    private readonly redis: RedisService,
+    private readonly profiles: ProfileService,
+    private readonly renderer: VideoRenderer,
+    @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
+  ) {}
+
+  /** What the video of a dream would be made of now. */
+  plan(dream: DreamForVideo, mainLens: Lens): Plan {
+    if (!dream.interpretation || dream.interpretation.safetyFlag) return { state: 'none' };
+    const images = [...dream.images].sort((a, b) => b.version - a.version);
+    const image = images.find((i) => i.status === 'ready' && i.r2Key);
+    // The main lens if it is voiced, else the voice-over the dream already has.
+    const voiced = dream.audio.filter((a) => a.status === 'ready' && a.r2Key && a.durationSec);
+    const audio = voiced.find((a) => a.lens === mainLens) ?? voiced[0];
+    const lens = audio?.lens ?? null;
+    if (!image || !audio) {
+      const imageFailed = !image && images.length > 0 && images.every((i) => i.status === 'failed');
+      const audioFailed =
+        !audio && dream.audio.length > 0 && dream.audio.every((a) => a.status === 'failed');
+      return { state: imageFailed || audioFailed ? 'failed' : 'waiting', lens };
+    }
+    const hash = createHash('sha256')
+      .update(JSON.stringify([VIDEO_TEMPLATE_VERSION, image.r2Key, audio.r2Key]))
+      .digest('hex')
+      .slice(0, 16);
+    return {
+      state: 'ready',
+      image,
+      audio,
+      lens: audio.lens,
+      hash,
+      key: storageKeys.dreamVideo(dream.userId, dream.id, hash),
+    };
+  }
+
+  /** The `video` of a dream's detail: ready with a URL, pending, failed or null. */
+  async status(dream: DreamForVideo, mainLens: Lens): Promise<DreamVideo | null> {
+    const plan = this.plan(dream, mainLens);
+    if (plan.state === 'none') return null;
+    const base = { url: null, durationSec: null, lens: plan.lens, ...VIDEO_SIZE };
+    if (plan.state !== 'ready')
+      return { ...base, status: plan.state === 'failed' ? 'failed' : 'pending' };
+    if ((await this.storage.list(plan.key)).includes(plan.key))
+      return {
+        ...base,
+        status: 'ready',
+        url: await this.storage.url(plan.key),
+        durationSec: Math.round((plan.audio.durationSec! + VIDEO_TAIL_SEC) * 100) / 100,
+      };
+    const failed = await this.redis.client.exists(`video:failed:${plan.hash}`);
+    return { ...base, status: failed ? 'failed' : 'pending' };
+  }
+
+  /** Called when the image or a voice-over of the dream is ready. */
+  async request(dreamId: string, reason: string): Promise<void> {
+    await this.queue.add<DreamVideoJob>(
+      QUEUE.DREAM_VIDEO,
+      DREAM_VIDEO_JOB,
+      { dreamId },
+      { jobId: jobId('video', dreamId, reason) },
+    );
+  }
+
+  private async load(dreamId: string): Promise<DreamForVideo | null> {
+    return this.prisma.dream.findUnique({
+      where: { id: dreamId },
+      select: {
+        id: true,
+        userId: true,
+        interpretation: { select: { safetyFlag: true } },
+        images: true,
+        audio: true,
+      },
+    });
+  }
+
+  /** The job: burn the video the dream should have now, unless it exists; drop older ones. */
+  async render(dreamId: string, finalAttempt: boolean): Promise<void> {
+    const dream = await this.load(dreamId);
+    if (!dream) return;
+    const plan = this.plan(dream, await this.profiles.preferredLens(dream.userId));
+    if (plan.state !== 'ready') return;
+    if ((await this.storage.list(plan.key)).includes(plan.key)) return;
+    try {
+      const [image, audio] = await Promise.all([
+        this.storage.get(plan.image.r2Key!),
+        this.storage.get(plan.audio.r2Key!),
+      ]);
+      if (!image || !audio) throw new Error('image or voice-over missing in storage');
+      const { mp4 } = await this.renderer.render({
+        image,
+        audio,
+        words: (plan.audio.wordTimings as TimedWord[] | null) ?? [],
+        audioSec: plan.audio.durationSec!,
+      });
+      await this.storage.put(plan.key, mp4, 'video/mp4');
+      const prefix = storageKeys.dreamPrefix(dream.userId, dream.id);
+      for (const old of await this.storage.list(`${prefix}video-`))
+        if (old !== plan.key) await this.storage.delete(old);
+      this.logger.log(`Video of dream ${dream.id} stored (${plan.lens})`);
+    } catch (error) {
+      this.logger.warn(`Video of dream ${dream.id} failed: ${(error as Error).message}`);
+      if (finalAttempt)
+        await this.redis.client.set(`video:failed:${plan.hash}`, '1', 'EX', FAILED_TTL_SEC);
+      throw error;
+    }
+  }
+}

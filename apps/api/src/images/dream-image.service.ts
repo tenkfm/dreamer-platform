@@ -1,3 +1,4 @@
+import { DreamVideoService } from '../video/dream-video.service';
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { Prisma, type DreamImage, type KieTask } from '@prisma/client';
 import sharp from 'sharp';
@@ -60,6 +61,7 @@ export class DreamImageService implements KieTaskHandler, OnModuleInit {
     private readonly analytics: AnalyticsService,
     private readonly config: AppConfigService,
     @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
+    private readonly videos: DreamVideoService,
   ) {}
 
   onModuleInit(): void {
@@ -150,7 +152,7 @@ export class DreamImageService implements KieTaskHandler, OnModuleInit {
   async start(imageId: string, finalAttempt = true, softer = false): Promise<void> {
     const image = await this.prisma.dreamImage.findUnique({
       where: { id: imageId },
-      include: { dream: { select: { userId: true } } },
+      include: { dream: { select: { userId: true, emotions: true } } },
     });
     if (!image || image.status !== 'pending' || (image.providerTaskId && !softer)) return;
     const scene = softer ? `${image.prompt}. ${SOFTER}` : image.prompt;
@@ -158,7 +160,7 @@ export class DreamImageService implements KieTaskHandler, OnModuleInit {
       const taskId = await this.kie.start({
         kind: 'image',
         model: image.model,
-        input: imageInput(image.model, scene),
+        input: imageInput(image.model, scene, image.dream.emotions),
         userId: image.dream.userId,
         dreamId: image.dreamId,
       });
@@ -245,6 +247,7 @@ export class DreamImageService implements KieTaskHandler, OnModuleInit {
       },
     });
     await this.pruneVersions(image.dreamId);
+    await this.videos.request(image.dreamId, `image-${image.version}`);
 
     this.analytics.capture(image.dream.userId, 'image_ready', {
       latencyMs,
