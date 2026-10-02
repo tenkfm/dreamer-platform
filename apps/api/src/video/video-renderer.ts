@@ -1,9 +1,13 @@
 import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { setImmediate as nextTick } from 'node:timers/promises';
+import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { Injectable, Logger } from '@nestjs/common';
 import { AppConfigService } from '../config/app-config.service';
+import { cameraAt } from './camera';
 import { VIDEO_SIZE, captionsAss, type TimedWord } from './captions';
 import type { MusicCut } from './music';
 
@@ -27,11 +31,15 @@ export interface VideoInput {
   music?: MusicCut & { volume: number };
 }
 
+type Write = (chunk: Buffer) => Promise<void>;
+
 /**
- * Burns a dream video with ffmpeg: the image with a slow Ken Burns move (zoom
- * in, a gentle drift), the voice-over, and word-by-word captions in the
- * middle, over quiet background music when there is some. 1080x1920,
- * H.264 + AAC, faststart - plays inline on iOS.
+ * Makes a dream video: the image with a slow Ken Burns move (camera.ts), the
+ * voice-over, word-by-word captions in the middle, over quiet background
+ * music when there is some. Skia draws every frame - in fractional pixels, so
+ * the move is smooth - and pipes it to ffmpeg, which adds the vignette, burns
+ * the captions (libass), mixes the sound and encodes. 1080x1920, H.264 + AAC,
+ * faststart - plays inline on iOS.
  */
 @Injectable()
 export class VideoRenderer {
@@ -44,15 +52,10 @@ export class VideoRenderer {
     try {
       const durationSec = Math.round((input.audioSec + VIDEO_TAIL_SEC) * 100) / 100;
       const frames = Math.ceil(durationSec * FPS);
-      await writeFile(join(dir, 'image'), input.image);
       await writeFile(join(dir, 'voice.mp3'), input.audio);
       await writeFile(join(dir, 'captions.ass'), captionsAss(input.words, durationSec));
       const { width, height } = VIDEO_SIZE;
-      // zoompan on a 2x source is smooth; on the frame size it judders by a pixel per step.
-      const camera = [
-        `scale=${width * 2}:${height * 2}:force_original_aspect_ratio=increase`,
-        `crop=${width * 2}:${height * 2}`,
-        `zoompan=z='1+0.14*on/${frames}':x='iw/2-(iw/zoom/2)+iw*0.03*sin(on/${frames}*PI)':y='ih/2-(ih/zoom/2)-ih*0.02*on/${frames}':d=${frames}:s=${width}x${height}:fps=${FPS}`,
+      const look = [
         // A soft vignette and a touch less brightness: white words stay readable on a pale sky.
         'vignette=PI/5',
         'eq=brightness=-0.03',
@@ -81,13 +84,21 @@ export class VideoRenderer {
         '-hide_banner',
         '-loglevel',
         'error',
+        '-f',
+        'rawvideo',
+        '-pix_fmt',
+        'rgba',
+        '-s',
+        `${width}x${height}`,
+        '-r',
+        String(FPS),
         '-i',
-        'image',
+        'pipe:0',
         '-i',
         'voice.mp3',
         ...musicInput,
         '-filter_complex',
-        `[0:v]${camera}[v]${audioGraph}`,
+        `[0:v]${look}[v]${audioGraph}`,
         '-map',
         '[v]',
         '-map',
@@ -110,8 +121,23 @@ export class VideoRenderer {
         '+faststart',
         'out.mp4',
       ];
+      const image = await loadImage(input.image);
+      const canvas = createCanvas(width, height);
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      // "high" is three times slower and looks the same: the image is scaled up, not down.
+      ctx.imageSmoothingQuality = 'medium';
+      const drawFrames = async (write: Write) => {
+        for (let frame = 0; frame < frames; frame++) {
+          const at = cameraAt(frame / Math.max(1, frames - 1), image, VIDEO_SIZE);
+          ctx.drawImage(image, at.x, at.y, at.width, at.height);
+          await write(canvas.data());
+          // Each frame is a few ms of synchronous drawing: let the worker's other jobs breathe.
+          await nextTick();
+        }
+      };
       const started = Date.now();
-      await this.ffmpeg(args, dir);
+      await this.ffmpeg(args, dir, drawFrames);
       this.logger.log(`Video rendered: ${durationSec}s in ${Date.now() - started} ms`);
       return { mp4: await readFile(join(dir, 'out.mp4')), durationSec };
     } finally {
@@ -119,9 +145,17 @@ export class VideoRenderer {
     }
   }
 
-  private ffmpeg(args: string[], cwd: string): Promise<void> {
+  /** Runs ffmpeg; `feed` writes its stdin (the frames), with backpressure. */
+  private ffmpeg(
+    args: string[],
+    cwd: string,
+    feed: (write: Write) => Promise<void>,
+  ): Promise<void> {
     return new Promise((ok, fail) => {
-      const child = spawn(this.config.get('FFMPEG_PATH'), args, { cwd });
+      const child = spawn(this.config.get('FFMPEG_PATH'), args, {
+        cwd,
+        stdio: ['pipe', 'ignore', 'pipe'],
+      });
       let stderr = '';
       child.stderr.on(
         'data',
@@ -129,15 +163,35 @@ export class VideoRenderer {
       );
       // A stuck render must not hold the worker forever.
       const timer = setTimeout(() => child.kill('SIGKILL'), 5 * 60_000);
+      const exited = once(child, 'close');
+      // EPIPE when ffmpeg stops early: its exit code and stderr say why.
+      child.stdin.on('error', () => undefined);
+      const write: Write = async (chunk) => {
+        if (child.exitCode !== null || child.stdin.destroyed) throw new Error('ffmpeg stopped');
+        if (!child.stdin.write(chunk)) await Promise.race([once(child.stdin, 'drain'), exited]);
+      };
+      // A drawing failure must fail the render, not leave ffmpeg a short video to finish.
+      let feedError: Error | null = null;
+      feed(write).then(
+        () => child.stdin.end(),
+        (error: Error) => {
+          feedError = error;
+          child.kill('SIGKILL');
+        },
+      );
       child.on('error', (error) => {
         clearTimeout(timer);
         fail(error);
       });
       child.on('close', (code) => {
         clearTimeout(timer);
-        if (code === 0) ok();
-        else
-          fail(new Error(`ffmpeg exited with ${code}: ${stderr.trim().split('\n').pop() ?? ''}`));
+        const ffmpegError = () =>
+          new Error(`ffmpeg exited with ${code}: ${stderr.trim().split('\n').pop() ?? ''}`);
+        // ffmpeg's own failure says more than the "ffmpeg stopped" the frames then ran into.
+        if (code !== 0 && code !== null) fail(ffmpegError());
+        else if (feedError) fail(feedError);
+        else if (code === 0) ok();
+        else fail(ffmpegError());
       });
     });
   }

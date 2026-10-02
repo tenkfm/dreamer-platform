@@ -10,11 +10,15 @@ the middle - made on the server, ready to watch and share.
    (`tts`) at once - both need its text, so neither starts before it.
 2. Each, when ready, queues `dream-video/render` (`DreamVideoService.request`). The render runs
    once both are there; the first of the two finds the other missing and ends.
-3. `VideoRenderer` burns it with ffmpeg: the image scaled to 2160x3840 and moved with
-   `zoompan` (a 14% zoom in with a gentle drift - smooth because it works on the 2x source), a
-   soft vignette, the voice-over (MP3 -> AAC) and the captions as an ASS script (`captions.ts`)
-   through libass. 1080x1920, 30 fps, H.264 `veryfast` CRF 22, `+faststart` for inline playback
-   on iOS, the length of the voice-over plus 0.8 s.
+3. `VideoRenderer` makes it in two parts. Skia (`@napi-rs/canvas`) draws every frame of the
+   camera move (`camera.ts`): a zoom from 1.04 to 1.16 with a gentle sway and rise, eased in and
+   out, in fractional pixels with smoothing - ffmpeg's `zoompan` rounds to whole pixels, so its
+   slow moves stepped and juddered (about one frame in four stood still, then jumped). The raw
+   frames are piped to ffmpeg, which adds a soft vignette, burns the captions (an ASS script,
+   `captions.ts`, through libass), mixes the voice-over and the music, and encodes: 1080x1920,
+   30 fps, H.264 `veryfast` CRF 22, AAC, `+faststart` for inline playback on iOS, the length of
+   the voice-over plus 0.8 s. The drawing yields to the event loop after every frame, so the
+   worker's other jobs keep running.
 4. Captions: one word at a time in the middle, from the voice-over's word timings (ElevenLabs
    alignment), held until the next word starts, eased in. The logo's Cormorant Garamond
    SemiBold Italic (`assets/fonts/*.ttf`, converted from the WOFF2 - OFL), white with a soft
@@ -62,4 +66,4 @@ No model call - ffmpeg only. One render at a time per worker (`QUEUE_CONCURRENCY
 to change it); a 30-second video takes about 10 s on a laptop, a few times that on a small
 Railway CPU. `VIDEO_TEMPLATE_VERSION` re-renders every video when the look changes: a dream whose
 video is missing while its image and voice-over are ready queues a render when it is opened (one
-job per video hash, however often the app asks). v2 (October 2026) added the music.
+job per video hash, however often the app asks). v2 (October 2026) added the music, v3 the Skia camera.
