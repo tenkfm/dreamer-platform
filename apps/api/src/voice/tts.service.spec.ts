@@ -77,7 +77,7 @@ describe('TtsService', () => {
     expect(voiced.durationSec).toBeCloseTo(5, 0);
     expect(voiced.wordTimings.map((w) => w.word)).toEqual(TEXT.split(' '));
     expect(records[0]).toMatchObject({ kind: 'tts', provider: 'elevenlabs', success: true });
-    expect(tts.voiceOf(voiceOrDefault(null))).toBe('fbIG6gEosVIM95R5qOna');
+    expect(tts.voiceOf(voiceOrDefault(null))).toBe('G4Wh6MqJNTzYtuAeMqv5');
   });
 
   it('a failed call is billed and thrown (the queue retries it)', async () => {

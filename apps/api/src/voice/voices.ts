@@ -2,9 +2,12 @@ import type { VoiceGender } from '@dreamer/shared';
 
 /*
   The voices a user can pick (Settings -> Voice), chosen from the ElevenLabs
-  account's voices (October 2026): English, calm enough to read a dream.
-  Left out: villains and characters, the Russian and German voices, and the
-  old brand voice (Sarah, EXAVITQu4vr4xnSDxMaL), found unpleasant. The app
+  account's voices (October 2026): English voices calm enough to read a
+  dream, then character voices for a dream told as a story. Default: Eve.
+  Left out: the Russian and German voices, the old brand voice (Sarah,
+  EXAVITQu4vr4xnSDxMaL) and Clint (W. Clint Oxley), both found unpleasant -
+  a profile that picked Clint reads in the default now; dreams voiced by him
+  keep his voice. The app
   sees our ids only; a provider voice can be swapped under the same id.
   Adding a voice: it must be in the account's "My Voices" (library voices
   are added there first); the worker makes its preview on the next start.
@@ -19,16 +22,16 @@ export interface CatalogVoice {
   description: string;
 }
 
-export const DEFAULT_VOICE = 'clint';
+export const DEFAULT_VOICE = 'eve';
 
 export const VOICES: readonly CatalogVoice[] = [
   {
-    id: 'clint',
-    elevenLabsId: 'fbIG6gEosVIM95R5qOna',
-    name: 'Clint',
-    gender: 'male',
+    id: 'eve',
+    elevenLabsId: 'G4Wh6MqJNTzYtuAeMqv5',
+    name: 'Eve',
+    gender: 'female',
     accent: 'american',
-    description: 'Deep, intimate baritone',
+    description: 'Warm audiobook narrator',
   },
   {
     id: 'george',
@@ -95,14 +98,6 @@ export const VOICES: readonly CatalogVoice[] = [
     description: 'Natural and down-to-earth',
   },
   {
-    id: 'eve',
-    elevenLabsId: 'G4Wh6MqJNTzYtuAeMqv5',
-    name: 'Eve',
-    gender: 'female',
-    accent: 'american',
-    description: 'Warm audiobook narrator',
-  },
-  {
     id: 'lauren',
     elevenLabsId: 'v8DWAeuEGQSfwxqdH9t2',
     name: 'Lauren',
@@ -157,6 +152,95 @@ export const VOICES: readonly CatalogVoice[] = [
     gender: 'neutral',
     accent: 'american',
     description: 'Relaxed and gender-neutral',
+  },
+  // Characters: voices with a role to play, for dreams told as a story.
+  {
+    id: 'victor',
+    elevenLabsId: 'cPoqAvGWCPfCfyPMwe4z',
+    name: 'Victor',
+    gender: 'male',
+    accent: 'american',
+    description: 'Deep, ancient and ominous',
+  },
+  {
+    id: 'darth',
+    elevenLabsId: 'G3zrXA9moYrFCgwBAvxJ',
+    name: 'Darth',
+    gender: 'male',
+    accent: 'american',
+    description: 'Dark and commanding',
+  },
+  {
+    id: 'edward',
+    elevenLabsId: 'zYcjlYFOd3taleS0gkk3',
+    name: 'Edward',
+    gender: 'male',
+    accent: 'american',
+    description: 'Loud, confident and cocky',
+  },
+  {
+    id: 'callum',
+    elevenLabsId: 'N2lVS1w4EtoT3dr4eOWO',
+    name: 'Callum',
+    gender: 'male',
+    accent: 'american',
+    description: 'Husky trickster',
+  },
+  {
+    id: 'harry',
+    elevenLabsId: 'SOYHLrjzK2X1ezoPC6cr',
+    name: 'Harry',
+    gender: 'male',
+    accent: 'american',
+    description: 'Fierce warrior',
+  },
+  {
+    id: 'david',
+    elevenLabsId: '0hh7H4ZVAtaGpm1VZyEN',
+    name: 'David',
+    gender: 'male',
+    accent: 'southern',
+    description: 'Deep southern drawl',
+  },
+  {
+    id: 'terry',
+    elevenLabsId: 'wo6udizrrtpIxWGp2qJk',
+    name: 'Terry',
+    gender: 'male',
+    accent: 'british',
+    description: 'Husky northern character',
+  },
+  {
+    id: 'juliet',
+    elevenLabsId: 'Zcmn5ok6KSaf2Tikziif',
+    name: 'Juliet',
+    gender: 'female',
+    accent: 'american',
+    description: 'Cold and menacing',
+  },
+  {
+    id: 'cruella',
+    elevenLabsId: 'WMKg7TxPpPWCryaXE42r',
+    name: 'Cruella',
+    gender: 'female',
+    accent: 'british',
+    description: 'Haughty and dangerously charming',
+  },
+  {
+    id: 'blondie',
+    elevenLabsId: 'si0svtk05vPEuvwAW93c',
+    name: 'Blondie',
+    gender: 'female',
+    accent: 'british',
+    description: 'Intense and dramatic',
+  },
+  {
+    id: 'sarah',
+    elevenLabsId: 'emSmWzY0c0xtx5IFMCVv',
+    name: 'Sarah',
+    gender: 'neutral',
+    accent: 'american',
+    description: 'Young, fun and open-minded',
   },
 ];
 

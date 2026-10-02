@@ -91,7 +91,7 @@ export const examples = {
     reminder: { enabled: true, time: '07:30' },
     timezone: 'America/New_York',
     nightMode: true,
-    voice: 'clint',
+    voice: 'eve',
     createdAt: '2026-09-20T07:00:00.000Z',
   } satisfies Profile,
 
@@ -242,7 +242,7 @@ export const examples = {
       reminder: { enabled: true, time: '07:30' },
       timezone: 'Europe/Warsaw',
       nightMode: true,
-      voice: 'clint',
+      voice: 'eve',
       createdAt: '2026-09-01T08:00:00.000Z',
     },
     subscription: {
@@ -292,25 +292,25 @@ export const examples = {
   voices: {
     items: [
       {
-        id: 'clint',
-        name: 'Clint',
-        gender: 'male',
-        accent: 'american',
-        description: 'Deep, intimate baritone',
-        previewUrl: `${MEDIA}/voices/previews/clint-3f2a9c1b7d4e.mp3`,
-        isDefault: true,
-      },
-      {
         id: 'eve',
         name: 'Eve',
         gender: 'female',
         accent: 'american',
         description: 'Warm audiobook narrator',
         previewUrl: `${MEDIA}/voices/previews/eve-8b1c0d2e4f6a.mp3`,
+        isDefault: true,
+      },
+      {
+        id: 'george',
+        name: 'George',
+        gender: 'male',
+        accent: 'british',
+        description: 'Warm storyteller',
+        previewUrl: `${MEDIA}/voices/previews/george-3f2a9c1b7d4e.mp3`,
         isDefault: false,
       },
     ],
-    defaultVoiceId: 'clint',
+    defaultVoiceId: 'eve',
   } satisfies VoiceList,
 
   homeCards: {

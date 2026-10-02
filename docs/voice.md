@@ -31,11 +31,14 @@ A failed synthesis is retried by the queue (3 attempts); after the last one the 
 
 Settings -> Voice: the user picks the voice their dreams are read in.
 
-- **Catalog** (`src/voice/voices.ts`): 17 English voices of the ElevenLabs account, calm enough
-  to read a dream - 9 male, 7 female, 1 neutral; our ids ("clint", "eve"), the ElevenLabs id
-  stays on the server. Default **Clint** (W. Clint Oxley, `fbIG6gEosVIM95R5qOna`). Left out:
-  villains and characters, the Russian and German voices, and the old brand voice Sarah
-  (`EXAVITQu4vr4xnSDxMaL`). A new voice must be in the account's "My Voices" first.
+- **Catalog** (`src/voice/voices.ts`): 27 English voices of the ElevenLabs account - calm
+  voices to read a dream first, then character voices (villains, a cowboy, a warrior...) for a
+  dream told as a story; our ids ("eve", "george"), the ElevenLabs id stays on the server.
+  Default **Eve** (`G4Wh6MqJNTzYtuAeMqv5`, a warm audiobook narrator). Left out: the Russian
+  and German voices, the old brand voice Sarah (`EXAVITQu4vr4xnSDxMaL`) and Clint (W. Clint
+  Oxley, `fbIG6gEosVIM95R5qOna`, the first default, taken out in October 2026). A profile that
+  picked a voice later taken out reads in the default; dreams already voiced keep their voice.
+  A new voice must be in the account's "My Voices" first.
 - **`GET /v1/voices`** -> `{ items: [{ id, name, gender, accent, description, previewUrl,
 isDefault }], defaultVoiceId }`. The app filters by `gender` (male / female / neutral) and
   plays `previewUrl`. **`PATCH /v1/me { voice }`** saves the pick (an unknown id is 400
@@ -46,7 +49,7 @@ isDefault }], defaultVoiceId }`. The app filters by `gender` (male / female / ne
 - **Previews**: the worker, when it starts, voices `PREVIEW_TEXT` (two lines about a dream) in
   each voice that has none, with the current model, and stores it at
   `voices/previews/<id>-<hash>.mp3` - the hash covers the voice, model and text, so changing any
-  of them makes new previews and deletes the old ones. 17 short syntheses once, billed as `tts`
+  of them makes new previews and deletes the old ones. one short synthesis per voice, once, billed as `tts`
   without a user. Until a preview exists its `previewUrl` is null (the API sees new ones within
   5 minutes).
 

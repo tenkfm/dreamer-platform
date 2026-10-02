@@ -248,7 +248,7 @@ The server starts in `log` mode (verified, logged, not enforced); `enforce` answ
 Settings -> Voice: `GET /v1/voices` -> `{ items, defaultVoiceId }`, each voice `{ id, name, gender
 (male | female | neutral), accent, description, previewUrl, isDefault }`. Filter by `gender` on
 the device; play `previewUrl` (MP3, null until the server made it). Save with
-`PATCH /v1/me { voice: "eve" }`; `GET /v1/me` -> `voice` (the default "clint" until a pick).
+`PATCH /v1/me { voice: "eve" }`; `GET /v1/me` -> `voice` (the default "eve" until a pick).
 New dreams are voiced - and their videos made - in the picked voice; a dream already voiced
 keeps its voice. Details: [voice.md](voice.md).
 

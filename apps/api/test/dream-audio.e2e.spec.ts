@@ -143,35 +143,35 @@ describe('dream audio', () => {
   it('new dreams are read in the voice the user picked; a voiced dream keeps its voice', async () => {
     const { auth, dreamId } = await interpretedDream();
     await runTts();
-    // The default voice (Clint) until the user picks one.
-    expect(eleven.synthesize).toHaveBeenLastCalledWith(expect.any(String), 'fbIG6gEosVIM95R5qOna');
+    // The default voice (Eve) until the user picks one.
+    expect(eleven.synthesize).toHaveBeenLastCalledWith(expect.any(String), 'G4Wh6MqJNTzYtuAeMqv5');
 
     const me = await request(app.getHttpServer())
       .patch('/v1/me')
       .set(auth)
-      .send({ voice: 'eve' })
+      .send({ voice: 'george' })
       .expect(200);
-    expect(me.body.voice).toBe('eve');
+    expect(me.body.voice).toBe('george');
 
-    // The dream told before keeps Clint: asking for it again voices nothing.
+    // The dream told before keeps Eve: asking for it again voices nothing.
     expect((await audio(auth, dreamId, 'psychology', 'post').expect(200)).body.status).toBe(
       'ready',
     );
     await runTts();
     expect(eleven.calls).toBe(1);
 
-    // A new dream is read by Eve.
+    // A new dream is read by George.
     const { body } = await request(app.getHttpServer())
       .post('/v1/dreams')
       .set(auth)
-      .send({ clientId: 'client-voice-eve', text: 'A cat was reading a letter by the sea.' })
+      .send({ clientId: 'client-voice-george', text: 'A cat was reading a letter by the sea.' })
       .expect(201);
     await app.get(InterpretationService).run(body.id, true);
     await runTts();
-    expect(eleven.synthesize).toHaveBeenLastCalledWith(expect.any(String), 'G4Wh6MqJNTzYtuAeMqv5');
+    expect(eleven.synthesize).toHaveBeenLastCalledWith(expect.any(String), 'JBFqnCBsd6RMkjVDRZzb');
     expect(
       await prisma.dreamAudio.findFirst({ where: { dreamId: body.id }, select: { voiceId: true } }),
-    ).toEqual({ voiceId: 'G4Wh6MqJNTzYtuAeMqv5' });
+    ).toEqual({ voiceId: 'JBFqnCBsd6RMkjVDRZzb' });
   });
 
   it('the request itself never waits for ElevenLabs - the worker voices it', async () => {

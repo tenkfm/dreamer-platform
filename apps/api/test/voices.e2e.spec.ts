@@ -46,12 +46,12 @@ describe('voices', () => {
   it('lists the voices, the default first; a preview appears once the worker made it', async () => {
     const { auth } = await signedInUser(app);
     const before = await request(app.getHttpServer()).get('/v1/voices').set(auth).expect(200);
-    expect(before.body.defaultVoiceId).toBe('clint');
+    expect(before.body.defaultVoiceId).toBe('eve');
     expect(before.body.items).toHaveLength(VOICES.length);
     expect(before.body.items[0]).toMatchObject({
-      id: 'clint',
-      name: 'Clint',
-      gender: 'male',
+      id: 'eve',
+      name: 'Eve',
+      gender: 'female',
       isDefault: true,
       previewUrl: null,
     });
@@ -60,23 +60,24 @@ describe('voices', () => {
     );
 
     expect(await app.get(VoicesService).makePreviews()).toBe(VOICES.length);
-    expect(eleven.synthesize).toHaveBeenCalledWith(PREVIEW_TEXT, 'fbIG6gEosVIM95R5qOna');
+    expect(eleven.synthesize).toHaveBeenCalledWith(PREVIEW_TEXT, 'G4Wh6MqJNTzYtuAeMqv5');
     const after = await request(app.getHttpServer()).get('/v1/voices').set(auth).expect(200);
-    expect(after.body.items[0].previewUrl).toMatch(/voices\/previews\/clint-[0-9a-f]{12}\.mp3/);
+    expect(after.body.items[0].previewUrl).toMatch(/voices\/previews\/eve-[0-9a-f]{12}\.mp3/);
 
     await request(app.getHttpServer()).get('/v1/voices').expect(401);
   });
 
   it('makes each preview once; a failed one is tried again next time, stale ones go', async () => {
     const voices = app.get(VoicesService);
-    eleven.fail.add('G4Wh6MqJNTzYtuAeMqv5'); // Eve
-    await storage.put('voices/previews/clint-000000000000.mp3', Buffer.from('old'), 'audio/mpeg');
-    await storage.put('voices/previews/sarah-111111111111.mp3', Buffer.from('gone'), 'audio/mpeg');
+    eleven.fail.add('JBFqnCBsd6RMkjVDRZzb'); // George
+    // An outdated preview of a voice still offered, and one of a voice taken out (Clint).
+    await storage.put('voices/previews/eve-000000000000.mp3', Buffer.from('old'), 'audio/mpeg');
+    await storage.put('voices/previews/clint-111111111111.mp3', Buffer.from('gone'), 'audio/mpeg');
     expect(await voices.makePreviews()).toBe(VOICES.length - 1);
     const keys = await storage.list('voices/previews/');
     expect(keys).toHaveLength(VOICES.length - 1);
     expect(
-      keys.some((k) => k.includes('000000000000') || k.startsWith('voices/previews/sarah')),
+      keys.some((k) => k.includes('000000000000') || k.startsWith('voices/previews/clint')),
     ).toBe(false);
 
     eleven.fail.clear();
@@ -86,19 +87,22 @@ describe('voices', () => {
   });
 
   it('the profile has the default voice until one is picked; an unknown voice is refused', async () => {
-    const { auth } = await signedInUser(app);
+    const { user, auth } = await signedInUser(app);
     const me = () => request(app.getHttpServer()).get('/v1/me').set(auth);
-    expect((await me().expect(200)).body.voice).toBe('clint');
+    expect((await me().expect(200)).body.voice).toBe('eve');
     await request(app.getHttpServer())
       .patch('/v1/me')
       .set(auth)
       .send({ voice: 'tessa' })
       .expect(200);
     expect((await me().expect(200)).body.voice).toBe('tessa');
+    // A voice taken out of the catalog (Clint) reads as the default.
+    await prisma.profile.update({ where: { userId: user.id }, data: { voice: 'clint' } });
+    expect((await me().expect(200)).body.voice).toBe('eve');
     const bad = await request(app.getHttpServer())
       .patch('/v1/me')
       .set(auth)
-      .send({ voice: 'sarah' })
+      .send({ voice: 'clint' })
       .expect(400);
     expect(bad.body.error.code).toBe('VALIDATION_FAILED');
   });

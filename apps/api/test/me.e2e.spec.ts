@@ -28,7 +28,7 @@ describe('/v1/me', () => {
       reminder: { enabled: true, time: '07:30' },
       timezone: 'UTC',
       nightMode: true,
-      voice: 'clint',
+      voice: 'eve',
       createdAt: user.createdAt.toISOString(),
     });
   });
