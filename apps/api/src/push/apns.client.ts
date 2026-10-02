@@ -1,4 +1,5 @@
 import { connect, constants, type ClientHttp2Session } from 'node:http2';
+import { Logger } from '@nestjs/common';
 import { importPKCS8, SignJWT } from 'jose';
 
 export type ApnsEnvironment = 'sandbox' | 'production';
@@ -37,6 +38,7 @@ const INVALID_REASONS = new Set(['BadDeviceToken', 'Unregistered', 'DeviceTokenN
  */
 export class HttpApnsSender implements ApnsSender {
   readonly mock = false;
+  private readonly logger = new Logger('ApnsSender');
   private sessions = new Map<ApnsEnvironment, ClientHttp2Session>();
   private jwt: { value: string; at: number } | null = null;
 
@@ -114,6 +116,11 @@ export class HttpApnsSender implements ApnsSender {
       return 'retry';
     }
     if (response.status === 200) return 'sent';
+    // Apple's reason, never the token: BadDeviceToken is most often a sandbox
+    // token registered as production (or back), DeviceTokenNotForTopic another bundle id.
+    this.logger.warn(
+      `APNs refused a ${message.environment} push: ${response.status} ${response.reason ?? 'no reason'}`,
+    );
     if (response.status === 410 || INVALID_REASONS.has(response.reason ?? ''))
       return 'invalid_token';
     return 'retry';
