@@ -11,6 +11,8 @@ export * from './auth';
 export * from './insights';
 export * from './calendar';
 export * from './insight-rules';
+export * from './home-card-rules';
+export * from './home-card-tips';
 export * from './library';
 export * from './library-content';
 export * from './subscription';

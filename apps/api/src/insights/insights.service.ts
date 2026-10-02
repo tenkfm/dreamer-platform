@@ -1,20 +1,28 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import {
   addDays,
   dateKeyIn,
+  homeCards,
   monthInsight,
   morningInsight,
   mondayOf,
   startOfDayIn,
   weekInsight,
+  type HomeCard,
+  type HomeCardPlan,
+  type HomeCards,
   type InsightDream,
   type MonthInsight,
   type MorningInsight,
   type WeekInsight,
 } from '@dreamer/shared';
 import { AppException } from '../common/errors/app-exception';
+import { AppConfigService } from '../config/app-config.service';
+import { StoredContentSchema } from '../dreams/dream.mapper';
+import { IMAGE_WIDTHS } from '../images/image-style';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
+import { OBJECT_STORAGE, storageKeys, type ObjectStorage } from '../storage/object-storage';
 import { ProfileService } from '../users/profile.service';
 
 /** A safety net only: every change of the journal drops the cache at once. */
@@ -32,6 +40,8 @@ export class InsightsService {
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
     private readonly profiles: ProfileService,
+    private readonly config: AppConfigService,
+    @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
   ) {}
 
   /** The journal changed: every cached insight of the user is out of date. */
@@ -104,5 +114,95 @@ export class InsightsService {
       const dreams = await this.dreams(userId, startOfDayIn(first, tz), startOfDayIn(next, tz));
       return monthInsight(dreams, target, now, tz);
     });
+  }
+
+  /**
+   * Home's cards (rules in @dreamer/shared home-card-rules). Not cached: a
+   * handful of small queries, and the answer turns with the hour, not only
+   * with the journal. Image links are signed per request.
+   */
+  async cards(userId: string): Promise<HomeCards> {
+    const timeZone = await this.profiles.timeZone(userId);
+    const now = new Date();
+    const today = dateKeyIn(now, timeZone);
+    const [week, last, library] = await Promise.all([
+      this.thisWeek(userId, timeZone, now),
+      this.prisma.dream.findFirst({
+        where: {
+          userId,
+          status: 'ready',
+          createdAt: { lt: startOfDayIn(today, timeZone) },
+          // A crisis dream is never brought back up on Home.
+          interpretation: { is: { safetyFlag: false } },
+        },
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          title: true,
+          createdAt: true,
+          interpretation: { select: { content: true } },
+          symbols: { orderBy: { position: 'asc' }, select: { keyword: true } },
+          images: {
+            where: { status: 'ready', r2Key: { not: null } },
+            orderBy: { version: 'desc' },
+            take: 1,
+            select: { r2Key: true },
+          },
+        },
+      }),
+      this.prisma.librarySymbol.findMany({
+        where: { published: true },
+        select: { slug: true, title: true, synonyms: true, description: true, imageKey: true },
+      }),
+    ]);
+
+    const stored = last?.interpretation
+      ? StoredContentSchema.safeParse(last.interpretation.content)
+      : null;
+    const plans = homeCards({
+      now,
+      timeZone,
+      week,
+      lastDream: last && {
+        id: last.id,
+        title: last.title,
+        createdAt: last.createdAt,
+        forYou: stored?.success ? stored.data.forYou : null,
+        symbols: last.symbols.map((s) => s.keyword),
+        hasImage: last.images.length > 0,
+      },
+      library: library.map((s) => ({ ...s, hasImage: s.imageKey !== null })),
+    });
+
+    const imageKeys = new Map<string, string>();
+    for (const s of library) if (s.imageKey) imageKeys.set(`library:${s.slug}`, s.imageKey);
+    const dreamImage = last?.images[0]?.r2Key;
+    if (last && dreamImage)
+      imageKeys.set(`dream:${last.id}`, storageKeys.imageVariant(dreamImage, IMAGE_WIDTHS.preview));
+
+    return { cards: await Promise.all(plans.map((plan) => this.toCard(plan, imageKeys))) };
+  }
+
+  private async toCard(plan: HomeCardPlan, imageKeys: Map<string, string>): Promise<HomeCard> {
+    const image = plan.image;
+    const key = image
+      ? imageKeys.get('library' in image ? `library:${image.library}` : `dream:${image.dream}`)
+      : undefined;
+    const action = plan.action;
+    return {
+      id: plan.id,
+      kind: plan.kind,
+      overline: plan.overline,
+      title: plan.title,
+      text: plan.text,
+      imageUrl: key ? await this.storage.url(key) : null,
+      action: action && {
+        label: action.label,
+        target: action.target,
+        dreamId: action.dreamId,
+        slug: action.slug,
+        url: action.path ? new URL(action.path, this.config.get('WEB_SITE_URL')).toString() : null,
+      },
+    };
   }
 }

@@ -64,3 +64,8 @@ export function daysInMonth(month: string): number {
   const [y, m] = month.split('-').map(Number) as [number, number];
   return new Date(Date.UTC(y, m, 0)).getUTCDate();
 }
+
+/** The hour (0-23) of `date` on the zone's clock. */
+export function hourIn(date: Date, timeZone: string): number {
+  return parts(date, timeZone).hour;
+}

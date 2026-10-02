@@ -141,4 +141,90 @@ describe('insights', () => {
     await request(app.getHttpServer()).delete(`/v1/dreams/${body.id}`).set(auth).expect(204);
     expect((await get(auth, 'week').expect(200)).body.count).toBe(4);
   });
+
+  describe('Home cards', () => {
+    const lens = 'A lens reading of the dream. '.repeat(8).trim();
+
+    async function yesterday(userId: string, safetyFlag = false) {
+      const row = await dream(userId, '2026-09-23T06:00:00Z', ['serpent', 'lake']);
+      await prisma.dream.update({
+        where: { id: row.id },
+        data: {
+          title: 'The house with endless stairs',
+          interpretation: {
+            create: {
+              schemaVersion: 1,
+              promptVersion: 'v1',
+              provider: 'mock',
+              model: 'mock',
+              safetyFlag,
+              content: {
+                lenses: { psychology: lens, spiritual: lens, dreamBook: lens },
+                forYou:
+                  'You keep climbing without arriving. What are you working toward right now?',
+                imagePrompt: 'An endless staircase inside an old house',
+              },
+            },
+          },
+          images: {
+            create: {
+              status: 'ready',
+              provider: 'mock',
+              model: 'mock',
+              prompt: 'stairs',
+              r2Key: `users/${userId}/dreams/${row.id}/image-v1.webp`,
+            },
+          },
+        },
+      });
+      return row;
+    }
+
+    it('day two, in the morning: yesterday’s question, then "tell today’s dream"', async () => {
+      const { user, auth } = await signedInUser(app);
+      const row = await yesterday(user.id);
+      const { body } = await get(auth, 'cards').expect(200);
+      expect(body.cards).toHaveLength(2);
+      expect(body.cards[0]).toMatchObject({
+        id: `recap-${row.id}`,
+        kind: 'dream_recap',
+        overline: 'Yesterday’s dream',
+        title: 'The house with endless stairs',
+        text: 'What are you working toward right now?',
+        action: { target: 'dream', dreamId: row.id, slug: null, url: null },
+      });
+      expect(body.cards[0].imageUrl).toContain(`/dreams/${row.id}/image-v1-540.webp`);
+      expect(body.cards[1]).toMatchObject({ kind: 'record_prompt', action: { target: 'record' } });
+    });
+
+    it('a crisis dream is never brought back; a new user gets the cards of the day', async () => {
+      await prisma.librarySymbol.create({
+        data: {
+          slug: 'snakes',
+          title: 'Snakes',
+          meaning: 'Fear and renewal',
+          icon: 'sparkle',
+          synonyms: ['snake', 'serpent'],
+          description: 'Snakes shed their skin.',
+          question: 'What is changing?',
+          lenses: { psychology: 'p', spiritual: 's', dreamBook: 'd' },
+          related: [],
+          imageKey: 'library/snakes-abc.webp',
+        },
+      });
+      vi.setSystemTime(new Date('2026-09-24T18:00:00Z')); // the evening: no "tell today's dream"
+      const { user, auth } = await signedInUser(app);
+      await yesterday(user.id, true);
+      const { body } = await get(auth, 'cards').expect(200);
+      expect(body.cards.map((c: { kind: string }) => c.kind).sort()).toEqual([
+        'symbol_of_day',
+        'tip',
+      ]);
+      const symbol = body.cards.find((c: { kind: string }) => c.kind === 'symbol_of_day');
+      expect(symbol).toMatchObject({ title: 'Snakes', action: { slug: 'snakes' } });
+      expect(symbol.imageUrl).toContain('library/snakes-abc.webp');
+      const tip = body.cards.find((c: { kind: string }) => c.kind === 'tip');
+      expect(tip.action.url).toMatch(/^https:\/\/[^/]+\/[a-z-]+\/[a-z-]+$/);
+    });
+  });
 });

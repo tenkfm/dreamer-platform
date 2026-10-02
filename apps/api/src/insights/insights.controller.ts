@@ -1,6 +1,7 @@
 import { Controller, Get, Query, Res } from '@nestjs/common';
 import {
   MonthQuerySchema,
+  type HomeCards,
   type MonthInsight,
   type MonthQuery,
   type MorningInsight,
@@ -25,6 +26,12 @@ export class InsightsController {
   async morning(@CurrentUser() user: AuthUser, @Res() res: Response): Promise<void> {
     const insight: MorningInsight = await this.insights.morning(user.id);
     res.json(insight);
+  }
+
+  /** Home's cards: one or two, never none. */
+  @Get('cards')
+  cards(@CurrentUser() user: AuthUser): Promise<HomeCards> {
+    return this.insights.cards(user.id);
   }
 
   @Get('month')

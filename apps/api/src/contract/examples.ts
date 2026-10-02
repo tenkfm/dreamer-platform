@@ -11,6 +11,7 @@ import type {
   LibrarySymbolList,
   MonthInsight,
   MorningInsight,
+  HomeCards,
   Profile,
   RecordingUpload,
   ShareCard,
@@ -284,6 +285,41 @@ export const examples = {
     count: 3,
     text: 'Stairs appeared in 3 of your dreams this week.',
   } satisfies MorningInsight,
+
+  homeCards: {
+    cards: [
+      {
+        id: 'recap-0d4b8a3e-6f0e-4d8e-9a43-2b8f5a1c7e10',
+        kind: 'dream_recap',
+        overline: 'Yesterday’s dream',
+        title: 'The house with endless stairs',
+        text: 'What are you working toward right now?',
+        imageUrl: `${MEDIA}/users/7c1e/dreams/0d4b/image-v1-540.webp`,
+        action: {
+          label: 'Add a thought',
+          target: 'dream',
+          dreamId: '0d4b8a3e-6f0e-4d8e-9a43-2b8f5a1c7e10',
+          slug: null,
+          url: null,
+        },
+      },
+      {
+        id: 'tip-stay-still',
+        kind: 'tip',
+        overline: 'Dream tip',
+        title: 'Don’t move yet',
+        text: 'When you wake, keep your eyes closed and stay as you are. Ask: “What was I just dreaming?” The first minute is when most dreams are won or lost.',
+        imageUrl: null,
+        action: {
+          label: 'Read more',
+          target: 'article',
+          dreamId: null,
+          slug: null,
+          url: 'https://dreamerapp.io/sleep/how-to-remember-dreams',
+        },
+      },
+    ],
+  } satisfies HomeCards,
 
   month: {
     month: '2026-09',

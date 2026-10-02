@@ -178,6 +178,40 @@ public). Image variants: `url` (full), `previewUrl` (540), `thumbnailUrl` (270).
 - `GET /v1/insights/week`, `/morning` (JSON `null` when there is no pattern), `/month?month=YYYY-MM`
   - computed in the user's time zone: keep `PATCH /v1/me { timezone }` current (IANA name).
 
+## Home cards
+
+`GET /v1/insights/cards` -> `{ cards }`: one or two cards for the top of Home, never none, from
+the first day on. It replaces `/morning` on Home (that one stays for older builds). Ask again when
+Home appears: the answer follows the hour and the journal, nothing is cached.
+
+Every card carries all it shows - `overline`, `title` (may be `null`), `text`, `imageUrl` (may be
+`null`; a dream image is 9:16, a Library tile 16:9) - and an `action` with a button `label`:
+
+| `action.target`  | Opens                                        |
+| ---------------- | -------------------------------------------- |
+| `journal`        | the Journal (the pattern of the week)        |
+| `dream`          | the dream `dreamId` (its notes)              |
+| `library_symbol` | the Library symbol `slug`                    |
+| `record`         | telling a new dream                          |
+| `article`        | `url` on dreamerapp.io, in an in-app browser |
+
+`kind` is for analytics and styling only: `pattern`, `dream_recap`, `dream_symbol`,
+`record_prompt`, `symbol_of_day`, `tip`. Both `kind` and `target` are plain strings on purpose:
+render an unknown `kind` like any other card and hide the button of an unknown `target`, so a card
+added later never breaks an older build. `id` is stable for the day ("tip-stay-still").
+
+Which cards (rules in `packages/shared/src/api/home-card-rules.ts`):
+
+1. the user's own dreams, the first that applies: a symbol seen twice this week (`pattern`) ->
+   the "For you" question of a dream from the last three days (`dream_recap`) -> a symbol of the
+   last dream read in the Library (`dream_symbol`, last 30 days). Safety-flagged dreams are never
+   brought back.
+2. 04:00-12:00 local time while today's dream is not told: `record_prompt`; otherwise the card of
+   the day - `symbol_of_day` (Library, a new one daily) or `tip` (from the site's articles,
+   `home-card-tips.ts`), in turn.
+
+With nothing personal yet, the cards of the day fill both places.
+
 ## Recordings (server speech-to-text)
 
 Only when on-device recognition gave no text:
