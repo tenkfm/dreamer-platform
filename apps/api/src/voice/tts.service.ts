@@ -3,6 +3,7 @@ import type { WordTiming } from '@dreamer/shared';
 import { AiUsageService } from '../ai/ai-usage.service';
 import { AppConfigService } from '../config/app-config.service';
 import { ElevenLabsClient } from './elevenlabs.client';
+import type { CatalogVoice } from './voices';
 import {
   estimateWordTimings,
   evenAlignment,
@@ -43,9 +44,9 @@ export class TtsService {
     return this.mock ? 'mock-voice' : this.elevenLabs.model;
   }
 
-  /** The voice everything is read in - one brand voice (ELEVENLABS_VOICE_ID). */
-  get voice(): string {
-    return this.mock ? 'mock-voice' : this.config.get('ELEVENLABS_VOICE_ID');
+  /** The provider voice a catalog voice is read with ("mock-voice" for the local stand-in). */
+  voiceOf(voice: CatalogVoice): string {
+    return this.mock ? 'mock-voice' : voice.elevenLabsId;
   }
 
   /** A voice exists: ElevenLabs configured, or the local stand-in. */
@@ -53,15 +54,22 @@ export class TtsService {
     return this.config.get('TTS_ENABLED') && (this.elevenLabs.configured || this.mock);
   }
 
-  /** Voices `text`, billing the call (failed ones too) to the owner in `ai_usage`. */
-  async synthesize(text: string, owner: { userId: string; dreamId: string }): Promise<Voiced> {
+  /**
+   * Voices `text` in `voiceId` (from `voiceOf`), billing the call (failed ones
+   * too) to the owner in `ai_usage`.
+   */
+  async synthesize(
+    text: string,
+    owner: { userId: string; dreamId: string },
+    voiceId: string,
+  ): Promise<Voiced> {
     if (this.mock) {
       const seconds = Math.max(2, text.split(/\s+/).length / 2.6);
       return this.voiced(text, silentMp3(seconds), evenAlignment(text, seconds), 'mock');
     }
     const started = Date.now();
     try {
-      const { audio, alignment } = await this.elevenLabs.synthesize(text);
+      const { audio, alignment } = await this.elevenLabs.synthesize(text, voiceId);
       await this.bill(owner, started, true);
       return this.voiced(text, audio, alignment, 'elevenlabs');
     } catch (error) {

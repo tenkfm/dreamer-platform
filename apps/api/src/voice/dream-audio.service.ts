@@ -13,6 +13,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { QUEUE, jobId } from '../queue/queue.constants';
 import { QueueService } from '../queue/queue.service';
 import { OBJECT_STORAGE, storageKeys, type ObjectStorage } from '../storage/object-storage';
+import { ProfileService } from '../users/profile.service';
 import { TtsService, type Voiced } from './tts.service';
 
 export const TTS_LENS_JOB = 'lens';
@@ -24,7 +25,7 @@ const Timings = z.array(WordTimingSchema);
  * right after the interpretation (so "Listen" plays at once), the others on
  * request. A row per (dream, lens); its `textHash` covers the text, voice and
  * model, so the same text is never voiced twice and a changed one never plays
- * stale audio. HTTP only marks a row pending and queues it; the `tts` queue
+ * stale audio. A dream keeps the voice it was first voiced in (`voiceOf`). HTTP only marks a row pending and queues it; the `tts` queue
  * does the synthesis (ElevenLabs, a few seconds).
  */
 @Injectable()
@@ -39,7 +40,23 @@ export class DreamAudioService {
     private readonly analytics: AnalyticsService,
     @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
     private readonly videos: DreamVideoService,
+    private readonly profiles: ProfileService,
   ) {}
+
+  /**
+   * The provider voice a dream is read in: the one it was first voiced in, so
+   * its lenses (and its video) keep one voice after the user picks another;
+   * a dream not voiced yet takes the user's current voice.
+   */
+  private async voiceOf(dreamId: string, userId: string): Promise<string> {
+    const voiced = await this.prisma.dreamAudio.findFirst({
+      where: { dreamId, status: 'ready', provider: 'elevenlabs', voiceId: { not: null } },
+      orderBy: { createdAt: 'asc' },
+      select: { voiceId: true },
+    });
+    if (voiced?.voiceId && this.tts.model !== 'mock-voice') return voiced.voiceId;
+    return this.tts.voiceOf(await this.profiles.voice(userId));
+  }
 
   private async lensText(dreamId: string, lens: Lens) {
     const dream = await this.prisma.dream.findUnique({
@@ -54,10 +71,9 @@ export class DreamAudioService {
     if (dream.interpretation.safetyFlag)
       throw new AppException('CONFLICT', 'This dream has no voice-over');
     const text = StoredContentSchema.parse(dream.interpretation.content).lenses[lens];
-    const hash = createHash('sha256')
-      .update(`${this.tts.voice}|${this.tts.model}|${text}`)
-      .digest('hex');
-    return { userId: dream.userId, text, hash };
+    const voice = await this.voiceOf(dreamId, dream.userId);
+    const hash = createHash('sha256').update(`${voice}|${this.tts.model}|${text}`).digest('hex');
+    return { userId: dream.userId, text, hash, voice };
   }
 
   async row(dreamId: string, lens: Lens): Promise<AudioRow | null> {
@@ -72,11 +88,16 @@ export class DreamAudioService {
     return row.textHash === hash ? row : null;
   }
 
-  private async markPending(dreamId: string, lens: Lens, hash: string): Promise<AudioRow> {
+  private async markPending(
+    dreamId: string,
+    lens: Lens,
+    hash: string,
+    voice: string,
+  ): Promise<AudioRow> {
     const pending = {
       status: 'pending' as const,
       provider: this.tts.model === 'mock-voice' ? 'mock' : 'elevenlabs',
-      voiceId: this.tts.voice,
+      voiceId: voice,
       textHash: hash,
       providerTaskId: null,
       error: null,
@@ -97,8 +118,8 @@ export class DreamAudioService {
   async request(dreamId: string, lens: Lens): Promise<AudioRow> {
     const cached = await this.cached(dreamId, lens);
     if (cached) return cached;
-    const { hash } = await this.lensText(dreamId, lens);
-    const row = await this.markPending(dreamId, lens, hash);
+    const { hash, voice } = await this.lensText(dreamId, lens);
+    const row = await this.markPending(dreamId, lens, hash, voice);
     await this.queue.add<FollowUpJobs['tts']>(
       QUEUE.TTS,
       TTS_LENS_JOB,
@@ -115,15 +136,19 @@ export class DreamAudioService {
    * the app reads the lens with the system voice.
    */
   async prepare(dreamId: string, lens: Lens, finalAttempt = true): Promise<AudioRow> {
-    const { userId, text, hash } = await this.lensText(dreamId, lens);
+    const { userId, text, hash, voice } = await this.lensText(dreamId, lens);
     const existing = await this.row(dreamId, lens);
     if (existing?.status === 'ready' && existing.textHash === hash) return existing;
     const row =
       existing?.status === 'pending' && existing.textHash === hash
         ? existing
-        : await this.markPending(dreamId, lens, hash);
+        : await this.markPending(dreamId, lens, hash, voice);
     try {
-      return await this.store(row, userId, await this.tts.synthesize(text, { userId, dreamId }));
+      return await this.store(
+        row,
+        userId,
+        await this.tts.synthesize(text, { userId, dreamId }, voice),
+      );
     } catch (error) {
       this.logger.warn(`Voice-over failed: ${(error as Error).message}`);
       if (finalAttempt) await this.fail(row, userId, 'synthesis_failed');

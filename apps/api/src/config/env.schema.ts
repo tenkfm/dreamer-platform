@@ -169,14 +169,14 @@ export const envSchema = z
         }
       }),
     ELEVENLABS_API_KEY: optional,
-    ELEVENLABS_VOICE_ID: optional,
     /** Kill switch for voice-overs (cost, an outage): false -> TTS_UNAVAILABLE, the app reads with the system voice. */
     TTS_ENABLED: z
       .enum(['true', 'false'])
       .default('true')
       .transform((value) => value === 'true'),
     ELEVENLABS_BASE_URL: z.string().default('https://api.elevenlabs.io/v1'),
-    ELEVENLABS_MODEL: z.string().default('eleven_multilingual_v2'),
+    /** The voices are in src/voice/voices.ts (the user picks one). */
+    ELEVENLABS_MODEL: z.string().default('eleven_v4'),
     STT_MODEL: optional,
 
     /** API v2 secret key, "Customer information: Read & Write" is enough. */

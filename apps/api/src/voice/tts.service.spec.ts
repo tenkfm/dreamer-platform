@@ -6,6 +6,7 @@ import type { AppConfigService } from '../config/app-config.service';
 import { ElevenLabsClient } from './elevenlabs.client';
 import { evenAlignment, silentMp3 } from './timings';
 import { TtsService } from './tts.service';
+import { voiceOrDefault } from './voices';
 
 const TEXT = 'Flying without fear usually comes when you feel a new sense of freedom.';
 
@@ -49,9 +50,8 @@ describe('TtsService', () => {
     const values: Record<string, unknown> = {
       TTS_ENABLED: true,
       ELEVENLABS_BASE_URL: base,
-      ELEVENLABS_MODEL: 'eleven_multilingual_v2',
+      ELEVENLABS_MODEL: 'eleven_v4',
       ELEVENLABS_API_KEY: 'el-key',
-      ELEVENLABS_VOICE_ID: 'voice-123',
       ...env,
     };
     const config = {
@@ -65,32 +65,34 @@ describe('TtsService', () => {
     return { tts: new TtsService(new ElevenLabsClient(config), usage, config), records };
   }
 
-  it('voices through ElevenLabs directly: brand voice and model, billed as tts', async () => {
+  it('voices through ElevenLabs directly: the given voice and the model, billed as tts', async () => {
     const { tts, records } = service();
-    const voiced = await tts.synthesize(TEXT, { userId: 'u', dreamId: 'd' });
+    const voiced = await tts.synthesize(TEXT, { userId: 'u', dreamId: 'd' }, 'voice-123');
     expect(requests.at(-1)).toMatchObject({
       url: '/text-to-speech/voice-123/with-timestamps?output_format=mp3_44100_128',
       key: 'el-key',
-      body: { text: TEXT, model_id: 'eleven_multilingual_v2', voice_settings: { stability: 0.55 } },
+      body: { text: TEXT, model_id: 'eleven_v4', voice_settings: { stability: 0.55 } },
     });
     expect(voiced).toMatchObject({ provider: 'elevenlabs' });
     expect(voiced.durationSec).toBeCloseTo(5, 0);
     expect(voiced.wordTimings.map((w) => w.word)).toEqual(TEXT.split(' '));
     expect(records[0]).toMatchObject({ kind: 'tts', provider: 'elevenlabs', success: true });
-    expect(tts.voice).toBe('voice-123');
+    expect(tts.voiceOf(voiceOrDefault(null))).toBe('fbIG6gEosVIM95R5qOna');
   });
 
   it('a failed call is billed and thrown (the queue retries it)', async () => {
     const { tts, records } = service();
     failNext = true;
-    await expect(tts.synthesize(TEXT, { userId: 'u', dreamId: 'd' })).rejects.toThrow(/HTTP 500/);
+    await expect(tts.synthesize(TEXT, { userId: 'u', dreamId: 'd' }, 'voice-123')).rejects.toThrow(
+      /HTTP 500/,
+    );
     expect(records[0]).toMatchObject({ success: false });
   });
 
   it('without a key: a local stand-in in development, nothing in production', async () => {
     const dev = service({ ELEVENLABS_API_KEY: '' });
     expect(dev.tts.available).toBe(true);
-    const voiced = await dev.tts.synthesize(TEXT, { userId: 'u', dreamId: 'd' });
+    const voiced = await dev.tts.synthesize(TEXT, { userId: 'u', dreamId: 'd' }, 'voice-123');
     expect(voiced.provider).toBe('mock');
     expect(voiced.wordTimings).toHaveLength(TEXT.split(' ').length);
     expect(dev.records).toEqual([]);

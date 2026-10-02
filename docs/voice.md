@@ -13,8 +13,10 @@ synthesis is billed in `ai_usage`.
   `POST {ELEVENLABS_BASE_URL}/text-to-speech/{voice}/with-timestamps` (`ELEVENLABS_API_KEY`,
   `ELEVENLABS_MODEL`), synchronous (about 6 s for a lens), billed as `tts` / `elevenlabs`.
   Called only from the `tts` queue - an HTTP request marks the lens pending and returns.
-- **One brand voice**: `ELEVENLABS_VOICE_ID`, calm en-US, settings in `VOICE_SETTINGS`
-  (stability 0.55, similarity 0.75, speed 0.95).
+- **Model**: `eleven_v4` (October 2026; `ELEVENLABS_MODEL`), which also returns the character
+  alignment the captions need. Settings for every voice in `VOICE_SETTINGS` (stability 0.55,
+  similarity 0.75, speed 0.95).
+- **The user's voice**: see "Voices" below.
 - **Timings**: ElevenLabs' character alignment (`alignment` / `normalized_alignment`) is folded
   into per-word `{ word, startSec, endSec }` for the progress bar; without one the words are
   spread over the duration by length. Duration from the MP3 itself (CBR 128 kbps), else from the
@@ -23,15 +25,37 @@ synthesis is billed in `ai_usage`.
   running locally.
 
 A failed synthesis is retried by the queue (3 attempts); after the last one the row is
-`failed` and the app reads the lens with the system voice. Voice on staging: Sarah
-(`EXAVITQu4vr4xnSDxMaL`, calm en-US premade).
+`failed` and the app reads the lens with the system voice.
+
+## Voices
+
+Settings -> Voice: the user picks the voice their dreams are read in.
+
+- **Catalog** (`src/voice/voices.ts`): 17 English voices of the ElevenLabs account, calm enough
+  to read a dream - 9 male, 7 female, 1 neutral; our ids ("clint", "eve"), the ElevenLabs id
+  stays on the server. Default **Clint** (W. Clint Oxley, `fbIG6gEosVIM95R5qOna`). Left out:
+  villains and characters, the Russian and German voices, and the old brand voice Sarah
+  (`EXAVITQu4vr4xnSDxMaL`). A new voice must be in the account's "My Voices" first.
+- **`GET /v1/voices`** -> `{ items: [{ id, name, gender, accent, description, previewUrl,
+isDefault }], defaultVoiceId }`. The app filters by `gender` (male / female / neutral) and
+  plays `previewUrl`. **`PATCH /v1/me { voice }`** saves the pick (an unknown id is 400
+  `VALIDATION_FAILED`); `GET /v1/me` has `voice`, the default until one is picked.
+- **Which voice a voice-over uses**: a dream keeps the voice it was first voiced in - its other
+  lenses and its video too; a dream not voiced yet takes the user's current voice. So a new pick
+  reads new dreams, and old ones are never voiced again (no cost, no changed videos).
+- **Previews**: the worker, when it starts, voices `PREVIEW_TEXT` (two lines about a dream) in
+  each voice that has none, with the current model, and stores it at
+  `voices/previews/<id>-<hash>.mp3` - the hash covers the voice, model and text, so changing any
+  of them makes new previews and deletes the old ones. 17 short syntheses once, billed as `tts`
+  without a user. Until a preview exists its `previewUrl` is null (the API sees new ones within
+  5 minutes).
 
 ## Queue, cache and endpoints (BE-15.2)
 
 - After a ready interpretation (not safety-flagged) the worker queues `tts/lens` for the
   **main lens**: it is voiced while the user reads, so "Listen" plays at once.
-- `dream_audio` holds one row per (dream, lens). Its `textHash` covers the text, the voice and
-  the model: the same text is never voiced twice, and a changed one never plays stale audio.
+- `dream_audio` holds one row per (dream, lens) and the ElevenLabs `voiceId` it was read in. Its
+  `textHash` covers the text, the voice and the model: the same text is never voiced twice, and a changed one never plays stale audio.
   The MP3 goes to R2 as `users/<user>/dreams/<dream>/audio-<lens>-<hash>.mp3` (deleted with the
   dream and the account).
 - `GET /v1/dreams/:id/audio?lens=` - `{ lens, status, url, durationSec, wordTimings }`. The main

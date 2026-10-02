@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { AppConfigService } from '../config/app-config.service';
 import { isAlignment, type CharacterAlignment } from './timings';
 
-/** The brand voice's settings: calm, steady, a touch slower than conversation. */
+/** Settings for every voice: calm, steady, a touch slower than conversation. */
 export const VOICE_SETTINGS = { stability: 0.55, similarity_boost: 0.75, speed: 0.95 } as const;
 
 /**
@@ -19,11 +19,15 @@ export class ElevenLabsClient {
   }
 
   get configured(): boolean {
-    return !!this.config.get('ELEVENLABS_API_KEY') && !!this.config.get('ELEVENLABS_VOICE_ID');
+    return !!this.config.get('ELEVENLABS_API_KEY');
   }
 
-  async synthesize(text: string): Promise<{ audio: Buffer; alignment: CharacterAlignment | null }> {
-    const voice = encodeURIComponent(this.config.get('ELEVENLABS_VOICE_ID'));
+  /** `voiceId`: an ElevenLabs voice of the account (src/voice/voices.ts). */
+  async synthesize(
+    text: string,
+    voiceId: string,
+  ): Promise<{ audio: Buffer; alignment: CharacterAlignment | null }> {
+    const voice = encodeURIComponent(voiceId);
     const res = await fetch(
       `${this.config.get('ELEVENLABS_BASE_URL').replace(/\/$/, '')}/text-to-speech/${voice}/with-timestamps?output_format=mp3_44100_128`,
       {

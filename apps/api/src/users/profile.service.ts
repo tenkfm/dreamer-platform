@@ -3,6 +3,7 @@ import type { Profile as ProfileRow, User } from '@prisma/client';
 import type { Profile, UpdateProfile } from '@dreamer/shared';
 import { AppException } from '../common/errors/app-exception';
 import { PrismaService } from '../prisma/prisma.service';
+import { catalogVoice, voiceOrDefault, type CatalogVoice } from '../voice/voices';
 
 /** A real IANA zone - the shared schema only checks the shape. */
 export function isTimeZone(zone: string): boolean {
@@ -24,6 +25,7 @@ export function toProfile(user: User, profile: ProfileRow): Profile {
     reminder: { enabled: profile.reminderEnabled, time: profile.reminderTime },
     timezone: profile.timezone,
     nightMode: profile.nightMode,
+    voice: voiceOrDefault(profile.voice).id,
     createdAt: user.createdAt.toISOString(),
   };
 }
@@ -54,7 +56,13 @@ export class ProfileService {
         issues: [{ path: 'timezone', message: 'Unknown IANA time zone' }],
       });
     }
+    if (patch.voice !== undefined && !catalogVoice(patch.voice)) {
+      throw new AppException('VALIDATION_FAILED', 'Unknown voice', {
+        issues: [{ path: 'voice', message: 'Not an id from GET /v1/voices' }],
+      });
+    }
     const data = {
+      ...(patch.voice !== undefined ? { voice: patch.voice } : {}),
       ...(patch.name !== undefined ? { name: patch.name } : {}),
       ...(patch.goal !== undefined ? { goal: patch.goal } : {}),
       ...(patch.preferredLens !== undefined ? { preferredLens: patch.preferredLens } : {}),
@@ -78,6 +86,15 @@ export class ProfileService {
       select: { preferredLens: true },
     });
     return profile?.preferredLens ?? 'psychology';
+  }
+
+  /** The voice the user's new voice-overs are read in. */
+  async voice(userId: string): Promise<CatalogVoice> {
+    const profile = await this.prisma.profile.findUnique({
+      where: { userId },
+      select: { voice: true },
+    });
+    return voiceOrDefault(profile?.voice);
   }
 
   /** The user's IANA zone: journal weeks and daily limits follow their calendar. */

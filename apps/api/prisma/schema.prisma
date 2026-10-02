@@ -219,6 +219,8 @@ model Profile {
   timezone        String   @default("UTC")
   nightMode       Boolean  @default(true)
   locale          String   @default("en-US")
+  /// Voice of new voice-overs (src/voice/voices.ts id); null = the default voice.
+  voice           String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 

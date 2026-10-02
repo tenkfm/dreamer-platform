@@ -23,7 +23,7 @@ const prisma = testPrisma();
 function fakeElevenLabs() {
   const fake = {
     configured: true,
-    model: 'eleven_multilingual_v2',
+    model: 'eleven_v4',
     fail: false,
     calls: 0,
     synthesize: vi.fn(async (text: string) => {
@@ -138,6 +138,40 @@ describe('dream audio', () => {
     expect(eleven.calls).toBe(1);
     const dream = await request(app.getHttpServer()).get(`/v1/dreams/${dreamId}`).set(auth);
     expect(dream.body.audio.psychology).toMatchObject({ status: 'ready' });
+  });
+
+  it('new dreams are read in the voice the user picked; a voiced dream keeps its voice', async () => {
+    const { auth, dreamId } = await interpretedDream();
+    await runTts();
+    // The default voice (Clint) until the user picks one.
+    expect(eleven.synthesize).toHaveBeenLastCalledWith(expect.any(String), 'fbIG6gEosVIM95R5qOna');
+
+    const me = await request(app.getHttpServer())
+      .patch('/v1/me')
+      .set(auth)
+      .send({ voice: 'eve' })
+      .expect(200);
+    expect(me.body.voice).toBe('eve');
+
+    // The dream told before keeps Clint: asking for it again voices nothing.
+    expect((await audio(auth, dreamId, 'psychology', 'post').expect(200)).body.status).toBe(
+      'ready',
+    );
+    await runTts();
+    expect(eleven.calls).toBe(1);
+
+    // A new dream is read by Eve.
+    const { body } = await request(app.getHttpServer())
+      .post('/v1/dreams')
+      .set(auth)
+      .send({ clientId: 'client-voice-eve', text: 'A cat was reading a letter by the sea.' })
+      .expect(201);
+    await app.get(InterpretationService).run(body.id, true);
+    await runTts();
+    expect(eleven.synthesize).toHaveBeenLastCalledWith(expect.any(String), 'G4Wh6MqJNTzYtuAeMqv5');
+    expect(
+      await prisma.dreamAudio.findFirst({ where: { dreamId: body.id }, select: { voiceId: true } }),
+    ).toEqual({ voiceId: 'G4Wh6MqJNTzYtuAeMqv5' });
   });
 
   it('the request itself never waits for ElevenLabs - the worker voices it', async () => {

@@ -5,14 +5,14 @@ safety net, the delivery to the app and how the quality and the cost are checked
 
 ## At a glance
 
-| Role                     | Model (env)                                                                  | Chosen                               |
-| ------------------------ | ---------------------------------------------------------------------------- | ------------------------------------ |
-| Interpretation, primary  | `KIE_LLM_MODEL` on `KIE_LLM_BASE_URL`                                        | pending the eval with keys (BE-03.5) |
-| Interpretation, fallback | `GEMINI_FALLBACK_MODEL` on Google AI Studio                                  | pending                              |
-| Dream image              | `KIE_IMAGE_MODEL` (kie.ai task)                                              | `gpt-image-2-text-to-image`          |
-| Voice-over               | ElevenLabs directly - not kie.ai: `ELEVENLABS_MODEL` + `ELEVENLABS_VOICE_ID` | Sarah on staging                     |
-| Speech-to-text (server)  | `STT_MODEL` (kie.ai task)                                                    | pending (BE-05.5)                    |
-| Library drafts (offline) | the interpretation LLM, prompt `library-symbol`                              | -                                    |
+| Role                     | Model (env)                                                                        | Chosen                               |
+| ------------------------ | ---------------------------------------------------------------------------------- | ------------------------------------ |
+| Interpretation, primary  | `KIE_LLM_MODEL` on `KIE_LLM_BASE_URL`                                              | pending the eval with keys (BE-03.5) |
+| Interpretation, fallback | `GEMINI_FALLBACK_MODEL` on Google AI Studio                                        | pending                              |
+| Dream image              | `KIE_IMAGE_MODEL` (kie.ai task)                                                    | `gpt-image-2-text-to-image`          |
+| Voice-over               | ElevenLabs directly - not kie.ai: `ELEVENLABS_MODEL` (eleven_v4), the user's voice | 17 voices, Clint by default          |
+| Speech-to-text (server)  | `STT_MODEL` (kie.ai task)                                                          | pending (BE-05.5)                    |
+| Library drafts (offline) | the interpretation LLM, prompt `library-symbol`                                    | -                                    |
 
 Prompts (`apps/api/prompts/<name>/<version>.md`):
 

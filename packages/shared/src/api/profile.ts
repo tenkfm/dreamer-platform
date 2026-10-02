@@ -25,6 +25,8 @@ export const ProfileSchema = z.object({
   reminder: ReminderSchema,
   timezone: TimeZoneSchema,
   nightMode: z.boolean(),
+  /** The voice new voice-overs are read in (GET /v1/voices); the default until one is picked. */
+  voice: z.string(),
   createdAt: IsoDateTimeSchema,
 });
 export type Profile = z.infer<typeof ProfileSchema>;
@@ -38,6 +40,8 @@ export const UpdateProfileSchema = z
     reminder: ReminderSchema.partial(),
     timezone: TimeZoneSchema,
     nightMode: z.boolean(),
+    /** An id from GET /v1/voices; new voice-overs use it, voiced dreams keep theirs. */
+    voice: z.string().trim().min(1).max(40),
   })
   .partial()
   .refine((patch) => Object.keys(patch).length > 0, 'Nothing to update');

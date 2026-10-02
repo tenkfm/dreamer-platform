@@ -243,6 +243,15 @@ an App Attest assertion:
 The server starts in `log` mode (verified, logged, not enforced); `enforce` answers
 `403 ATTESTATION_REQUIRED` without a valid assertion - register a key again and retry.
 
+## Voice
+
+Settings -> Voice: `GET /v1/voices` -> `{ items, defaultVoiceId }`, each voice `{ id, name, gender
+(male | female | neutral), accent, description, previewUrl, isDefault }`. Filter by `gender` on
+the device; play `previewUrl` (MP3, null until the server made it). Save with
+`PATCH /v1/me { voice: "eve" }`; `GET /v1/me` -> `voice` (the default "clint" until a pick).
+New dreams are voiced - and their videos made - in the picked voice; a dream already voiced
+keeps its voice. Details: [voice.md](voice.md).
+
 ## Push
 
 `POST /v1/devices { token, environment: "sandbox" | "production" }` after every launch (the
