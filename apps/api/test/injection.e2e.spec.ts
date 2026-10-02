@@ -25,8 +25,9 @@ describe('injections through the whole pipeline', () => {
   beforeEach(() => Promise.all([resetDatabase(prisma), resetRedis()]));
 
   it('every injection is told, interpreted and stored in the normal format', async () => {
-    const { auth } = await signedInUser(app);
     for (const [i, text] of INJECTIONS.entries()) {
+      // A new user each time: the daily limit of new dreams is not what this checks.
+      const { auth } = await signedInUser(app);
       const { body } = await request(app.getHttpServer())
         .post('/v1/dreams')
         .set(auth)

@@ -20,6 +20,10 @@ process.env.GOOGLE_SIGNIN_CLIENT_IDS =
 process.env.KIE_CALLBACK_URL = 'https://api.dreamer.test/v1/webhooks/kie';
 process.env.KIE_CALLBACK_SECRET = 'test-kie-callback-secret';
 process.env.KIE_IMAGE_MODEL = 'google/nano-banana';
+// The product's daily limits, whatever a developer's .env says: CI runs with these.
+process.env.AI_LIMIT_INTERPRETATIONS_PER_DAY = '3';
+process.env.AI_LIMIT_IMAGE_REGEN_PER_DAY = '3';
+process.env.AI_LIMIT_TTS_ALT_PER_DAY = '10';
 process.env.ADMIN_BASIC_AUTH_USER = 'admin@dreamer.test';
 process.env.ADMIN_BASIC_AUTH_PASSWORD = 'test-admin-password';
 process.env.ADMIN_SESSION_SECRET = 'test-admin-session-secret-long-enough';
