@@ -37,6 +37,9 @@ function componentSchemas(): Record<string, JsonSchema> {
     'output',
     names.filter((n) => !REQUEST_SCHEMAS.has(n as keyof typeof SCHEMAS)),
   );
+  // A response may gain fields in a minor version (docs/api.md, Versioning): a
+  // client generated from this file must not refuse one it does not know yet.
+  for (const schema of Object.values(responses)) openForAdditions(schema);
   const all = { ...responses, ...requests };
   for (const schema of Object.values(all)) tidy(schema);
   return Object.fromEntries(
@@ -44,6 +47,23 @@ function componentSchemas(): Record<string, JsonSchema> {
       .sort()
       .map((k) => [k, all[k] as JsonSchema]),
   );
+}
+
+/**
+ * Drops `additionalProperties: false` (zod's default for an object's output)
+ * all the way down. With it, swift-openapi-generator rejects every response
+ * that carries a field added after the client was generated - a new optional
+ * field would break the shipped app.
+ */
+export function openForAdditions(schema: unknown): void {
+  if (Array.isArray(schema)) {
+    for (const item of schema) openForAdditions(item);
+    return;
+  }
+  if (!schema || typeof schema !== 'object') return;
+  const node = schema as Record<string, unknown>;
+  if (node.additionalProperties === false) delete node.additionalProperties;
+  for (const value of Object.values(node)) openForAdditions(value);
 }
 
 function inline(schema: z.ZodType, io: 'input' | 'output' = 'input'): JsonSchema {

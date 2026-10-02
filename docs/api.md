@@ -20,7 +20,9 @@ what the contract cannot say: how the pieces behave together.
   to 1 MB; audio never goes through the API (see Recordings).
 - **Versioning**: `info.version` of `openapi.yaml` is the contract version (semver). Additions
   (an endpoint, an optional field, a new error code) are a minor version and never break a
-  decoder that ignores unknown keys - decode leniently. A breaking change is never made to
+  decoder that ignores unknown keys - decode leniently. Since 1.4.0 the response schemas allow
+  extra properties (no `additionalProperties: false`), so a client generated with
+  swift-openapi-generator accepts a field added later; regenerate from 1.4.0 once. A breaking change is never made to
   `/v1`: it gets a new endpoint under `/v2`. Each contract version is a GitHub release
   (`contract-v<version>`) and a pull request into the iOS repo.
 - Enum values are the same strings as the iOS models (`psychology`, `dreamBook`, `anxiety`, ...).

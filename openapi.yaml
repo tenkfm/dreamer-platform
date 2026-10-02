@@ -2,7 +2,7 @@
 openapi: 3.1.0
 info:
   title: Dreamer API
-  version: 1.3.0
+  version: 1.4.0
   description: |-
     API of the Dreamer iOS app (phase 1, app2app). Generated from the zod schemas in packages/shared - do not edit by hand; run `pnpm contract`.
 
@@ -3630,10 +3630,8 @@ components:
           required:
             - code
             - message
-          additionalProperties: false
       required:
         - error
-      additionalProperties: false
     ApiErrorCode:
       type: string
       enum:
@@ -3688,7 +3686,6 @@ components:
       required:
         - challenge
         - expiresAt
-      additionalProperties: false
     AuthTokens:
       type: object
       properties:
@@ -3713,14 +3710,12 @@ components:
           required:
             - id
             - isNew
-          additionalProperties: false
       required:
         - accessToken
         - accessExpiresAt
         - refreshToken
         - refreshExpiresAt
         - user
-      additionalProperties: false
     CreateDream:
       type: object
       properties:
@@ -3802,7 +3797,6 @@ components:
             - signInMethods
             - paywallVariant
             - freeInterpretationsUsed
-          additionalProperties: false
         profile:
           $ref: "#/components/schemas/Profile"
         subscription:
@@ -3832,7 +3826,6 @@ components:
                 - store
                 - expiresAt
                 - willRenew
-              additionalProperties: false
             - type: "null"
         devices:
           type: array
@@ -3857,7 +3850,6 @@ components:
               - tokenEnding
               - registeredAt
               - lastSeenAt
-            additionalProperties: false
         dreams:
           type: array
           items:
@@ -3912,7 +3904,6 @@ components:
                               - psychology
                               - spiritual
                               - dreamBook
-                            additionalProperties: false
                           - type: object
                             propertyNames:
                               type: string
@@ -3938,7 +3929,6 @@ components:
                             - meaning
                             - icon
                             - keyword
-                          additionalProperties: false
                       safetyFlag:
                         type: boolean
                       createdAt:
@@ -3950,7 +3940,6 @@ components:
                       - symbols
                       - safetyFlag
                       - createdAt
-                    additionalProperties: false
                   - type: "null"
               images:
                 type: array
@@ -3971,7 +3960,6 @@ components:
                     - version
                     - url
                     - createdAt
-                  additionalProperties: false
               voiceOvers:
                 type: array
                 items:
@@ -3990,7 +3978,6 @@ components:
                     - lens
                     - url
                     - durationSec
-                  additionalProperties: false
             required:
               - id
               - createdAt
@@ -4004,7 +3991,6 @@ components:
               - interpretation
               - images
               - voiceOvers
-            additionalProperties: false
         aiUsage:
           type: array
           items:
@@ -4027,7 +4013,6 @@ components:
             required:
               - kind
               - calls
-            additionalProperties: false
       required:
         - format
         - exportedAt
@@ -4037,7 +4022,6 @@ components:
         - devices
         - dreams
         - aiUsage
-      additionalProperties: false
     DreamAudio:
       type: object
       properties:
@@ -4072,14 +4056,12 @@ components:
               - word
               - startSec
               - endSec
-            additionalProperties: false
       required:
         - lens
         - status
         - url
         - durationSec
         - wordTimings
-      additionalProperties: false
     DreamDetail:
       type: object
       properties:
@@ -4143,7 +4125,6 @@ components:
                     - psychology
                     - spiritual
                     - dreamBook
-                  additionalProperties: false
                 forYou:
                   type: string
                 symbols:
@@ -4164,7 +4145,6 @@ components:
                       - meaning
                       - icon
                       - keyword
-                    additionalProperties: false
                 safetyFlag:
                   type: boolean
               required:
@@ -4172,7 +4152,6 @@ components:
                 - forYou
                 - symbols
                 - safetyFlag
-              additionalProperties: false
             - type: "null"
         image:
           anyOf:
@@ -4219,7 +4198,6 @@ components:
                 - width
                 - height
                 - version
-              additionalProperties: false
             - type: "null"
         audio:
           type: object
@@ -4244,7 +4222,6 @@ components:
                     - status
                     - url
                     - durationSec
-                  additionalProperties: false
                 - type: "null"
             spiritual:
               anyOf:
@@ -4266,7 +4243,6 @@ components:
                     - status
                     - url
                     - durationSec
-                  additionalProperties: false
                 - type: "null"
             dreamBook:
               anyOf:
@@ -4288,13 +4264,11 @@ components:
                     - status
                     - url
                     - durationSec
-                  additionalProperties: false
                 - type: "null"
           required:
             - psychology
             - spiritual
             - dreamBook
-          additionalProperties: false
         video:
           anyOf:
             - type: object
@@ -4330,7 +4304,6 @@ components:
                 - lens
                 - width
                 - height
-              additionalProperties: false
             - type: "null"
         notes:
           type: string
@@ -4357,7 +4330,6 @@ components:
         - video
         - notes
         - updatedAt
-      additionalProperties: false
     DreamList:
       type: object
       properties:
@@ -4408,7 +4380,6 @@ components:
               - thumbnailUrl
               - symbols
               - snippet
-            additionalProperties: false
         nextCursor:
           anyOf:
             - type: string
@@ -4418,7 +4389,6 @@ components:
       required:
         - items
         - nextCursor
-      additionalProperties: false
     DreamStatus:
       type: string
       enum:
@@ -4451,7 +4421,6 @@ components:
         - analysisStep
         - title
         - errorCode
-      additionalProperties: false
     EmailSent:
       type: object
       properties:
@@ -4460,7 +4429,6 @@ components:
           const: true
       required:
         - sent
-      additionalProperties: false
     EmailSignInRequest:
       type: object
       properties:
@@ -4546,13 +4514,11 @@ components:
           required:
             - database
             - redis
-          additionalProperties: false
       required:
         - status
         - version
         - uptimeSec
         - services
-      additionalProperties: false
     KieCallback:
       type: object
       properties:
@@ -4580,7 +4546,6 @@ components:
           type: boolean
       required:
         - accepted
-      additionalProperties: false
     Lens:
       type: string
       enum:
@@ -4637,7 +4602,6 @@ components:
             - psychology
             - spiritual
             - dreamBook
-          additionalProperties: false
         related:
           type: array
           items:
@@ -4653,7 +4617,6 @@ components:
         - question
         - lenses
         - related
-      additionalProperties: false
     LibrarySymbolList:
       type: object
       properties:
@@ -4687,7 +4650,6 @@ components:
               - icon
               - imageUrl
               - categories
-            additionalProperties: false
         nextCursor:
           anyOf:
             - type: string
@@ -4697,7 +4659,6 @@ components:
       required:
         - items
         - nextCursor
-      additionalProperties: false
     LogoutRequest:
       type: object
       properties:
@@ -4745,7 +4706,6 @@ components:
             required:
               - emotion
               - share
-            additionalProperties: false
         recurringSymbols:
           type: array
           items:
@@ -4760,7 +4720,6 @@ components:
             required:
               - keyword
               - count
-            additionalProperties: false
       required:
         - month
         - monthName
@@ -4769,7 +4728,6 @@ components:
         - topSymbol
         - emotions
         - recurringSymbols
-      additionalProperties: false
     MorningInsight:
       anyOf:
         - type: object
@@ -4786,7 +4744,6 @@ components:
             - symbol
             - count
             - text
-          additionalProperties: false
         - type: "null"
     PlanId:
       type: string
@@ -4825,7 +4782,6 @@ components:
           required:
             - enabled
             - time
-          additionalProperties: false
         timezone:
           type: string
           minLength: 1
@@ -4846,7 +4802,6 @@ components:
         - timezone
         - nightMode
         - createdAt
-      additionalProperties: false
     RateLimitDetails:
       type: object
       properties:
@@ -4869,7 +4824,6 @@ components:
           format: date-time
       required:
         - retryAfterSec
-      additionalProperties: false
     RecordingUpload:
       type: object
       properties:
@@ -4886,7 +4840,6 @@ components:
         - recordingId
         - uploadUrl
         - expiresAt
-      additionalProperties: false
     RecordingUploadRequest:
       type: object
       properties:
@@ -5084,7 +5037,6 @@ components:
             - duplicate
       required:
         - outcome
-      additionalProperties: false
     ShareCard:
       type: object
       properties:
@@ -5101,7 +5053,6 @@ components:
         - url
         - width
         - height
-      additionalProperties: false
     Store:
       type: string
       enum:
@@ -5149,7 +5100,6 @@ components:
         - willRenew
         - freeInterpretationsLeft
         - paywallVariant
-      additionalProperties: false
     SubscriptionStatus:
       type: string
       enum:
@@ -5171,7 +5121,6 @@ components:
       required:
         - recordingId
         - text
-      additionalProperties: false
     UnregisterDevice:
       type: object
       properties:
@@ -5234,7 +5183,6 @@ components:
       required:
         - turnstileSiteKey
         - dailyLimit
-      additionalProperties: false
     WebEventRequest:
       type: object
       properties:
@@ -5328,7 +5276,6 @@ components:
             required:
               - name
               - meaning
-            additionalProperties: false
         safetyFlag:
           type: boolean
         remainingToday:
@@ -5343,7 +5290,6 @@ components:
         - symbols
         - safetyFlag
         - remainingToday
-      additionalProperties: false
     WebLead:
       type: object
       properties:
@@ -5352,7 +5298,6 @@ components:
           const: true
       required:
         - ok
-      additionalProperties: false
     WebLeadRequest:
       type: object
       properties:
@@ -5383,7 +5328,6 @@ components:
           format: uri
       required:
         - url
-      additionalProperties: false
     WebShareRequest:
       type: object
       properties:
@@ -5418,7 +5362,6 @@ components:
               - letter
               - caught
               - isToday
-            additionalProperties: false
         count:
           type: integer
           minimum: 0
@@ -5426,4 +5369,3 @@ components:
       required:
         - days
         - count
-      additionalProperties: false

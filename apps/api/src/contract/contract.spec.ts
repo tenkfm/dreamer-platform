@@ -45,6 +45,11 @@ describe('API contract', () => {
     }
   });
 
+  it('lets a response gain fields without breaking a generated client', () => {
+    const doc = JSON.stringify(buildOpenApi().components.schemas.DreamDetail);
+    expect(doc).not.toContain('"additionalProperties":false');
+  });
+
   it('marks request bodies as request schemas', () => {
     for (const endpoint of ENDPOINTS) {
       if (endpoint.body) expect(REQUEST_SCHEMAS.has(endpoint.body), endpoint.body).toBe(true);
