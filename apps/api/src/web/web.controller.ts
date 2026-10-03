@@ -29,7 +29,7 @@ import { OG_SIZE, shareCardOgHtml, sharePageHtml } from './web-share.page';
 const ShareId = new ZodValidationPipe(z.string().regex(/^[\w-]{6,32}$/));
 const CARD_TTL_SEC = 7 * 24 * 3600;
 
-const NOT_FOUND_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Dream not found | Dreamer</title></head><body style="font-family:system-ui,sans-serif;background:#eef4fb;color:#1e2a4a;text-align:center;padding:80px 22px"><h1 style="font-weight:500">This dream drifted away</h1><p>The link expired or was never shared.</p><p><a href="/dream-interpreter" style="color:#3f5e9c">Interpret your own dream</a></p></body></html>`;
+const NOT_FOUND_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Dream not found | Mooncatch</title></head><body style="font-family:system-ui,sans-serif;background:#eef4fb;color:#1e2a4a;text-align:center;padding:80px 22px"><h1 style="font-weight:500">This dream drifted away</h1><p>The link expired or was never shared.</p><p><a href="/dream-interpreter" style="color:#3f5e9c">Interpret your own dream</a></p></body></html>`;
 
 /**
  * The free web interpreter of dreamerapp.io, reached through the site's proxy

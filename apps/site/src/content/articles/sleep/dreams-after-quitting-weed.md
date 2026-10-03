@@ -9,7 +9,7 @@ keywords:
   - nightmares without weed
 p1: false
 shortAnswer: 'Why do I dream after quitting weed? Many people who use cannabis regularly remember few dreams, and when they stop, dreaming seems to rush back. The usual explanation is a REM rebound: the brain catches up on dream-rich sleep, and dream recall returns. It is common, often intense at first, and tends to settle over time.'
-contextCta: 'Your dreams are back, and the same vivid dream can mean craving, relief or old feelings catching up depending on why you quit and what is going on now. Dreamer asks about your situation and decodes your version, so the new flood of dreams makes sense instead of just keeping you up.'
+contextCta: 'Your dreams are back, and the same vivid dream can mean craving, relief or old feelings catching up depending on why you quit and what is going on now. Mooncatch asks about your situation and decodes your version, so the new flood of dreams makes sense instead of just keeping you up.'
 faq:
   - q: Why do I dream more after quitting weed?
     a: 'You are probably dreaming more vividly and remembering more, not just dreaming more. The common explanation is that regular cannabis use dampens dreaming or dream recall, and when you stop, the brain makes up for it with intense, dream-rich sleep. Lighter, more broken sleep during the adjustment also means more wake-ups mid-dream, which hands you more dreams to remember.'

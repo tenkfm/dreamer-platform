@@ -8,7 +8,7 @@ keywords:
   - spiritual meaning of dreaming i am pregnant
 p1: false
 shortAnswer: 'The spiritual meaning of dreaming you are pregnant is, in most traditions, incubation: something new - an idea, a calling, a change in you - is forming before it can be seen. Psychology reads it in a similar way, as growth and responsibility on your mind. Neither view treats it as a sign of a real pregnancy.'
-contextCta: 'Dreamer shows both the spiritual and the research view of your dream. The same pregnancy can mean a calling, a worry or a relationship shifting depending on whose belly it was and how you felt - Dreamer asks and decodes your version.'
+contextCta: 'Mooncatch shows both the spiritual and the research view of your dream. The same pregnancy can mean a calling, a worry or a relationship shifting depending on whose belly it was and how you felt - Mooncatch asks and decodes your version.'
 faq:
   - q: What is the spiritual meaning of dreaming I am pregnant?
     a: 'Most spiritual readings see it as carrying something new that is not ready to be shown yet - a calling, a creative work, a deeper understanding of yourself. The waiting is part of the message: growth takes time and care. Psychology agrees on the core, reading the dream as something you are developing and feel responsible for. Neither reading says you are literally pregnant.'

@@ -9,7 +9,7 @@ keywords:
   - spiritual meaning of dreaming being bitten by a dog
 p1: false
 shortAnswer: 'What is the spiritual meaning of dreaming about dogs attacking you? Most traditions see the dog as a guardian of loyalty, so an attack points to loyalty gone wrong - a betrayal by someone close, or your own conflict between two commitments. Sleep science adds a simpler layer: the dreaming brain rehearsing a threat you already feel.'
-contextCta: 'The same attacking dog can be a friend who let you down, a boss you fear or your own swallowed anger, depending on who it reminded you of. Dreamer asks about your feelings and situation and helps you connect the dog to your life - your version, not the textbook one.'
+contextCta: 'The same attacking dog can be a friend who let you down, a boss you fear or your own swallowed anger, depending on who it reminded you of. Mooncatch asks about your feelings and situation and helps you connect the dog to your life - your version, not the textbook one.'
 faq:
   - q: What does a dream about a dog attack usually mean?
     a: 'A dream about a dog attack usually reflects a relationship where trust feels shaky - a friend, partner or colleague who seems to have turned on you, or one you fear might. Because dogs stand for loyalty, the attack is loyalty reversed. It can also reflect your own anger, or the stress of being pulled between two people who both expect your allegiance.'

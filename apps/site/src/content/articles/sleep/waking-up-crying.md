@@ -7,7 +7,7 @@ keywords:
   - waking up crying from a dream
 p1: false
 shortAnswer: 'Why do I dream and wake up crying? Usually because your brain is processing strong emotion during sleep. REM sleep works through emotional memories, and feelings you hold back during the day - grief, hurt, loneliness, even relief - can break through in a dream. Waking in tears is common and often part of how feelings settle.'
-contextCta: 'The same tearful dream can mean grief, relief or a feeling you have not let yourself have, depending on who was in it and what is happening in your life. Dreamer helps you understand the dream that brought the tears - it asks about your feelings and situation and decodes your version, not the textbook one.'
+contextCta: 'The same tearful dream can mean grief, relief or a feeling you have not let yourself have, depending on who was in it and what is happening in your life. Mooncatch helps you understand the dream that brought the tears - it asks about your feelings and situation and decodes your version, not the textbook one.'
 faq:
   - q: Why do I wake up crying from a dream?
     a: 'Waking up crying from a dream usually means the dream touched a strong feeling that is active in your life, such as grief, hurt, fear or longing. Sleep, especially REM sleep, processes emotional memories, and the dream can bring that feeling to the surface more directly than you allow during the day. The tears are the feeling finishing its course.'

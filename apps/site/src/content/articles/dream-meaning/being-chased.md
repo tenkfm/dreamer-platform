@@ -9,7 +9,7 @@ keywords:
   - recurring dream being chased
 p1: true
 shortAnswer: 'What does it mean when you dream about being chased? Usually your brain is running an ancient threat drill on a modern worry - a deadline, a conflict, a feeling you keep avoiding. Who chased you shows what the pressure is about, and the chase repeats until you turn around and face the thing you are running from.'
-contextCta: 'A stranger, a dog and your own boss chasing you are three different dreams. Who was chasing you? Dreamer asks about your feelings and your week and helps you figure out what that pursuer stands for in your life - your version, not the textbook one, in about 30 seconds.'
+contextCta: 'A stranger, a dog and your own boss chasing you are three different dreams. Who was chasing you? Mooncatch asks about your feelings and your week and helps you figure out what that pursuer stands for in your life - your version, not the textbook one, in about 30 seconds.'
 faq:
   - q: What is the dream meaning of being chased by someone you know?
     a: "When the chaser has a familiar face, the pressure usually involves that person or what they represent - a parent's expectations, a partner's demands, a coworker you are in conflict with. Sometimes the person simply stands for a quality, such as a critical friend standing in for your own self-criticism. Ask what you are avoiding with them, or about them."

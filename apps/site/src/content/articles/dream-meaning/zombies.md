@@ -9,7 +9,7 @@ keywords:
   - recurring zombie dream meaning
 p1: false
 shortAnswer: 'What does it mean when you dream about zombies? Usually that something in your life feels draining, mindless or contagious - burnout, days on autopilot, or pressure from a crowd that wants you to act like everyone else. Whether you survive, get bitten or turn into a zombie shows how close that feeling has come to you.'
-contextCta: 'The same zombie dream can mean you are fighting burnout or quietly giving in to it, depending on whether you ran, got bitten or joined the horde. Dreamer asks how you have been feeling lately and connects the dots in your version, not the textbook one.'
+contextCta: 'The same zombie dream can mean you are fighting burnout or quietly giving in to it, depending on whether you ran, got bitten or joined the horde. Mooncatch asks how you have been feeling lately and connects the dots in your version, not the textbook one.'
 faq:
   - q: What does a dream about a zombie apocalypse mean?
     a: 'A dream about a zombie apocalypse usually reflects a sense that the world around you has gone wrong in a way you cannot fix alone - a toxic workplace, a draining social scene, a news cycle that feels endless. The apocalypse frame puts you in survival mode. Pay attention to who is with you, because your dream team often shows who you actually trust.'

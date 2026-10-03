@@ -9,7 +9,7 @@ keywords:
   - spiritual meaning of dreaming giving birth to twins
 p1: false
 shortAnswer: 'A dream about giving birth usually marks something coming out into the world - an idea, a project, a decision or a new version of you that has been growing for a while. How the birth went, easy or painful, shows how the change feels. It is not a sign of pregnancy and does not predict the future.'
-contextCta: 'What is being born in your life? The same birth dream can mean relief, fear or pride depending on how the labor went and what you are launching right now. Dreamer asks about both and decodes your version, not the textbook one.'
+contextCta: 'What is being born in your life? The same birth dream can mean relief, fear or pride depending on how the labor went and what you are launching right now. Mooncatch asks about both and decodes your version, not the textbook one.'
 faq:
   - q: What is the dream meaning of giving birth when you are not pregnant?
     a: 'When you are not pregnant, the dream meaning of giving birth is almost always symbolic: something you have been developing is ready to come out. That might be a project, a confession, a new habit or a new sense of who you are. Look at what in your life just reached a finish line, or is about to, and how you feel about showing it to others.'

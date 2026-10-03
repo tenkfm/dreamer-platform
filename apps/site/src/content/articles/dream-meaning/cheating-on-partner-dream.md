@@ -8,7 +8,7 @@ keywords:
   - guilty dream cheating
 p1: false
 shortAnswer: 'What does it mean when you dream about cheating on your partner? Usually not that you want an affair. The dream tends to reflect guilt about something unrelated, a need the relationship is not meeting right now, or a wish for something new in your life - a job, a hobby, a version of yourself.'
-contextCta: 'The same cheating dream can mean opposite things depending on whether you felt guilty, excited or nothing at all. Dreamer asks about your feelings and your situation and explains what your version really points to, not the textbook one.'
+contextCta: 'The same cheating dream can mean opposite things depending on whether you felt guilty, excited or nothing at all. Mooncatch asks about your feelings and your situation and explains what your version really points to, not the textbook one.'
 faq:
   - q: Is it normal to have a dream about cheating?
     a: 'Yes. Romantic and sexual plots are among the most common dream themes in surveys of typical dreams, and the dreaming brain freely mixes people and roles that would never meet in waking life. Having a dream about cheating says nothing about your character or your loyalty. It says that relationships, desire and guilt are on your mind, which is true for almost everyone.'

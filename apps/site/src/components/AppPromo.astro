@@ -19,19 +19,19 @@ const benefits = [
 
 {
   variant === 'sidebar' ? (
-    <aside class="side glass" aria-label="Dreamer app">
-      <p class="side__logo">Dreamer</p>
+    <aside class="side glass" aria-label="Mooncatch app">
+      <p class="side__logo">Mooncatch</p>
       <p class="side__text">
         Tell your dream by voice and get an interpretation of your exact dream in 30 seconds.
       </p>
       <StoreButton size="small" campaign={campaign} />
     </aside>
   ) : (
-    <section class="promo glass" aria-label="Dreamer app">
+    <section class="promo glass" aria-label="Mooncatch app">
       <div class="promo__text">
         <h2>{heading}</h2>
         <p class="promo__lead">
-          Every dream is personal. Dreamer reads yours together with how it felt and what is going
+          Every dream is personal. Mooncatch reads yours together with how it felt and what is going
           on in your life.
         </p>
         <ul class="promo__list">
@@ -42,7 +42,7 @@ const benefits = [
         <StoreButton campaign={campaign} />
         <p class="promo__note">iPhone · 7 days free on the yearly plan</p>
       </div>
-      <Phone screen="interpretation" alt="A dream interpretation in the Dreamer app" class="promo__phone" />
+      <Phone screen="interpretation" alt="A dream interpretation in the Mooncatch app" class="promo__phone" />
     </section>
   )
 }

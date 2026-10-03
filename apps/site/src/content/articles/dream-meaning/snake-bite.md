@@ -8,7 +8,7 @@ keywords:
   - what does it mean when you dream about venomous snakes
 p1: false
 shortAnswer: 'When people describe a dream about a snake biting me, they usually mean the moment a hidden threat became real - a betrayal, a harsh word, a risk that caught up with them. Where the snake bit, whether it was venomous and how you reacted shape the meaning. It is not a prediction of harm.'
-contextCta: 'Where it bit you matters. A bite on the hand, the leg and the neck are three different dreams, and your reaction changes them again. Dreamer asks about the details and your situation and decodes your version, not the textbook one.'
+contextCta: 'Where it bit you matters. A bite on the hand, the leg and the neck are three different dreams, and your reaction changes them again. Mooncatch asks about the details and your situation and decodes your version, not the textbook one.'
 faq:
   - q: What is the spiritual meaning of dreaming of being bitten by a snake?
     a: "Spiritual readings split two ways. Some see the bite as a warning about deceit or a toxic influence close to you. Others, drawing on the snake's link with healing, see it as an initiation - a painful wake-up that starts a change. The reading that fits usually matches how you felt: a bite that frightened you leans toward warning, a bite that woke you up leans toward transformation."

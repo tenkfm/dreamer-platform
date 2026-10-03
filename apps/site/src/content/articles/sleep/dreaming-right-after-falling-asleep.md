@@ -9,7 +9,7 @@ keywords:
   - why do i dream before falling asleep
 p1: false
 shortAnswer: 'Why do I dream right when I fall asleep? Most often it is hypnagogia - images, sounds and mini-scenes that appear as your brain drifts into light sleep, a normal experience. Less often, REM sleep arrives early, usually after short or irregular sleep, and you slip straight into a full dream within minutes.'
-contextCta: 'Sleep-onset dreams vanish fast, and the same drifting image can mean a replay of your day or something you are quietly working through. Dreamer lets you record even half-asleep dreams by voice and reads them against your own feelings and situation.'
+contextCta: 'Sleep-onset dreams vanish fast, and the same drifting image can mean a replay of your day or something you are quietly working through. Mooncatch lets you record even half-asleep dreams by voice and reads them against your own feelings and situation.'
 faq:
   - q: 'Why do I dream immediately after falling asleep?'
     a: 'The most common reason is hypnagogia: as you drift into light sleep, the brain starts producing images and scenes before you are fully asleep. A full story dream within minutes can also happen when REM sleep arrives early, which is more likely after short nights, jet lag or an irregular schedule. Both are common and usually harmless.'

@@ -10,7 +10,7 @@ keywords:
   - dream meaning your partner cheating
 p1: true
 shortAnswer: 'If you searched dream about husband cheating on me, here is the reassuring part: the dream is not a sign and not a prediction. It usually mirrors your own insecurity, a fear of losing the relationship, a feeling of getting less attention lately, or an old betrayal your mind is still working through.'
-contextCta: 'The same cheating dream can mean opposite things depending on how you felt in it and what the last few weeks were like. Before you worry, decode it - Dreamer asks about your feelings and situation and reads your version, not the textbook one.'
+contextCta: 'The same cheating dream can mean opposite things depending on how you felt in it and what the last few weeks were like. Before you worry, decode it - Mooncatch asks about your feelings and situation and reads your version, not the textbook one.'
 faq:
   - q: What does it mean when you dream about your partner cheating?
     a: 'Most often it reflects how secure you feel, not what your partner is doing. The dream picks up worries about being enough, about being replaced, or about getting less time and attention than before. It can also replay an old betrayal from a past relationship. Dreams draw on your concerns and memories - they have no access to facts you have not noticed.'

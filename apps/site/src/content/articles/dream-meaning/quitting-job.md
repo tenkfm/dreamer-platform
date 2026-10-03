@@ -9,7 +9,7 @@ keywords:
   - dreaming of quitting my job
 p1: false
 shortAnswer: 'What does it mean when you dream about quitting your job? It usually reflects how work feels right now - burnout, a wish for change or fear of losing security. The key is your reaction: relief after quitting tends to point to a need for rest or a new direction, while panic points to fear of uncertainty.'
-contextCta: 'Relief or panic? The same resignation can mean freedom or fear depending on how you felt walking out the door. Dreamer asks about your feelings and your work situation and reads the emotion behind your version, not the textbook one.'
+contextCta: 'Relief or panic? The same resignation can mean freedom or fear depending on how you felt walking out the door. Mooncatch asks about your feelings and your work situation and reads the emotion behind your version, not the textbook one.'
 faq:
   - q: 'What does a dream about getting fired from work mean?'
     a: 'A dream about getting fired from work usually reflects fear of failure, rejection or losing security, rather than a real warning. It often appears after criticism, a missed deadline, rumors of layoffs or simply a stretch of self-doubt. If you felt relieved when you were let go, the dream may be pointing to a job you have quietly outgrown.'

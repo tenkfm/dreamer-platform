@@ -1,17 +1,12 @@
 ---
 import Page from '../components/Page.astro';
-import { site } from '../lib/site';
+import { Content } from '../legal/privacy.md';
 ---
 
-<!-- The document itself is written with legal counsel before launch; until then the page says so. -->
 <Page
-  title="Privacy policy | Dreamer"
+  title="Privacy policy | Mooncatch"
   heading="Privacy policy"
-  description="The privacy policy of Dreamer, the dream journal for iPhone."
-  noindex
+  description="How Mooncatch: Dream Meaning collects, uses and protects your data - your dreams, your account and your rights."
 >
-  <p>The full privacy policy of Dreamer will be published here before launch.</p>
-  <p>
-    Questions in the meantime? Write to <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>.
-  </p>
+  <Content />
 </Page>

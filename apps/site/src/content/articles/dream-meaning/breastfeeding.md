@@ -8,7 +8,7 @@ keywords:
   - dream about breastfeeding
 p1: false
 shortAnswer: 'A breastfeeding dream is usually about giving: your time, energy and care to someone or something that depends on you. The spiritual meaning of dreaming breastfeeding a baby is often nourishment and generosity. Psychologically, how the feeding goes shows whether you feel full or drained - and whether you need some care yourself.'
-contextCta: 'Dreamer helps you see who or what you are feeding right now. The same breastfeeding dream can mean generosity, exhaustion or a need for care depending on how it felt and whose baby it was - Dreamer asks and decodes your version.'
+contextCta: 'Mooncatch helps you see who or what you are feeding right now. The same breastfeeding dream can mean generosity, exhaustion or a need for care depending on how it felt and whose baby it was - Mooncatch asks and decodes your version.'
 faq:
   - q: What does a dream about breastfeeding mean if I am not a mother?
     a: 'It is usually about care rather than babies. You may be supporting someone a lot right now - a partner, a parent, a team - or pouring yourself into a project that cannot survive without you. It can also point to your own need to be nourished. Ask who or what is drawing on your energy, and whether anyone is giving back.'

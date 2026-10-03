@@ -10,7 +10,7 @@ keywords:
   - dream interpretation jung
 p1: false
 shortAnswer: 'Is dream interpretation real? Partly. Research shows dreams reflect your waking concerns, emotions and relationships, so exploring a dream can reveal what is on your mind. What science does not support is fixed symbol meanings that apply to everyone, hidden codes with one correct answer, or dreams that predict the future.'
-contextCta: 'The same dream can mean opposite things depending on how it felt and what is going on in your life - that is the research view. Dreamer is built on it: it asks about your feelings and situation and decodes your version. Try it on your last dream.'
+contextCta: 'The same dream can mean opposite things depending on how it felt and what is going on in your life - that is the research view. Mooncatch is built on it: it asks about your feelings and situation and decodes your version. Try it on your last dream.'
 faq:
   - q: Is dream interpretation scientific?
     a: "Some of it is grounded in science and some is not. The idea that dreams reflect your waking concerns and emotions is well supported, and so is the finding that a person's dream content is consistent over time. Universal symbol lists, prophetic readings and many of Freud's specific claims are not supported. Scientific dream interpretation is about patterns and emotions, not secret codes."
@@ -132,4 +132,4 @@ If you want interpretation that respects the science, a few principles go a long
 4. **Track patterns.** One dream is a hint; a recurring theme is a signal. Recording helps - see [how to remember your dreams](/sleep/how-to-remember-dreams).
 5. **Hold readings lightly.** If it does not fit, it is not your meaning.
 
-Our [five-step method to interpret your dream](/dream-interpretation/interpret-my-dream) puts these principles into practice. Dreamer is built on the same view: it asks how the dream felt, whether it repeats and who was in it before giving a reading, and its Psychology lens follows the research. Spiritual and Dream book readings sit alongside as clearly labeled cultural lenses. It is a reflection tool, not a scientifically proven test and not therapy. More in [how AI dream interpretation works](/dream-interpretation/ai). And if dreams keep you from sleeping or living well, it is worth talking to a doctor or a therapist.
+Our [five-step method to interpret your dream](/dream-interpretation/interpret-my-dream) puts these principles into practice. Mooncatch is built on the same view: it asks how the dream felt, whether it repeats and who was in it before giving a reading, and its Psychology lens follows the research. Spiritual and Dream book readings sit alongside as clearly labeled cultural lenses. It is a reflection tool, not a scientifically proven test and not therapy. More in [how AI dream interpretation works](/dream-interpretation/ai). And if dreams keep you from sleeping or living well, it is worth talking to a doctor or a therapist.

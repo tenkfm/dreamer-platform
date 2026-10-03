@@ -9,7 +9,7 @@ keywords:
   - dream about queen bee
 p1: false
 shortAnswer: 'The usual dream about bees meaning is about busyness and community - work, teamwork and the rewards of effort - while wasps lean toward irritation, hostility and threat. A calm hive often mirrors productive order; a sting or a swarm tends to reflect stress, a sharp conflict or too many demands buzzing at once.'
-contextCta: 'The same bee can mean a rewarding project, a draining team or a single sharp remark, depending on whether it buzzed, swarmed or stung. Buzzing with stress? Dreamer asks about your feelings and situation and helps you find the source - your version, not the textbook one.'
+contextCta: 'The same bee can mean a rewarding project, a draining team or a single sharp remark, depending on whether it buzzed, swarmed or stung. Buzzing with stress? Mooncatch asks about your feelings and situation and helps you find the source - your version, not the textbook one.'
 faq:
   - q: What does it mean when you dream about wasps?
     a: 'Wasps usually carry the irritating, aggressive side of the insect world. A wasp dream often mirrors someone whose remarks sting, a situation that keeps provoking you or your own short temper. Because wasps can sting again and again, the dream can reflect repeated small hostilities rather than one big blow. Unlike bees, wasps rarely carry the reward side - no honey, just the sting.'

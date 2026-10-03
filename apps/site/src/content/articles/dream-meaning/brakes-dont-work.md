@@ -8,7 +8,7 @@ keywords:
   - dream car brakes fail
 p1: false
 shortAnswer: "In the classic recurring dream brakes don't work no matter how hard you press, and the car keeps gaining speed. It usually mirrors a life moving faster than you can control: too many demands, too little rest, the early edge of burnout. Whether you drive, ride along or steer from the back seat changes the reading."
-contextCta: 'The same failed brakes can mean overwork, a relationship moving too fast or someone else steering your life, depending on where you sat. Dreamer asks about your feelings and situation and decodes your version, not the textbook one.'
+contextCta: 'The same failed brakes can mean overwork, a relationship moving too fast or someone else steering your life, depending on where you sat. Mooncatch asks about your feelings and situation and decodes your version, not the textbook one.'
 faq:
   - q: Why do I have a recurring dream that my car brakes don't work?
     a: "A recurring dream that your car brakes don't work usually returns because the pace of your life has not changed. Something keeps accelerating - work, money, family demands, a relationship - and you do not feel able to slow it. The dream repeats the feeling, not a prediction. Track when it shows up; the timing often lines up with your busiest or most uncertain weeks."

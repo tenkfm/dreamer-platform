@@ -12,14 +12,14 @@ pnpm --filter @dreamer/site preview    # serve the build
 
 ## Pages
 
-| Path                                                                   | What                                                                       |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `/`                                                                    | Landing: how it works, three lenses, the science, screens, articles, FAQ   |
-| `/articles`                                                            | Every section with its first articles                                      |
-| `/dream-meaning`, `/sleep`, `/lucid-dreaming`, `/dream-interpretation` | A section (`src/lib/taxonomy.ts`), its articles grouped by cluster         |
-| `/<section>/<slug>`                                                    | An article (`src/pages/[section]/[slug].astro`)                            |
-| `/support`                                                             | Subscription, account deletion, contact                                    |
-| `/privacy`, `/terms`                                                   | Placeholders until the legal texts are written - `noindex`, not in sitemap |
+| Path                                                                   | What                                                                                              |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `/`                                                                    | Landing: how it works, three lenses, the science, screens, articles, FAQ                          |
+| `/articles`                                                            | Every section with its first articles                                                             |
+| `/dream-meaning`, `/sleep`, `/lucid-dreaming`, `/dream-interpretation` | A section (`src/lib/taxonomy.ts`), its articles grouped by cluster                                |
+| `/<section>/<slug>`                                                    | An article (`src/pages/[section]/[slug].astro`)                                                   |
+| `/support`                                                             | Subscription, account deletion, contact                                                           |
+| `/privacy`, `/terms`                                                   | Privacy policy and terms of use (October 2026), Markdown in `src/legal/`; indexed, in the sitemap |
 
 Every page ends with the app download block (`AppPromo`); the landing and articles place their
 own. App Store links carry the page as a campaign tag (`ct=seo_<slug>`, `src/lib/app-store.mjs`);
@@ -37,6 +37,12 @@ Design: tokens, fonts, glass and sky from `Dreamer-Web-Handoff`; the app is draw
 site widens the same look for desktop. Screens are the handoff renders as WebP
 (`public/images/screens/<name>-390|780.webp`). Product facts (support email, company) live in
 `src/lib/site.ts`.
+
+The product name is **Mooncatch: Dream Meaning** ("Mooncatch" in running text, `site.name` /
+`site.fullName`); the company is BrainCode Sp. z o.o. The legal texts describe the processors and
+retention of `docs/security.md`: change them together. Two promises in the privacy policy need
+the website to keep them once analytics or ad pixels are added: a cookie banner that loads them
+only after consent, and honouring the Global Privacy Control signal.
 
 ## SEO
 

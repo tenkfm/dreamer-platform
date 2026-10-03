@@ -8,7 +8,7 @@ keywords:
   - recurring dream losing teeth
 p1: false
 shortAnswer: 'In a recurring dream teeth falling out usually points to something ongoing rather than one bad day: stress that has not been resolved, a steady background anxiety, or a jaw that clenches night after night. The dream returns because its source does. When it finally stops, look at what changed - that is often the clearest clue to its meaning.'
-contextCta: 'The same teeth dream can mean something different each time it returns, depending on what was going on that week. Dreamer tracks your recurring dreams and shows what they have in common - your pattern, not the textbook one.'
+contextCta: 'The same teeth dream can mean something different each time it returns, depending on what was going on that week. Mooncatch tracks your recurring dreams and shows what they have in common - your pattern, not the textbook one.'
 faq:
   - q: Why do I keep having a recurring dream where teeth fall out?
     a: 'Because whatever feeds it has not gone away. It may be a stressful situation that is still open, a general sense of pressure that never fully lifts, or a physical habit like clenching your jaw every night. Dream content stays fairly consistent within a person over time, so a plot that fits your concerns tends to come back until they change.'

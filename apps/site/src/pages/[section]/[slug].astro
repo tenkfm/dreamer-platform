@@ -52,7 +52,7 @@ const jsonLd: Record<string, unknown>[] = [
     dateModified: (updated ?? published).toISOString(),
     mainEntityOfPage: url,
     image: new URL(site.ogImage, site.url).href,
-    author: { '@type': 'Organization', name: 'Dreamer', url: site.url },
+    author: { '@type': 'Organization', name: 'Mooncatch', url: site.url },
     publisher: { '@type': 'Organization', name: site.company },
     about: article.data.keyword,
   },
@@ -60,7 +60,7 @@ const jsonLd: Record<string, unknown>[] = [
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Dreamer', item: site.url },
+      { '@type': 'ListItem', position: 1, name: 'Mooncatch', item: site.url },
       { '@type': 'ListItem', position: 2, name: section.name, item: `${site.url}/${section.slug}` },
       { '@type': 'ListItem', position: 3, name: title, item: url },
     ],
@@ -82,7 +82,7 @@ const jsonLd: Record<string, unknown>[] = [
     <article class="main">
       <header class="head">
         <nav class="crumbs" aria-label="Breadcrumb">
-          <a href="/">Dreamer</a>
+          <a href="/">Mooncatch</a>
           <span aria-hidden="true">/</span>
           <a href={`/${section.slug}`}>{section.name}</a>
         </nav>
@@ -147,7 +147,7 @@ const jsonLd: Record<string, unknown>[] = [
       }
 
       <p class="disclaimer">
-        Dreamer is a tool for reflection, not medical or psychological care. If dreams keep you from
+        Mooncatch is a tool for reflection, not medical or psychological care. If dreams keep you from
         sleeping or living well, talk to a doctor or a therapist.
       </p>
     </article>

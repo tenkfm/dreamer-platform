@@ -9,7 +9,7 @@ keywords:
   - can recurring dreams predict the future
 p1: false
 shortAnswer: 'Why do I dream things before they happen? Science has not shown that dreams see the future. What it does show is that dreams rehearse your real worries and expectations, you dream far more than you remember, and memory keeps the hits and drops the misses. Together, that makes some dreams feel uncannily prophetic.'
-contextCta: "The same 'it came true' dream can mean a sharp hunch, a familiar worry or a lucky coincidence, depending on what you were already sensing. Keep a dated dream journal in Dreamer and test your predictions honestly - it decodes your version, with your situation in mind."
+contextCta: "The same 'it came true' dream can mean a sharp hunch, a familiar worry or a lucky coincidence, depending on what you were already sensing. Keep a dated dream journal in Mooncatch and test your predictions honestly - it decodes your version, with your situation in mind."
 faq:
   - q: Why do I dream the future?
     a: 'Dreams draw on your concerns, plans and expectations, so they naturally play out things that might happen. Some of those possibilities then happen, because they were likely to begin with. Add the large number of dreams you have and the way memory favors striking matches, and dreaming the future becomes a common feeling, even though research has not shown dreams can foresee events.'

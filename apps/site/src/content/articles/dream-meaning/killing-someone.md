@@ -9,7 +9,7 @@ keywords:
   - recurring dream that i killed someone
 p1: false
 shortAnswer: 'What does it mean when you dream about killing someone? Almost never that you want to hurt anyone. These dreams usually stage an ending, anger you have been holding back, or a part of yourself you want to be rid of. Who died, how it happened and what you felt afterward show which one.'
-contextCta: 'The same killing can mean an ending, swallowed anger or old guilt depending on who it was and how you felt after. Dreamer asks about your feelings and situation and decodes your version, not the textbook one.'
+contextCta: 'The same killing can mean an ending, swallowed anger or old guilt depending on who it was and how you felt after. Mooncatch asks about your feelings and situation and decodes your version, not the textbook one.'
 faq:
   - q: Does dreaming that I killed someone mean I am a violent person?
     a: 'No. Aggression is one of the most ordinary categories in dream content research, and it shows up in the dreams of gentle, careful people all the time. A dream uses dramatic images for ordinary feelings like frustration, guilt or the wish for something to end. What matters is the emotion and the situation it points to, not the act itself.'

@@ -9,7 +9,7 @@ keywords:
   - why do i dream people dying
 p1: false
 shortAnswer: 'What does it mean when you dream about someone dying who is still alive? It is not a prediction. Death in dreams usually stands for change - in the person, in your relationship or in you - or for a fear of losing someone you love. The brain rehearses losses it cares about, especially in stressful times.'
-contextCta: 'The same death dream can mean opposite things depending on who it was, how you felt and what is changing between you. Scary dream? Dreamer asks about your feelings and situation and explains your version calmly in 30 seconds.'
+contextCta: 'The same death dream can mean opposite things depending on who it was, how you felt and what is changing between you. Scary dream? Mooncatch asks about your feelings and situation and explains your version calmly in 30 seconds.'
 faq:
   - q: Does a dream about someone dying mean they will die?
     a: 'No. A dream about someone dying cannot see the future. Dreams are built from your memories, worries and feelings. When people later connect a dream to a real event, they tend to remember the rare match and forget the many dreams that never came true. The dream tells you about your inner world - often your love and fear for that person - not about their fate.'

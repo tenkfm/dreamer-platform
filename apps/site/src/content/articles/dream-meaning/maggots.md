@@ -9,7 +9,7 @@ keywords:
   - dreaming of maggots
 p1: false
 shortAnswer: 'What does it mean when you dream about maggots? Usually your brain is using disgust to flag something that feels like it is going bad - a relationship, a job, a task left too long - or worry about your body. Less often it reflects a clean-up: getting rid of what is already dead so something new can start.'
-contextCta: 'Maggots in a bin and maggots on your skin are very different dreams, and the same image can mean decay or cleansing depending on how you reacted. Unpleasant dream? Dreamer asks about your feelings and your week and explains your version calmly, in about 30 seconds.'
+contextCta: 'Maggots in a bin and maggots on your skin are very different dreams, and the same image can mean decay or cleansing depending on how you reacted. Unpleasant dream? Mooncatch asks about your feelings and your week and explains your version calmly, in about 30 seconds.'
 faq:
   - q: What does it mean when you dream about maggots on your body?
     a: 'Maggots on your skin usually connect to how you feel about your body or your personal boundaries. Common sources are health worries, feeling run down, stress that feels like it is getting under your skin, or something that makes you feel unclean. Sometimes it is also physical - itchy skin or a warm, uncomfortable bed can be woven into the dream.'

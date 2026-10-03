@@ -9,7 +9,7 @@ keywords:
   - dream interpretation kidnapping
 p1: false
 shortAnswer: 'The most common dream about kidnapping meaning is loss of control: someone or something is deciding where your life goes, and you did not agree to it. Kidnapping dreams often follow pressure from a person, a job or obligations. Who took you, and whether you escaped, shows where that pressure comes from.'
-contextCta: 'The same kidnapping can mean a demanding boss, a draining relationship or your own overloaded calendar depending on who took you. Dreamer asks about your feelings and situation and decodes your version, not the textbook one.'
+contextCta: 'The same kidnapping can mean a demanding boss, a draining relationship or your own overloaded calendar depending on who took you. Mooncatch asks about your feelings and situation and decodes your version, not the textbook one.'
 faq:
   - q: What is the dream meaning of being kidnapped?
     a: 'Being kidnapped in a dream usually reflects feeling that your choices have been taken away. It often shows up when other people, a job or responsibilities are steering your time and energy, and you feel unable to say no. The kidnapper tends to stand for that force. Ask yourself where in your life you feel carried along rather than in charge.'

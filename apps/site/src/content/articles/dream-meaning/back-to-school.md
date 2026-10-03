@@ -8,7 +8,7 @@ keywords:
   - spiritual meaning of dreaming going back to school
 p1: false
 shortAnswer: 'Why do I dream going back to school when I graduated long ago? Usually because something in your life right now echoes how school felt: an old lesson you are relearning, a social pattern repeating, or nostalgia for a simpler stage. The brain reuses the setting where it first stored those feelings.'
-contextCta: 'The same school hallway can mean an old pattern repeating, nostalgia or a new beginning depending on who you met there and how it felt. Dreamer asks about your feelings and situation and decodes your version, not the textbook one.'
+contextCta: 'The same school hallway can mean an old pattern repeating, nostalgia or a new beginning depending on who you met there and how it felt. Mooncatch asks about your feelings and situation and decodes your version, not the textbook one.'
 faq:
   - q: Why do I have a recurring dream about going back to high school?
     a: 'A recurring dream going back to high school usually points to a feeling that first took shape there and keeps returning: wanting to fit in, being ranked against others, feeling unseen or judged by a group. When a current situation triggers the same feeling - a new team, a family event, a social media spiral - the brain reaches for the original setting. The repetition means the pattern is still active.'

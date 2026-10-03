@@ -7,7 +7,7 @@ keywords:
   - dreaming in third person meaning
 p1: false
 shortAnswer: "Why do I dream in third person? Because a dream is a scene your brain builds, and it can place the camera anywhere. Watching yourself from outside often reflects how memories are rebuilt, a need for emotional distance from a charged situation, or a habit of seeing yourself through others' eyes. It is common and not a warning sign."
-contextCta: 'The same third-person scene can mean calm perspective or quiet distance depending on what you felt while watching. Dreamer asks about your feelings and situation, decodes your version, and can turn that outside view into an image you can actually look at.'
+contextCta: 'The same third-person scene can mean calm perspective or quiet distance depending on what you felt while watching. Mooncatch asks about your feelings and situation, decodes your version, and can turn that outside view into an image you can actually look at.'
 faq:
   - q: What is the meaning of dreaming in third person?
     a: 'Dreaming in third person usually reflects how the scene was built, not a hidden message. The most common readings are emotional distance from something charged, a habit of evaluating yourself, or simply the way memory reconstructs events from outside. The feeling you had while watching yourself is the best guide to which reading fits your dream.'

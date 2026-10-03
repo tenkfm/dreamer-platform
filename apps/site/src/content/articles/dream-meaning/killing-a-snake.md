@@ -8,7 +8,7 @@ keywords:
   - spiritual meaning of dreaming killing a snake
 p1: false
 shortAnswer: 'The usual dream about killing a snake meaning is victory: you faced a fear, dealt with a threat or solved a problem you had been circling. But killing can also mean suppressing something - a feeling, an instinct or a change you are not ready for. Whether you felt relief or guilt afterward shows which one fits.'
-contextCta: 'Did it feel like relief or guilt? The same kill can mean courage or suppression depending on the emotion after it and what the snake stood for in your life. Dreamer reads the emotion, asks about your situation and decodes your version, not the textbook one.'
+contextCta: 'Did it feel like relief or guilt? The same kill can mean courage or suppression depending on the emotion after it and what the snake stood for in your life. Mooncatch reads the emotion, asks about your situation and decodes your version, not the textbook one.'
 faq:
   - q: Is dreaming of killing a snake a good sign?
     a: 'Usually it is a positive dream. Most people who kill a snake in a dream wake up feeling stronger, and the dream often reflects that they are ready to face something they used to avoid. It is not a prediction of success, though. If the kill left you uneasy or guilty, the dream may be asking whether you are pushing away something that deserves attention.'

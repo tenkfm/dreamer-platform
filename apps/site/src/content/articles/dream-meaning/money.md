@@ -10,7 +10,7 @@ keywords:
   - what does it mean when you dream about money in your hand
 p1: false
 shortAnswer: 'What does it mean when you dream about money? Usually it is less about cash than about value - what you feel you are worth, what resources you think you have and whether you trust them to last. Finding money often tracks hope or relief; losing it tends to track worry about security or self-worth.'
-contextCta: 'The same handful of bills can mean relief or dread depending on who handed it to you and how it felt to hold it. Dreamer asks about your feelings and your situation and reads what money stands for in your dream, not the textbook version.'
+contextCta: 'The same handful of bills can mean relief or dread depending on who handed it to you and how it felt to hold it. Mooncatch asks about your feelings and your situation and reads what money stands for in your dream, not the textbook version.'
 faq:
   - q: 'What does a dream about finding money on the ground mean?'
     a: 'Finding money on the ground usually reflects a sense of unexpected opportunity or relief - something valuable turning up where you were not looking. It often appears when you are hoping for a break, or when you have recently noticed a strength or skill you had overlooked. If the find felt guilty or secret, the dream may be more about whether you feel you deserve good things.'

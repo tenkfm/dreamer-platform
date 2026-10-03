@@ -9,7 +9,7 @@ keywords:
   - recurring dream about killer whales
 p1: false
 shortAnswer: 'The usual dream about killer whales meaning centers on power you cannot control, loyalty to family or a group, and fear of what lies beneath the surface. A calm orca often reflects awe or protection, an attacking one reflects overwhelming pressure, and a recurring orca usually tracks a concern that is still unresolved.'
-contextCta: 'A pod gliding past your boat and an orca circling you alone are two very different dreams. Recurring orca dreams? Dreamer tracks the pattern across your nights and links each one to what was going on that day, so you see your version, not the textbook one.'
+contextCta: 'A pod gliding past your boat and an orca circling you alone are two very different dreams. Recurring orca dreams? Mooncatch tracks the pattern across your nights and links each one to what was going on that day, so you see your version, not the textbook one.'
 faq:
   - q: What does it mean when you dream about orcas swimming peacefully?
     a: 'A calm orca usually reflects awe, respect or a sense of being in the presence of something powerful that is not against you. Many people have this dream during a period of growth, when a big change feels exciting rather than threatening. It can also mirror a strong, protective person in your life, such as a parent, a mentor or a partner.'

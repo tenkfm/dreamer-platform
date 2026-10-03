@@ -10,16 +10,16 @@ keywords:
   - dream interpretation app
 p1: true
 shortAnswer: 'Dream interpretation AI reads your description of a dream, picks out the symbols, people, setting and emotions, and connects them to what you say about your life to suggest what the dream may reflect. The best tools add context and a journal that tracks patterns over time. They support reflection - they do not predict the future or replace therapy.'
-contextCta: 'The same dream can mean opposite things depending on how it felt and what is happening in your life. Dreamer asks about both - the feeling, whether it repeats, who was in it - and decodes your version in about 30 seconds, not the textbook one.'
+contextCta: 'The same dream can mean opposite things depending on how it felt and what is happening in your life. Mooncatch asks about both - the feeling, whether it repeats, who was in it - and decodes your version in about 30 seconds, not the textbook one.'
 faq:
   - q: Can AI really interpret dreams?
     a: 'AI can do the part of interpretation that is about language and patterns: noticing the symbols, emotions and people in your dream, connecting them to what you say about your life and to common readings, and spotting themes across many dreams. It cannot know what you have not told it, and it is not a therapist or a fortune teller. Used as a reflection partner, it can be genuinely useful.'
   - q: Is ChatGPT good for dream interpretation?
     a: 'A general chatbot like ChatGPT can give a thoughtful reading if you describe the dream in detail and add your feelings and life context yourself. Its limits are about workflow rather than intelligence: you have to write the prompt, supply context each time and organize your own dream journal. A dedicated dream interpretation app builds those steps in, so you can do it half-awake.'
   - q: What is the best dream interpretation app?
-    a: 'The best dream interpretation app for you is one that asks for context, not just symbols; keeps your dreams in a journal and shows what repeats; is clear about what it is - reflection, not prediction or therapy; and protects your dream texts. Dreamer was built around those points, with voice input, three lenses, key symbols, a dream image and an encrypted journal.'
+    a: 'The best dream interpretation app for you is one that asks for context, not just symbols; keeps your dreams in a journal and shows what repeats; is clear about what it is - reflection, not prediction or therapy; and protects your dream texts. Mooncatch was built around those points, with voice input, three lenses, key symbols, a dream image and an encrypted journal.'
   - q: Is AI for dream interpretation private?
-    a: 'It depends on the service, so check before you share. Dreams can be very personal, so look for clear statements on how your text is stored, whether it is encrypted and whether it is used for anything beyond your interpretation. Dreamer encrypts dream texts on its servers. For any tool, it is fair to leave out names or details you would not want stored.'
+    a: 'It depends on the service, so check before you share. Dreams can be very personal, so look for clear statements on how your text is stored, whether it is encrypted and whether it is used for anything beyond your interpretation. Mooncatch encrypts dream texts on its servers. For any tool, it is fair to leave out names or details you would not want stored.'
   - q: How is dream meaning AI different from a dream dictionary?
     a: 'A dream dictionary gives one fixed meaning per symbol, the same for everyone. Dream meaning AI can weigh the whole dream - the plot, how it felt, who was there - against your situation, so a snake in a calm dream and a snake in a terrifying one get different readings. It can also compare tonight with your previous dreams, which a dictionary cannot do.'
 sources:
@@ -81,9 +81,9 @@ Journals make it easy to record dreams and sometimes tag them. They are great fo
 
 Apps built for dreams combine the journal with interpretation. Quality varies a lot: some are dream dictionaries with a new interface, others ask for context and track patterns. Look for the features in the table below rather than for bold promises.
 
-### How Dreamer works
+### How Mooncatch works
 
-Dreamer is an iPhone app built around the research view above. You tell your dream out loud right after waking - about 10 seconds is enough - then mark how it felt (anxiety, confusion, calm, joy or fear), whether it repeats and whether someone specific was in it. You get:
+Mooncatch is an iPhone app built around the research view above. You tell your dream out loud right after waking - about 10 seconds is enough - then mark how it felt (anxiety, confusion, calm, joy or fear), whether it repeats and whether someone specific was in it. You get:
 
 - **A personal interpretation in three lenses** - Psychology, Spiritual and Dream book. You choose the main one; the other two are a tap away.
 - **The three key symbols** of your dream, with what each one means in your version.
@@ -91,9 +91,9 @@ Dreamer is an iPhone app built around the research view above. You tell your dre
 - **An AI-generated image** of your dream and a **voice read-out** of the interpretation.
 - **A journal** that surfaces your recurring symbols and emotions over time, plus a **symbol library**.
 
-Dream texts are encrypted on Dreamer's servers. It costs $39.99 a year with a 7-day free trial, or $6.99 a week. It is a tool for reflection, not therapy, and it makes no predictions.
+Dream texts are encrypted on Mooncatch's servers. It costs $39.99 a year with a 7-day free trial, or $6.99 a week. It is a tool for reflection, not therapy, and it makes no predictions.
 
-|                           | Dream dictionary         | General chatbot              | Dream journal app  | Dreamer                        |
+|                           | Dream dictionary         | General chatbot              | Dream journal app  | Mooncatch                      |
 | ------------------------- | ------------------------ | ---------------------------- | ------------------ | ------------------------------ |
 | Reads the whole dream     | No, one symbol at a time | Yes, if you describe it well | Usually not        | Yes                            |
 | Asks how it felt          | No                       | Only if you add it           | Sometimes as a tag | Yes, built in                  |
@@ -119,7 +119,7 @@ This is exactly what a dictionary cannot see, and what a good dream interpretati
 
 ## Psychology, spiritual or dream book: choosing a lens
 
-Dreams have been read through many lenses, and no single one owns the truth. Dreamer offers three because people genuinely differ in what helps them.
+Dreams have been read through many lenses, and no single one owns the truth. Mooncatch offers three because people genuinely differ in what helps them.
 
 **Psychology** reads the dream through sleep research and emotion: what concern, feeling or relationship the dream may be working on. This is the lens closest to the science above, and to Carl Jung's idea that dreams compensate for what the waking mind leaves out.
 

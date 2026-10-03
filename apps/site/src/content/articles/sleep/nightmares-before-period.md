@@ -8,7 +8,7 @@ keywords:
   - nightmares perimenopause
 p1: false
 shortAnswer: 'Getting nightmares before period days is common. In the late part of the cycle, falling progesterone and a slightly warmer body are commonly linked to lighter, more broken sleep, so you wake mid-dream and remember more. Premenstrual mood shifts then color what you dream. Perimenopause can bring similar changes, often with night sweats.'
-contextCta: 'The same premenstrual nightmare can mean poor sleep, a mood dip or a real worry that the week amplified, depending on where you are in your cycle and your life. Track how your dreams change with your cycle in Dreamer - it asks about your feelings and situation and decodes your version, not the textbook one.'
+contextCta: 'The same premenstrual nightmare can mean poor sleep, a mood dip or a real worry that the week amplified, depending on where you are in your cycle and your life. Track how your dreams change with your cycle in Mooncatch - it asks about your feelings and situation and decodes your version, not the textbook one.'
 faq:
   - q: Why do I get nightmares during my period?
     a: 'Nightmares during period days often continue the pattern of the days before: sleep can still be disrupted by cramps, discomfort or waking to deal with bleeding, and every wake-up mid-dream makes a dream easier to remember. Fatigue and low mood can also tint dreams darker. For many people the effect fades as the period goes on and sleep settles.'

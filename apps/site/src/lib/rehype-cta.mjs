@@ -17,10 +17,10 @@ export function rehypeCta({ link }) {
         .pop()
         ?.replace(/\.md$/, '') ?? '';
     const href = link(`seo_${slug}`);
-    const box = el('aside', { className: ['cta-inline'], ariaLabel: 'Dreamer app' }, [
+    const box = el('aside', { className: ['cta-inline'], ariaLabel: 'Mooncatch app' }, [
       el('p', { className: ['cta-inline__text'] }, [text(front.contextCta ?? '')]),
       el('a', { className: ['cta-inline__link'], href, rel: 'noopener' }, [
-        text('Decode my dream in Dreamer'),
+        text('Decode my dream in Mooncatch'),
       ]),
     ]);
     const visit = (node) => {

@@ -9,7 +9,7 @@ keywords:
   - dreaming of death
 p1: false
 shortAnswer: 'What does it mean when you dream about dying? Almost never anything about your health or your future. Dying in a dream usually marks an ending - of a role, a habit, a relationship or a stage of life - and often the start of something new. It can also reflect anxiety, exhaustion or a sense of losing control.'
-contextCta: 'The same death dream can mean opposite things depending on how you died and what you felt - fear, peace or relief. Endings in dreams usually mean beginnings. Dreamer asks about your feelings and situation and finds which one yours is about.'
+contextCta: 'The same death dream can mean opposite things depending on how you died and what you felt - fear, peace or relief. Endings in dreams usually mean beginnings. Mooncatch asks about your feelings and situation and finds which one yours is about.'
 faq:
   - q: What is the dream about death meaning in psychology?
     a: 'In psychology, a dream about death is usually read symbolically. It tends to mark change: the end of a phase, an identity you are outgrowing, or a situation you want out of. It can also reflect anxiety or a feeling of being overwhelmed. Research on dreams shows they carry waking concerns and emotions, so the useful question is what in your life feels like it is ending.'

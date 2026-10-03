@@ -8,7 +8,7 @@ keywords:
   - dreaming of owls
 p1: false
 shortAnswer: 'What does it mean when you dream about owls? Most often the owl stands for noticing - insight you are close to, intuition you have not trusted yet, or the feeling of being watched and judged. Its link with night also makes it a common image for late-night worries, endings and transitions, which is where the messenger myths come from.'
-contextCta: 'An owl that stares at you in silence and one that calls from a tree outside your window can point to very different things. Dreamer asks how the owl made you feel and what is on your mind, and shows what your owl was trying to tell you - your version, not the textbook one.'
+contextCta: 'An owl that stares at you in silence and one that calls from a tree outside your window can point to very different things. Mooncatch asks how the owl made you feel and what is on your mind, and shows what your owl was trying to tell you - your version, not the textbook one.'
 faq:
   - q: What is the dream about owls meaning when the owl stares at you?
     a: 'A staring owl is one of the most common and most memorable versions. Its large forward-facing eyes look almost human, so the brain treats it as a watcher. The dream often reflects feeling observed or evaluated - by a boss, a family member, yourself - or the sense that you are about to see something clearly that you have been avoiding.'

@@ -39,8 +39,6 @@ export default defineConfig({
   markdown: { rehypePlugins: [[rehypeCta, { link: appStoreLink }]] },
   integrations: [
     sitemap({
-      // Placeholder legal pages stay out of the index until the real texts are published.
-      filter: (page) => !/\/(privacy|terms)$/.test(page),
       serialize: (item) => {
         const lastmod = lastChanged.get(item.url);
         return lastmod ? { ...item, lastmod: lastmod.toISOString() } : item;

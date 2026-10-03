@@ -10,7 +10,7 @@ keywords:
   - spiritual meaning of dreaming rats
 p1: true
 shortAnswer: 'What does it mean when you dream about rats? Usually that something small but persistent is bothering you - a worry you keep postponing, a person you no longer fully trust, or a situation that feels unclean. Rats carry disgust and the idea of betrayal, so the dream tends to track quiet unease rather than real danger.'
-contextCta: 'The same rat can mean a grudge, a messy flat or a colleague you doubt, depending on what you felt when it appeared. Dreamer asks about your feelings and your week and finds what is really gnawing at you - your version, not the textbook one.'
+contextCta: 'The same rat can mean a grudge, a messy flat or a colleague you doubt, depending on what you felt when it appeared. Mooncatch asks about your feelings and your week and finds what is really gnawing at you - your version, not the textbook one.'
 faq:
   - q: What is the most common dream about rats meaning?
     a: "The most common reading is a small, persistent worry - something that keeps nibbling at your attention without ever becoming a full crisis. The second is distrust: English uses 'rat' for an informer, and that sense often slips into dreams. Which one fits depends on whether the rat made you feel disgusted, scared or suspicious, and on what was going on in your life that week."

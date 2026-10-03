@@ -9,7 +9,7 @@ keywords:
   - why do i dream during a 20 minute nap
 p1: false
 shortAnswer: 'Why do I dream during naps? Because dreaming is not reserved for long night sleep. When you are short on sleep, a nap can slide into REM quickly, light non-REM sleep and the drift into sleep also produce dream images, and a nap ends abruptly, so you wake mid-dream and remember it.'
-contextCta: 'Nap dreams count too - a ten-minute plot can carry the same worry as a night-long one. Save it in Dreamer while it is fresh, and it decodes your version with your day and feelings in mind, not the textbook one.'
+contextCta: 'Nap dreams count too - a ten-minute plot can carry the same worry as a night-long one. Save it in Mooncatch while it is fresh, and it decodes your version with your day and feelings in mind, not the textbook one.'
 faq:
   - q: Why do I dream during short naps?
     a: 'Short naps sit close to the border between waking and sleep, where the brain produces dreamlike images easily. If you slept badly the night before, sleep can also tip into REM faster than usual. And because a short nap ends before you settle into deep sleep, you wake while the images are still in working memory, so you remember them.'

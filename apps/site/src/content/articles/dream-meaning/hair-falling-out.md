@@ -9,7 +9,7 @@ keywords:
   - dream about going bald female
 p1: false
 shortAnswer: 'A dream about hair falling out usually reflects stress about yourself: fear of aging, of losing attractiveness, strength or control, or simply feeling depleted. It belongs to the same family as teeth-falling-out dreams. Sometimes it also echoes something real, like noticing more hair in the shower or a recent change in your health.'
-contextCta: 'The same hair dream can be about stress, aging or a fresh start, depending on how the hair fell and how you felt watching it. Dreamer asks about your situation and shows what this dream says about your stress level - your version, not the textbook one.'
+contextCta: 'The same hair dream can be about stress, aging or a fresh start, depending on how the hair fell and how you felt watching it. Mooncatch asks about your situation and shows what this dream says about your stress level - your version, not the textbook one.'
 faq:
   - q: What is the dream meaning of hair falling out in clumps?
     a: 'Hair coming out in clumps usually reflects a sudden sense of loss or overload - too much happening at once and a fear that you are losing parts of yourself to it. It often appears during intense stress, after bad news, or when your appearance or reputation feels at stake. The shock in the dream mirrors how abrupt the change feels while you are awake.'

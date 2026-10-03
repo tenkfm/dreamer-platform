@@ -9,7 +9,7 @@ keywords:
   - spiritual meaning of dreaming vomiting
 p1: false
 shortAnswer: 'What does it mean when you dream about vomiting? Usually that something you could not digest in waking life - a feeling, a situation, a person, words you held back - is trying to get out. It often feels gross but ends in relief. Sometimes the trigger is simply physical, like a heavy late meal or an upset stomach.'
-contextCta: 'The same vomiting dream can mean relief or shame depending on where it happened, who saw it and how you felt afterward. Dreamer asks what you have been holding in and helps you see what you are trying to let go of - your version, not the textbook one.'
+contextCta: 'The same vomiting dream can mean relief or shame depending on where it happened, who saw it and how you felt afterward. Mooncatch asks what you have been holding in and helps you see what you are trying to let go of - your version, not the textbook one.'
 faq:
   - q: What is the dream about vomiting meaning in most cases?
     a: 'In most cases, a dream about vomiting is about rejection and release: your mind showing you something you cannot accept or keep inside any longer. It might be anger you swallowed, a decision you disagree with, or a relationship that makes you feel sick. The relief or disgust you felt afterward usually tells you which way the dream leans.'

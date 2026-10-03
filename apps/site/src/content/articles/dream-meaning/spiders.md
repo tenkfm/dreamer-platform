@@ -10,7 +10,7 @@ keywords:
   - dream about a spider meaning
 p1: false
 shortAnswer: 'What does it mean when you dream about spiders? Usually that you feel caught in something - a situation, a relationship or a plan that is quietly tightening around you - or that someone seems to be pulling strings. For some people the spider is creative, a patient builder. For arachnophobes, it may simply be fear rehearsing itself.'
-contextCta: 'The same spider can be a trap, a controlling person or your own patient creativity, depending on what it reminded you of. Tell Dreamer about your spider dream and how it felt, and it decodes your version, not the textbook one, in about 30 seconds.'
+contextCta: 'The same spider can be a trap, a controlling person or your own patient creativity, depending on what it reminded you of. Tell Mooncatch about your spider dream and how it felt, and it decodes your version, not the textbook one, in about 30 seconds.'
 faq:
   - q: What is the general dream meaning of spiders?
     a: 'The most common dream meaning of spiders is entanglement - feeling caught in a web of obligations, a manipulative dynamic or a plan that keeps growing. A second reading is control: the spider waits at the center and feels every vibration. A third, more hopeful one is creativity and patience, from the spider as weaver. Your emotion in the dream decides which fits.'

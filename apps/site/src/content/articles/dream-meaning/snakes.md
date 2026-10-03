@@ -10,7 +10,7 @@ keywords:
   - why do i dream about snakes
 p1: true
 shortAnswer: "The usual dream about snakes meaning is a threat you sense but cannot see clearly - a person, a worry or a situation that feels risky. Snakes also stand for change (they shed their skin), for desire and for healing. The snake's color, what it did and how you felt decide which reading is yours."
-contextCta: 'Color, place and feeling change a snake dream completely. A black snake in your bed and a green one in a river are different dreams. Tell Dreamer all three - it asks about your situation and decodes your version, not the textbook one.'
+contextCta: 'Color, place and feeling change a snake dream completely. A black snake in your bed and a green one in a river are different dreams. Tell Mooncatch all three - it asks about your situation and decodes your version, not the textbook one.'
 faq:
   - q: Why do I dream about snakes so often?
     a: "Frequent snake dreams usually track an ongoing concern: a person you do not fully trust, a risk you are taking, or a change that unsettles you. Some people also have a strong fear of snakes, which makes the image the brain's go-to picture for danger. Recurring dreams tend to follow recurring worries, so compare your snake dreams with what keeps coming up in your days."

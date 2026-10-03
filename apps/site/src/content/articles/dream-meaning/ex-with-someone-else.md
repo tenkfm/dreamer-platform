@@ -8,7 +8,7 @@ keywords:
   - dream about ex moving on
 p1: false
 shortAnswer: 'Psychologically, seeing your ex with someone else in a dream usually stirs up jealousy, a fear of being replaced, or the final acceptance that it is over. The spiritual meaning of dreaming about your ex with someone else is most often read as letting go. How you felt watching them - hurt, angry or calm - is the key to your version.'
-contextCta: 'The same dream of your ex with someone new can mean opposite things depending on how you felt watching them. Describe that feeling in Dreamer - it is the key Dreamer uses to decode your version, not the textbook one.'
+contextCta: 'The same dream of your ex with someone new can mean opposite things depending on how you felt watching them. Describe that feeling in Mooncatch - it is the key Mooncatch uses to decode your version, not the textbook one.'
 faq:
   - q: What does it mean to dream about your ex with someone else?
     a: 'It usually reflects your feelings about the ending rather than anything about their real love life. Jealousy suggests a part of you is still attached; sadness suggests grief that is still moving through; calm suggests acceptance. The dream often comes after a reminder - a photo, news from a friend, an anniversary - that brought the relationship back to mind.'

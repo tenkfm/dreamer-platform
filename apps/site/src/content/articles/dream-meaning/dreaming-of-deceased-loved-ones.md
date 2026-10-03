@@ -9,7 +9,7 @@ keywords:
   - dreaming of dead relatives
 p1: true
 shortAnswer: 'What does it mean when you dream about someone who passed away? Most often, it is grief and love doing their work at night. The sleeping brain revisits strong emotional memories, and the people we have lost are among the strongest. Many bereaved people find these dreams comforting, even when they also bring tears.'
-contextCta: 'The same dream of a loved one can mean very different things depending on what they did, what you felt and where you are in your grief. Dreamer asks about your feelings and situation and helps you understand your version - and lets you save these dreams to revisit.'
+contextCta: 'The same dream of a loved one can mean very different things depending on what they did, what you felt and where you are in your grief. Mooncatch asks about your feelings and situation and helps you understand your version - and lets you save these dreams to revisit.'
 faq:
   - q: What does it mean when you dream about dead people you didn't know?
     a: 'Dreams of dead strangers, or of death as a scene, usually have less to do with grief and more to do with change, endings or worry. A dead stranger can stand for a part of life that is over - a role, a habit, a phase. If the dream was frightening, it may reflect general anxiety. If it was calm, it may simply be the brain borrowing images from films, news or stories.'

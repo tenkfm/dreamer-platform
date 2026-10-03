@@ -9,7 +9,7 @@ keywords:
   - dream meaning underwear in public
 p1: false
 shortAnswer: 'What does it mean when you dream about not having clothes on? Usually it reflects feeling exposed - worried that others will see your flaws, that you are not as prepared as you look, or that you will be judged. The key detail is whether anyone noticed: if nobody did, the fear is mostly yours, not theirs.'
-contextCta: 'Being naked while everyone stares and being naked while nobody even looks up are opposite dreams. Did anyone notice? That detail changes everything - tell Dreamer, and it decodes your version against your feelings and your week, not the textbook one.'
+contextCta: 'Being naked while everyone stares and being naked while nobody even looks up are opposite dreams. Did anyone notice? That detail changes everything - tell Mooncatch, and it decodes your version against your feelings and your week, not the textbook one.'
 faq:
   - q: What is the dream meaning of being naked when nobody notices?
     a: 'This is one of the most common versions, and one of the most reassuring. You feel exposed, but nobody reacts. It often mirrors a fear of judgment that exists mainly in your own head - the worry that people will see through you, while in reality they are busy with their own lives. It can be a nudge to ease up on yourself.'

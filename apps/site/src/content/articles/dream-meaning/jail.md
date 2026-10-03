@@ -9,7 +9,7 @@ keywords:
   - spiritual meaning of dreaming about jail
 p1: false
 shortAnswer: 'What does it mean when you dream about jail? Most often it reflects a feeling of lost freedom - being stuck in a job, a relationship, a routine or an obligation - or guilt and fear of being judged. It is a picture of how a situation feels to you, not a warning that you will get into trouble.'
-contextCta: 'What feels like a cage right now? The same cell can mean guilt, burnout or a needed retreat depending on why you were locked up and how it felt. Dreamer asks about your feelings and your situation and decodes your version, not the textbook one.'
+contextCta: 'What feels like a cage right now? The same cell can mean guilt, burnout or a needed retreat depending on why you were locked up and how it felt. Mooncatch asks about your feelings and your situation and decodes your version, not the textbook one.'
 faq:
   - q: 'What is the most common dream about jail meaning?'
     a: 'The most common reading is restriction. A jail dream tends to appear when part of your life feels like a cell - a job you cannot leave, a relationship with tight rules, money that limits every choice, or caring for someone with no break. Guilt is the second most common reading, especially if you were arrested for something you actually did in the dream.'

@@ -10,7 +10,7 @@ keywords:
   - recurring dream for years
 p1: true
 shortAnswer: 'Why do I have the same recurring dream? Usually because something in your waking life keeps pressing the same emotional button - a worry, a conflict or a change you have not settled. The sleeping brain replays that theme in its own imagery, and the dream tends to fade or shift once the underlying issue eases.'
-contextCta: 'The same recurring dream can mean opposite things depending on how it felt and what is going on in your life. Dreamer keeps your dreams in one journal and finds the common thread between them - your pattern, not the textbook one.'
+contextCta: 'The same recurring dream can mean opposite things depending on how it felt and what is going on in your life. Mooncatch keeps your dreams in one journal and finds the common thread between them - your pattern, not the textbook one.'
 faq:
   - q: What causes recurring dreams?
     a: 'Most recurring dreams are driven by a concern that keeps coming back in waking life: a tense relationship, money pressure, a role you feel unready for, or an old hurt that a new situation has reopened. Emotional experiences are more likely to find their way into dreams than neutral ones, so a feeling you meet often becomes a plot you meet often.'

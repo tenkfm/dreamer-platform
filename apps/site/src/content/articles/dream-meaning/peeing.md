@@ -10,7 +10,7 @@ keywords:
   - dreaming of using the bathroom
 p1: false
 shortAnswer: 'What does it mean when you dream about peeing? Often it starts with your body: a full bladder sends a signal, and the sleeping brain builds a bathroom plot around it. When it is not physical, the dream usually reflects a need for relief, privacy or boundaries - especially if the toilet is dirty, public or has no doors.'
-contextCta: 'The same bathroom dream can be a full bladder or a story about privacy and relief, depending on how you woke up and what the toilet looked like. Dreamer asks about your night and your situation and helps you tell a body signal from a symbol.'
+contextCta: 'The same bathroom dream can be a full bladder or a story about privacy and relief, depending on how you woke up and what the toilet looked like. Mooncatch asks about your night and your situation and helps you tell a body signal from a symbol.'
 faq:
   - q: What does a dream about urinating mean?
     a: 'A dream about urinating has two common sources. The first is physical: your bladder is full and the brain weaves that pressure into a story, which is why you often wake up needing to go. The second is emotional: release after holding something in, or a need for private space and personal boundaries. How urgent the dream felt usually tells you which one it is.'

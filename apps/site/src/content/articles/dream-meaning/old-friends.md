@@ -8,7 +8,7 @@ keywords:
   - why dream about someone from the past
 p1: false
 shortAnswer: 'What does it mean when you dream about old friends? Usually less about them than about you: nostalgia for a time, the person you were back then, or a need that friendship used to meet and something in your life now does not. Often a recent event quietly echoed the past and pulled them back in.'
-contextCta: 'The same old friend can mean opposite things depending on how you parted and what is going on in your life now. Dreamer asks about your feelings and situation and connects the dream to your present, not the textbook one.'
+contextCta: 'The same old friend can mean opposite things depending on how you parted and what is going on in your life now. Mooncatch asks about your feelings and situation and connects the dream to your present, not the textbook one.'
 faq:
   - q: Why do I dream about someone from the past I haven't thought about in years?
     a: 'Sleep mixes recent and old memories, so a small trigger - a song, a smell, a street that looks like your old one, a new person who reminds you of them - can bring back someone you have not consciously thought of. The dream is less a message from them than a link your brain made between today and a past chapter that felt similar.'

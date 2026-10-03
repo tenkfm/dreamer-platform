@@ -27,7 +27,7 @@ const emotions = [
 const faq = [
   {
     q: 'Is the dream interpreter really free?',
-    a: 'Yes. You can interpret up to three dreams a day here, with no account. Each reading gives you the psychological lens and the three key symbols of your dream. The spiritual and dream-book lenses, an image of your dream, voice read-out and a journal of your patterns are in the Dreamer app.',
+    a: 'Yes. You can interpret up to three dreams a day here, with no account. Each reading gives you the psychological lens and the three key symbols of your dream. The spiritual and dream-book lenses, an image of your dream, voice read-out and a journal of your patterns are in the Mooncatch app.',
   },
   {
     q: 'How does the AI dream interpreter work?',
@@ -43,7 +43,7 @@ const faq = [
   },
   {
     q: 'Why does the app give a different, fuller reading?',
-    a: 'In Dreamer you tell your dream by voice right after waking, and the app reads it through all three lenses, remembers your earlier dreams and shows recurring symbols and emotions over time. A single dream on a website cannot see those patterns.',
+    a: 'In Mooncatch you tell your dream by voice right after waking, and the app reads it through all three lenses, remembers your earlier dreams and shows recurring symbols and emotions over time. A single dream on a website cannot see those patterns.',
   },
 ];
 
@@ -51,7 +51,7 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'Dreamer - Free AI Dream Interpreter',
+    name: 'Mooncatch - Free AI Dream Interpreter',
     url: 'https://dreamerapp.io/dream-interpreter',
     applicationCategory: 'LifestyleApplication',
     operatingSystem: 'Any',
@@ -72,7 +72,7 @@ const jsonLd = [
 ---
 
 <Base
-  title="Free AI Dream Interpreter: Decode Your Dream | Dreamer"
+  title="Free AI Dream Interpreter: Decode Your Dream | Mooncatch"
   description="Describe your dream and get a free AI dream interpretation in seconds: what your mind is working through and the three key symbols of your dream. No sign-up."
   jsonLd={jsonLd}
   promo={false}
@@ -160,7 +160,7 @@ const jsonLd = [
       <h3 class="sub">Key symbols</h3>
       <ul id="symbols" class="symbols"></ul>
 
-      <h3 class="sub">More in the Dreamer app</h3>
+      <h3 class="sub">More in the Mooncatch app</h3>
       <div class="locked-grid">
         <button type="button" class="locked glass-lite" data-locked="spiritual">
           <span class="locked__label">Spiritual lens</span>
@@ -168,7 +168,7 @@ const jsonLd = [
             Signs, symbols and inner guidance in your dream, read through the spiritual lens - what this
             image may be inviting you to notice in yourself right now.
           </span>
-          <span class="lock">Unlock in Dreamer</span>
+          <span class="lock">Unlock in Mooncatch</span>
         </button>
         <button type="button" class="locked glass-lite" data-locked="dreamBook">
           <span class="locked__label">Dream book lens</span>
@@ -176,12 +176,12 @@ const jsonLd = [
             The classic meanings of each image of your dream, gathered from centuries of dream books -
             what the old interpreters would have said.
           </span>
-          <span class="lock">Unlock in Dreamer</span>
+          <span class="lock">Unlock in Mooncatch</span>
         </button>
         <button type="button" class="locked locked--image" data-locked="image">
           <span class="locked__img" aria-hidden="true"></span>
           <span class="locked__label locked__label--light">An image of your dream</span>
-          <span class="lock">Unlock in Dreamer</span>
+          <span class="lock">Unlock in Mooncatch</span>
         </button>
       </div>
       <ul class="features">
@@ -193,12 +193,12 @@ const jsonLd = [
       <div id="cta" class="cta glass">
         <div data-platform="ios" hidden>
           <h3>See all three lenses for this dream</h3>
-          <p>Tell your next dream by voice in Dreamer and get the full reading, the image and your patterns.</p>
+          <p>Tell your next dream by voice in Mooncatch and get the full reading, the image and your patterns.</p>
           <StoreButton campaign="web_interpreter" />
         </div>
         <div data-platform="desktop" hidden class="cta__desktop">
           <div>
-            <h3>Get Dreamer on your iPhone</h3>
+            <h3>Get Mooncatch on your iPhone</h3>
             <p>Scan the code with your phone's camera, or get the link by email.</p>
             <form class="email-form" data-source="send_to_phone" novalidate>
               <label class="sr" for="email-desktop">Your email</label>
@@ -206,7 +206,7 @@ const jsonLd = [
               <button type="submit" class="btn btn-primary">Send to my phone</button>
               <label class="consent">
                 <input type="checkbox" name="consent" /> Also send me occasional tips about dreams and news
-                from Dreamer
+                from Mooncatch
               </label>
               <div class="alert" role="alert" hidden>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.01"></path></svg>
@@ -215,10 +215,10 @@ const jsonLd = [
               <p class="done" aria-live="polite" hidden></p>
             </form>
           </div>
-          <a class="qr" href={appStoreLink('web_interpreter_qr')} aria-label="Dreamer on the App Store" data-cta="qr" set:html={qr} />
+          <a class="qr" href={appStoreLink('web_interpreter_qr')} aria-label="Mooncatch on the App Store" data-cta="qr" set:html={qr} />
         </div>
         <div data-platform="android" hidden>
-          <h3>Dreamer is on iPhone for now</h3>
+          <h3>Mooncatch is on iPhone for now</h3>
           <p>Leave your email and we'll write once when it comes to Android.</p>
           <form class="email-form" data-source="android_waitlist" novalidate>
             <label class="sr" for="email-android">Your email</label>
@@ -242,14 +242,14 @@ const jsonLd = [
       </div>
       <p id="share-note" class="hint" aria-live="polite"></p>
       <p class="small">
-        Dreamer is a tool for reflection, not medical or psychological care. Your dream is encrypted
+        Mooncatch is a tool for reflection, not medical or psychological care. Your dream is encrypted
         and deleted after 90 days.
       </p>
     </section>
 
     <section id="limit" class="limit" hidden>
       <h2>That's all the free readings for today</h2>
-      <p>Come back tomorrow for three more - or tell every dream in the Dreamer app, with all three lenses.</p>
+      <p>Come back tomorrow for three more - or tell every dream in the Mooncatch app, with all three lenses.</p>
     </section>
   </div>
 
@@ -273,7 +273,7 @@ const jsonLd = [
         <h2 class="h2">Why one lens here, three in the app</h2>
         <p>
           A dream means most against your life and your other dreams. In{' '}
-          <a href="/dream-interpretation/ai">the Dreamer app</a> you tell it by voice right after
+          <a href="/dream-interpretation/ai">the Mooncatch app</a> you tell it by voice right after
           waking, see it through psychology, a spiritual lens and the classic dream book, get an
           image of it, and watch recurring symbols surface over the weeks.
         </p>

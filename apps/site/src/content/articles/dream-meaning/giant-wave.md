@@ -9,7 +9,7 @@ keywords:
   - recurring dream nuclear bomb
 p1: false
 shortAnswer: 'A recurring dream giant wave usually mirrors emotional overload: something big is building in your life and you can see it coming but cannot stop it. The wave is the feeling, its size is the intensity, and what you do in the dream - run, freeze, survive - shows how you are coping right now.'
-contextCta: 'The same giant wave can mean dread or relief depending on whether you ran, froze or rode it out. Dreamer asks how the wave felt and what is building in your life, and decodes your version in about 30 seconds, not the textbook one.'
+contextCta: 'The same giant wave can mean dread or relief depending on whether you ran, froze or rode it out. Mooncatch asks how the wave felt and what is building in your life, and decodes your version in about 30 seconds, not the textbook one.'
 faq:
   - q: What does a dream about ocean waves mean?
     a: 'A dream about ocean waves depends on their size and your position. Calm, rolling waves often show up in periods of steady change you feel able to handle. Rough or rising waves tend to appear when feelings are stirring faster than you can sort them. Watching waves from the shore usually reflects observing a situation rather than being caught in it.'

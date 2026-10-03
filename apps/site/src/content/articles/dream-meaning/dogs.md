@@ -9,7 +9,7 @@ keywords:
   - spiritual meaning of dreaming dogs
 p1: false
 shortAnswer: 'What does it mean when you dream about dogs? Most often, the dream is about loyalty, friendship and protection - the people you count on, or your own role as someone who looks after others. A friendly dog usually mirrors trust and companionship; a lost, hurt or unfamiliar dog tends to reflect worry about a relationship or feeling unprotected.'
-contextCta: 'The same dog can be a loyal friend, a guilty conscience or a pet you miss, depending on whose dog it was and how you felt. Your dog dream is personal - tell Dreamer about it, and it decodes your version, not the textbook one, in about 30 seconds.'
+contextCta: 'The same dog can be a loyal friend, a guilty conscience or a pet you miss, depending on whose dog it was and how you felt. Your dog dream is personal - tell Mooncatch about it, and it decodes your version, not the textbook one, in about 30 seconds.'
 faq:
   - q: What is the most common dream about dogs meaning?
     a: 'The most common reading is loyalty and companionship. Dogs are the animal we most associate with unconditional friendship, so a dream dog often stands for a friend, a partner or the kind of support you have or want. The details then shift the meaning: a dog that guards you points to protection, a lost dog to a relationship you worry about losing.'

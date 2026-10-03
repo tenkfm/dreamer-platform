@@ -12,7 +12,7 @@ keywords:
   - lucid dreaming reality checks
 p1: true
 shortAnswer: 'The lucid dreaming techniques with the best track record for beginners are a dream journal, reality checks, MILD (setting the intention to notice you are dreaming), WBTB (waking briefly before your last sleep cycles) and, for later, WILD. Research shows none works reliably for everyone, but MILD combined with WBTB is the usual starting point.'
-contextCta: 'Lucid dreaming starts with a dream journal - the dreams you remember are where your dreamsigns hide. Dreamer makes it a 30-second voice habit and surfaces the symbols and feelings that keep repeating, so you know what to watch for.'
+contextCta: 'Lucid dreaming starts with a dream journal - the dreams you remember are where your dreamsigns hide. Mooncatch makes it a 30-second voice habit and surfaces the symbols and feelings that keep repeating, so you know what to watch for.'
 faq:
   - q: How do you achieve lucid dreaming as a beginner?
     a: 'Start by remembering more dreams: keep a journal for a week or two before anything else. Then add reality checks during the day and the MILD intention at night. Once you recall a dream or more most nights, try WBTB on a weekend morning. Most beginners need weeks, not days, and progress usually shows first as dreams that feel almost lucid.'

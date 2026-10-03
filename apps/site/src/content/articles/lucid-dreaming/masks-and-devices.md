@@ -10,7 +10,7 @@ keywords:
   - lucid dreaming glasses
 p1: false
 shortAnswer: 'A lucid dreaming mask or headband tries to detect when you are in REM sleep and give you a light, sound or vibration cue that you learn to recognize inside a dream. The idea is grounded in real research, but no device makes lucid dreams happen on its own, and none works reliably for everyone.'
-contextCta: 'No device needed to start. The same cue can work for one dreamer and do nothing for another, depending on how well you know your own dreams. Dreamer works with just your voice: say your dream in seconds after waking and watch your dreamsigns build up.'
+contextCta: 'No device needed to start. The same cue can work for one dreamer and do nothing for another, depending on how well you know your own dreams. Mooncatch works with just your voice: say your dream in seconds after waking and watch your dreamsigns build up.'
 faq:
   - q: Do lucid dreaming devices actually work?
     a: 'Some help some people, none is a guarantee. Devices that detect REM sleep and give a cue are based on a real principle - external signals can reach a dreamer, and lab dreamers have even answered researchers from REM sleep. But induction reviews find no method works reliably for everyone, and a device only helps if you have trained yourself to notice its cue and question whether you are dreaming.'

@@ -9,7 +9,7 @@ keywords:
   - what does it mean when you dream about crocodiles
 p1: false
 shortAnswer: 'What does it mean when you dream about alligators? Most often it reflects a danger you sense but cannot fully see - a problem lying just under the surface, a person whose friendliness you doubt, or stress you keep pushing down. The detail that matters most is whether the animal was hidden in the water or out in the open.'
-contextCta: 'An alligator hidden in murky water and one sunning itself on the bank can point to very different things in your life. Dreamer asks how you felt and what is going on this week, then helps you find what is hiding under your surface, not a generic one.'
+contextCta: 'An alligator hidden in murky water and one sunning itself on the bank can point to very different things in your life. Mooncatch asks how you felt and what is going on this week, then helps you find what is hiding under your surface, not a generic one.'
 faq:
   - q: What does it mean when you dream about crocodiles instead of alligators?
     a: 'For dream purposes the two are nearly interchangeable. Your brain picks whichever image it has seen more - alligators if you know Florida or Louisiana, crocodiles if you have watched safari shows or live in Australia or Africa. Some people link crocodiles with more aggression and alligators with lurking stillness, but the plot and the feeling decide the meaning far more than the species.'

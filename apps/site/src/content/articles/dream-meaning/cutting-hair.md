@@ -8,7 +8,7 @@ keywords:
   - what does it mean when you dream about cutting your hair
 p1: false
 shortAnswer: 'A dream about cutting hair short usually reflects a wish for change: shedding an old look, role or relationship to try on a new version of yourself. Who holds the scissors matters. Cutting it yourself suggests a choice you are ready to make; someone else cutting it suggests change happening to you. Regret points to second thoughts.'
-contextCta: 'The same short haircut can mean freedom or loss depending on who cut it and how you felt in the mirror. Dreamer asks what is changing in your life and helps you read whether you are ready for it - your version, not the textbook one.'
+contextCta: 'The same short haircut can mean freedom or loss depending on who cut it and how you felt in the mirror. Mooncatch asks what is changing in your life and helps you read whether you are ready for it - your version, not the textbook one.'
 faq:
   - q: What does it mean when you dream about cutting your hair?
     a: 'Dreaming about cutting your hair usually means some part of you wants change. Hair carries identity - style, age, femininity or masculinity, a whole period of life - so cutting it is a quick way for the dreaming mind to try on a different self. A trim tends to reflect small adjustments; a dramatic cut tends to reflect bigger decisions you are weighing.'

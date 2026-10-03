@@ -7,7 +7,7 @@ keywords:
   - dream about shark attack
 p1: false
 shortAnswer: 'The most common dream about sharks meaning is a hidden threat in emotional territory - something dangerous moving under the surface of a relationship, a workplace or your own feelings. Water in dreams often stands for emotion, and the shark is what you sense but cannot quite see. It can also mirror an aggressive, competitive environment where you feel like prey.'
-contextCta: 'The same shark can be a rival at work, a tense relationship or a feeling you keep under the surface, depending on the water and what you felt. Dreamer decodes the water around the shark too - your version, not the textbook one, in about 30 seconds.'
+contextCta: 'The same shark can be a rival at work, a tense relationship or a feeling you keep under the surface, depending on the water and what you felt. Mooncatch decodes the water around the shark too - your version, not the textbook one, in about 30 seconds.'
 faq:
   - q: What does a dream about shark attack mean?
     a: 'A dream about shark attack usually means a threat you sensed but could not see has finally surfaced - a conflict breaking out, a rival making a move or a feeling you suppressed suddenly overwhelming you. Because the shark comes from below, the attack often mirrors something you were warned about by instinct rather than evidence. Notice what the water was like and who else was there.'

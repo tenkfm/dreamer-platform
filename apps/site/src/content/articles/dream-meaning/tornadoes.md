@@ -9,7 +9,7 @@ keywords:
   - dreaming of tornado
 p1: false
 shortAnswer: 'What does it mean when you dream about tornadoes? Usually that something in your life feels chaotic and unpredictable - a conflict, a volatile person or your own swirling emotions. Unlike a slow threat, a tornado can turn at any moment, so the dream often reflects tension where you cannot tell where the damage will land.'
-contextCta: "The same tornado can point to someone else's anger or your own, depending on where it touched down and whether you hid or watched. Dreamer asks about your feelings and situation and finds the storm in your waking life, not the textbook one."
+contextCta: "The same tornado can point to someone else's anger or your own, depending on where it touched down and whether you hid or watched. Mooncatch asks about your feelings and situation and finds the storm in your waking life, not the textbook one."
 faq:
   - q: What is the meaning of a dream about a tornado?
     a: 'A dream about a tornado usually reflects chaos you cannot steer: an argument that keeps flaring, a household with unpredictable moods, or emotions that spin faster than you can name them. The details refine it. Hiding suggests self-protection, watching suggests worry from a distance, and being caught inside suggests you feel pulled into a conflict that is not fully yours.'

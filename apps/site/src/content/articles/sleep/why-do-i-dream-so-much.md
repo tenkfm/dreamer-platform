@@ -10,7 +10,7 @@ keywords:
   - is dreaming often a good thing
 p1: true
 shortAnswer: 'Why do I dream so much every night? You probably do not dream more than other people - everyone dreams every night. What differs is how many dreams you remember. Stress, broken sleep, alcohol, some medications, quitting cannabis and simply paying attention to dreams all make more of them stick when you wake up.'
-contextCta: 'If you remember a lot, you have a lot to decode - and the same busy dream night can mean stress, broken sleep or a mind working through something big. Dreamer helps you keep a dream journal and reads your dreams against your own feelings and situation.'
+contextCta: 'If you remember a lot, you have a lot to decode - and the same busy dream night can mean stress, broken sleep or a mind working through something big. Mooncatch helps you keep a dream journal and reads your dreams against your own feelings and situation.'
 faq:
   - q: 'Why do I dream every night?'
     a: 'Because dreaming is a normal part of sleep. Your brain cycles through sleep stages several times a night, and dreams occur in REM sleep and in other stages too. People who say they never dream are usually just not remembering. If you recall dreams every night, you are noticing something that happens to everyone, not experiencing something unusual.'

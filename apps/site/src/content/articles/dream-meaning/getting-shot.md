@@ -9,7 +9,7 @@ keywords:
   - dream about being shot in the head
 p1: false
 shortAnswer: 'What does it mean when you dream about getting shot? Usually it mirrors something that hit you fast and from a distance - a harsh comment, a sudden conflict, news you did not see coming. Where the bullet landed, who fired and whether you survived show which part of your life took the hit.'
-contextCta: 'The same gunshot can mean criticism, conflict or simple overload depending on who fired and how you felt. Dreamer asks about your feelings and situation and decodes your version, not the textbook one.'
+contextCta: 'The same gunshot can mean criticism, conflict or simple overload depending on who fired and how you felt. Mooncatch asks about your feelings and situation and decodes your version, not the textbook one.'
 faq:
   - q: What does it mean when you dream about getting shot but not dying?
     a: 'It usually means something hurt you but did not knock you out. A setback, a sharp remark or a rejection landed, and part of you is checking the damage and noticing you are still standing. Many people find this version oddly reassuring once they link it to the day. If you kept walking or talking after the shot, the dream is often showing resilience, not weakness.'

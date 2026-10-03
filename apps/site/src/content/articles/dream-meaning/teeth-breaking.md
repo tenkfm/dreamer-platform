@@ -8,7 +8,7 @@ keywords:
   - what does it mean when you dream about one tooth falling out
 p1: false
 shortAnswer: 'A dream about teeth breaking and falling out usually reflects pressure that has turned into damage - something you held onto too hard finally gave way. Crumbling teeth point to slow wear, like burnout, while a clean break suggests a sudden shock. One tooth means one specific issue; front teeth are about how others see you.'
-contextCta: 'Small details change the meaning: a cracked front tooth and a crumbling molar can point to opposite things depending on how you felt. Describe yours in Dreamer - it asks about your situation and decodes your version, not the textbook one.'
+contextCta: 'Small details change the meaning: a cracked front tooth and a crumbling molar can point to opposite things depending on how you felt. Describe yours in Mooncatch - it asks about your situation and decodes your version, not the textbook one.'
 faq:
   - q: What does it mean when you dream about one tooth falling out?
     a: 'One tooth usually points to one thing: a single relationship, decision or problem that feels loose. It is more focused than a whole mouth of teeth falling out, which tends to mean overwhelm. Ask which one issue you have been turning over all week. If the tooth came out easily and without pain, you may be more ready to let it go than you think.'

@@ -9,7 +9,7 @@ keywords:
   - dream about a bear chasing me
 p1: false
 shortAnswer: "A dream about being chased by a bear usually reflects something big and powerful you feel you cannot face head-on - an authority figure, a problem that has grown too large, or anger (yours or someone else's) that you keep at a distance. Chase dreams are among the most common dreams, and the bear adds weight, strength and raw force."
-contextCta: 'The same bear can be a boss, a parent, a debt or your own temper, depending on what you were running from and how it felt. What are you running from? Dreamer asks about your feelings and situation and helps you name it - your version, not the textbook one.'
+contextCta: 'The same bear can be a boss, a parent, a debt or your own temper, depending on what you were running from and how it felt. What are you running from? Mooncatch asks about your feelings and situation and helps you name it - your version, not the textbook one.'
 faq:
   - q: What does it mean when you dream about bears?
     a: 'Bears in dreams usually stand for power and raw strength - an authority figure, a protective parent, a force of nature or your own temper. Calm bears tend to reflect strength you can draw on, while aggressive bears reflect power you fear. A bear that is sleeping or hibernating often mirrors withdrawal and rest. The behavior of the bear tells you which reading fits.'

@@ -9,7 +9,7 @@ keywords:
   - dreaming of fish
 p1: false
 shortAnswer: 'What does it mean when you dream about fish? Usually something about abundance, emotions or intuition - catching an opportunity, feeling what moves beneath the surface, or sensing something you cannot yet put into words. Many families say a fish dream means someone is pregnant, but that is folklore: no research shows a dream can detect or predict a pregnancy.'
-contextCta: 'The same fish can mean an opportunity, a feeling slipping away or a family story about babies, depending on the water and what you felt. Separate folklore from meaning - Dreamer asks about your feelings and situation and decodes your version in about 30 seconds.'
+contextCta: 'The same fish can mean an opportunity, a feeling slipping away or a family story about babies, depending on the water and what you felt. Separate folklore from meaning - Mooncatch asks about your feelings and situation and decodes your version in about 30 seconds.'
 faq:
   - q: What is the most common dream about fish meaning?
     a: 'The most common reading is abundance and opportunity - fish have long stood for food, wealth and fertility. A second reading is emotional: fish live in water, which dreams often use for feelings, so how the fish behaved can mirror your inner state. A third is intuition, things moving below the surface that you sense before you understand them.'

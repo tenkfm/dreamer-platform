@@ -9,7 +9,7 @@ keywords:
   - lucid dreaming sleep paralysis
 p1: false
 shortAnswer: 'Lucid dreaming vs sleep paralysis comes down to where your mind is. In a lucid dream you are inside a dream and know it, usually free to move in the dream world. In sleep paralysis you are awake in your real bedroom while your body is still in the stillness of REM sleep, often with frightening imagery.'
-contextCta: 'Was it a lucid dream, sleep paralysis or both? The details decide - where you were, what you saw, how it felt. Record what you saw in Dreamer right after waking, and it helps you read your version and track whether it repeats.'
+contextCta: 'Was it a lucid dream, sleep paralysis or both? The details decide - where you were, what you saw, how it felt. Record what you saw in Mooncatch right after waking, and it helps you read your version and track whether it repeats.'
 faq:
   - q: Can lucid dreaming cause sleep paralysis?
     a: 'It can make it more likely for some people, mainly through the techniques. Methods that keep you aware while falling asleep, such as WILD, or that break up the night with alarms, push you toward the boundary between REM sleep and waking where sleep paralysis happens. Lucid dreams that arise inside an ordinary dream are less tied to it. Regular sleep lowers the odds.'

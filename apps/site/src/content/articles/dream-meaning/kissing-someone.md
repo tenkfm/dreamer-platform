@@ -9,7 +9,7 @@ keywords:
   - what does it mean when you dream about kissing someone you've never met
 p1: false
 shortAnswer: 'What does it mean when you dream about kissing someone? Most often it is about closeness, not romance: a wish to connect, to be accepted, or to take on a quality that person stands for. Who you kissed and how it felt matter more than the kiss itself - an ex, a friend and a stranger point in different directions.'
-contextCta: 'The same kiss can mean opposite things depending on who it was and how it felt. Tell Dreamer who you kissed - it asks about your feelings and situation and decodes your version, not the textbook one.'
+contextCta: 'The same kiss can mean opposite things depending on who it was and how it felt. Tell Mooncatch who you kissed - it asks about your feelings and situation and decodes your version, not the textbook one.'
 faq:
   - q: Does dreaming of kissing someone mean I like them?
     a: 'Not necessarily. Dreaming of kissing someone can reflect attraction, but just as often it reflects admiration, gratitude or a wish to be closer in a non-romantic way. Dreams also pull people in almost at random from recent memory. Ask yourself how you felt during the kiss and what that person represents to you - their confidence, their warmth, their life - before reading it as a crush.'

@@ -9,7 +9,7 @@ keywords:
   - recurring romantic dreams same person
 p1: false
 shortAnswer: 'A recurring dream with the same person usually means they are tied to something ongoing in you: attraction, unfinished business, or a quality you project onto them. The spiritual meaning of dreaming about the same person romantically is often read as a soul connection. Psychologically, it more often reflects longing for what that person represents.'
-contextCta: 'The same recurring person can mean opposite things depending on who they are to you and how the dreams feel. Dreamer tracks who keeps showing up in your dreams and why, and decodes your version, not the textbook one.'
+contextCta: 'The same recurring person can mean opposite things depending on who they are to you and how the dreams feel. Mooncatch tracks who keeps showing up in your dreams and why, and decodes your version, not the textbook one.'
 faq:
   - q: What do recurring dreams about the same person mean?
     a: 'They usually mean the person is linked to something that keeps coming up for you - a feeling, a question, a hope or a worry. Dream content stays consistent within a person over time and reflects their concerns and relationships, so someone important to you, or important to a current issue, tends to return. Compare the dreams: what stays the same is the clue.'

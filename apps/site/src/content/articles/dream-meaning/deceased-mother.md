@@ -8,7 +8,7 @@ keywords:
   - spiritual meaning of dreaming my deceased grandmother
 p1: false
 shortAnswer: 'Many traditions describe the spiritual meaning of dreaming of deceased mother figures as a visit, a blessing or a message of reassurance. Psychology adds a gentle second view: these dreams are grief and love at work, often arriving when you need her support, when something was left unsaid, or at a moment she would have shared.'
-contextCta: 'The same dream of your mother can mean very different things depending on what she did, how you felt and what is happening in your life now. Dreamer asks about your feelings and situation, helps you understand your version, and lets you save these dreams to see how they change over time.'
+contextCta: 'The same dream of your mother can mean very different things depending on what she did, how you felt and what is happening in your life now. Mooncatch asks about your feelings and situation, helps you understand your version, and lets you save these dreams to see how they change over time.'
 faq:
   - q: What does it mean to dream about your dead mother?
     a: 'To dream about your dead mother is usually to meet your grief, your memories and your needs in one place. She often appears when you need what she gave you - comfort, advice, belief in you - or when a conversation with her feels unfinished. Many people find the dreams comforting even when they bring tears, and they often change as grief changes.'

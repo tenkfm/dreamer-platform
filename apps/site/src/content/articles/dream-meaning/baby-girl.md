@@ -9,7 +9,7 @@ keywords:
   - spiritual meaning of dreaming of a baby girl
 p1: false
 shortAnswer: 'A dream about having a baby girl usually reflects something new and tender in your life - a fresh start, a creative project or a softer, more open side of yourself that needs care. It can also mirror a real hope for a daughter. It does not predict a pregnancy or the sex of a baby.'
-contextCta: 'Describe your baby dream to Dreamer and see what it reflects. A baby girl can mean a new start, a creative project or your own younger self depending on how you felt holding her - Dreamer asks and decodes your version, not the textbook one.'
+contextCta: 'Describe your baby dream to Mooncatch and see what it reflects. A baby girl can mean a new start, a creative project or your own younger self depending on how you felt holding her - Mooncatch asks and decodes your version, not the textbook one.'
 faq:
   - q: What does dreaming of having a baby girl mean if I am not pregnant?
     a: 'Most of the time it is about something new you are nurturing: a project, a relationship, a change in how you treat yourself. A baby girl tends to bring qualities like gentleness, curiosity and openness into the picture. Ask what in your life is young, fragile and promising right now - that is usually what the dream is holding.'

@@ -9,7 +9,7 @@ keywords:
   - lucid dreaming while pregnant
 p1: false
 shortAnswer: 'Nightmares during pregnancy are common and usually not a sign that anything is wrong. Pregnancy brings broken sleep, so you wake mid-dream more often and remember more, along with big emotional changes and real worries about birth, the baby and your new life. Dreams rehearse those worries, sometimes in frightening ways.'
-contextCta: 'Pregnancy dreams are intense, and the same dream about losing the baby can mean exhaustion, fear of not being ready or worry about a partner, depending on your week and your feelings. Dreamer helps you make sense of them - it asks about your situation and decodes your version, not the textbook one.'
+contextCta: 'Pregnancy dreams are intense, and the same dream about losing the baby can mean exhaustion, fear of not being ready or worry about a partner, depending on your week and your feelings. Mooncatch helps you make sense of them - it asks about your situation and decodes your version, not the textbook one.'
 faq:
   - q: Why do I have nightmares while pregnant?
     a: 'Nightmares while pregnant usually come from a mix of things. Sleep is more broken, so you wake during dreams and remember them. Your mind is busy with huge changes, from birth to money to identity, and dreams carry the emotional load of waking life. Pregnancy hormones are also commonly linked to more vivid dreams, though the exact role is not fully mapped.'

@@ -10,7 +10,7 @@ keywords:
   - spiritual meaning of vivid dreaming
 p1: true
 shortAnswer: "Why do I dream so vividly? Usually because something is boosting or fragmenting your REM sleep - catching up after short nights, stress, alcohol wearing off, pregnancy, supplements such as melatonin, or stopping a substance - and because you wake close to the dream. The brain's sensory areas are active in REM, so dreams can feel real."
-contextCta: 'Vivid dreams are the easiest to decode, and the same intense dream can mean stress, recovery or a big change depending on your week. Dreamer lets you record yours by voice the moment you wake and reads it against your own feelings and situation.'
+contextCta: 'Vivid dreams are the easiest to decode, and the same intense dream can mean stress, recovery or a big change depending on your week. Mooncatch lets you record yours by voice the moment you wake and reads it against your own feelings and situation.'
 faq:
   - q: 'Why do I dream vividly every night?'
     a: 'Nightly vivid dreams usually point to an ongoing factor rather than a single bad night - steady stress, regular alcohol in the evening, a medication or supplement, pregnancy, irregular sleep or frequent awakenings. Some people are also natural high recallers. If vivid dreams are new and constant, look at what changed around the time they started.'

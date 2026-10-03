@@ -10,7 +10,7 @@ keywords:
   - recurring dream about a house
 p1: true
 shortAnswer: 'A recurring dream finding new rooms in house layouts you know by heart usually points to something new in you: a talent, a feeling, a possibility or a need for more space that you have not explored yet. If the house stands for the self, a new room is a part of you that was there all along.'
-contextCta: 'The same hidden room can mean a new talent, an old memory or a need for more space depending on what was inside and how it felt. Dreamer asks about your feelings and situation and decodes your version - with an image of the dream you described.'
+contextCta: 'The same hidden room can mean a new talent, an old memory or a need for more space depending on what was inside and how it felt. Mooncatch asks about your feelings and situation and decodes your version - with an image of the dream you described.'
 faq:
   - q: What does a recurring dream about hidden rooms mean?
     a: 'A recurring dream about hidden rooms usually points to parts of yourself or your life you have not fully explored: an interest, an ability, a memory or a feeling. The repetition often means the possibility keeps calling. Notice what the rooms contain and whether they change over time. Many people find the rooms get brighter or more lived-in as they act on what the dream suggests.'

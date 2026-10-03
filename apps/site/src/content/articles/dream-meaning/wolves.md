@@ -8,7 +8,7 @@ keywords:
   - dream interpretation wolf
 p1: false
 shortAnswer: 'What does it mean when you dream about wolves? Usually it points to instinct, belonging and threat at once. A wolf that attacks tends to mirror pressure you feel cornered by, a watching wolf reflects something you sense but have not faced, and a pack or a lone wolf often tracks how you feel about fitting in.'
-contextCta: 'Lone wolf or pack, hunter or guardian - the same animal can mean opposite things depending on how you felt when it looked at you. Dreamer asks about your feelings and your week and decodes your wolf, not the textbook one, in about 30 seconds.'
+contextCta: 'Lone wolf or pack, hunter or guardian - the same animal can mean opposite things depending on how you felt when it looked at you. Mooncatch asks about your feelings and your week and decodes your wolf, not the textbook one, in about 30 seconds.'
 faq:
   - q: What does dreaming of wolves mean in general?
     a: 'Dreaming of wolves usually brings together three ideas your mind associates with the animal - wild instinct, the loyalty of a pack and the danger of a predator. Which one dominates depends on the plot. An attack leans toward threat, a calm wolf toward instinct or protection, and a pack or a lone wolf toward belonging. The feeling in the dream is the best guide.'

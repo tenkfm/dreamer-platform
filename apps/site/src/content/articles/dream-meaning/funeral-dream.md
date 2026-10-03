@@ -7,7 +7,7 @@ keywords:
   - dream about funeral meaning
 p1: false
 shortAnswer: 'A funeral dream is rarely about death. Most often it marks an ending you are still processing - a role, a habit, a relationship or a stage of life. The spiritual meaning of dreaming of attending a funeral, in most traditions, is closure that makes room for something new. Whose funeral it was and what you felt matter most.'
-contextCta: 'The same funeral can mean grief, relief or guilt depending on whose coffin it was and what you felt standing there. Dreamer asks the right questions about your dream details and decodes your version, not the textbook one.'
+contextCta: 'The same funeral can mean grief, relief or guilt depending on whose coffin it was and what you felt standing there. Mooncatch asks the right questions about your dream details and decodes your version, not the textbook one.'
 faq:
   - q: What is the dream about funeral meaning in simple terms?
     a: 'In simple terms, a funeral dream is your mind staging a goodbye. It borrows the most recognizable ritual of ending it knows to process something that is finishing or needs to finish - a job, a relationship, a version of yourself. The person in the coffin and your feeling in the dream tell you which ending it is. It is not a forecast that anyone will die.'

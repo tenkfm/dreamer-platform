@@ -10,7 +10,7 @@ keywords:
   - to dream about your ex
 p1: true
 shortAnswer: 'What does it mean when you dream about your ex? Usually not that you want them back. The ex is often a stand-in for unfinished feelings, for a comparison with your current life, or for the person you were back then. The dream says more about you right now than about them.'
-contextCta: 'The same ex dream can mean opposite things depending on how you felt in it and what is happening in your love life now. Dreamer asks about your feelings and situation and decodes your version - is it about them, or about you?'
+contextCta: 'The same ex dream can mean opposite things depending on how you felt in it and what is happening in your love life now. Mooncatch asks about your feelings and situation and decodes your version - is it about them, or about you?'
 faq:
   - q: What does it mean when you dream about your ex boyfriend?
     a: 'Usually it is less about him and more about what he represents: a feeling you had in that relationship, a part of yourself you were then, or a pattern you notice repeating now. Look at the emotion in the dream. Warmth often means nostalgia, conflict often means something unsaid, and indifference can mean you have moved on more than you realized.'

@@ -10,7 +10,7 @@ keywords:
   - dreaming of kittens
 p1: false
 shortAnswer: 'What does it mean when you dream about cats? Usually something about independence and closeness on your own terms - your need for space, a relationship where affection feels conditional, or trust in your own intuition. A calm cat tends to mirror self-reliance and comfort; a hostile or lost one often reflects tension around boundaries or a bond you cannot read.'
-contextCta: 'The same cat can be your independence, a partner who keeps you guessing or a pet you miss, depending on how it behaved and how you felt. Cat dreams are full of nuance - Dreamer asks about your feelings and situation and decodes your version in about 30 seconds.'
+contextCta: 'The same cat can be your independence, a partner who keeps you guessing or a pet you miss, depending on how it behaved and how you felt. Cat dreams are full of nuance - Mooncatch asks about your feelings and situation and decodes your version in about 30 seconds.'
 faq:
   - q: What is the most common dream about cats meaning?
     a: "The most common reading is independence. Cats come and go as they please and give affection when they choose, so a dream cat often mirrors your own need for autonomy - or a person whose closeness feels unpredictable. The second common reading is intuition, from the cat's ease in the dark. Your feelings in the dream show which one fits."

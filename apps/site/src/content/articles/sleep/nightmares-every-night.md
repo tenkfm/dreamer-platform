@@ -10,7 +10,7 @@ keywords:
   - nightmares causes
 p1: true
 shortAnswer: 'Nightmares every night usually come from a mind under pressure: stress, a frightening experience, too little sleep, alcohol, some medications or stopping a substance. The brain rehearses threats in dreams, and when fear is not fading, the same nightmare repeats. Rewriting the dream while awake, called imagery rehearsal, has real evidence behind it.'
-contextCta: 'Understanding a nightmare takes away some of its power. The same nightmare can mean very different things depending on what you were going through and how it felt, so start with Dreamer - it asks about your situation and feelings and decodes your version, not the textbook one.'
+contextCta: 'Understanding a nightmare takes away some of its power. The same nightmare can mean very different things depending on what you were going through and how it felt, so start with Mooncatch - it asks about your situation and feelings and decodes your version, not the textbook one.'
 faq:
   - q: Why do I dream bad dreams every night?
     a: 'Bad dreams every night usually point to something ongoing: stress that is not easing, a frightening memory, chronic short sleep, alcohol or a medication change. Dreams continue your waking concerns, so a hard period produces hard dreams. If the pattern has lasted weeks and is wearing you down, it is worth talking to a doctor or a therapist.'

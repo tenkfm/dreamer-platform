@@ -9,7 +9,7 @@ keywords:
   - why do i dream less as i get older
 p1: false
 shortAnswer: 'Why do I not dream? You almost certainly do - nearly everyone dreams every night. What you lack is recall. Dreams are stored only if you wake close to them and pay attention, so deep sleep, a fast alarm-driven morning, short nights, alcohol, some medications and low interest in dreams all wipe them before you notice.'
-contextCta: 'Want to remember more dreams? The first seconds after waking decide whether a dream survives. Dreamer helps you catch it right then, by voice or text, and then reads it against your own feelings and situation.'
+contextCta: 'Want to remember more dreams? The first seconds after waking decide whether a dream survives. Mooncatch helps you catch it right then, by voice or text, and then reads it against your own feelings and situation.'
 faq:
   - q: 'Why do I dream rarely?'
     a: "Most people who dream rarely are low recallers rather than low dreamers. Recall depends on waking near a dream, waking gently and turning your attention to it before the day takes over. Sound, unbroken sleep, a hurried morning routine, short nights and a lack of interest in dreams all lower recall. Some people's brains also seem naturally less inclined to keep dreams."

@@ -8,7 +8,7 @@ keywords:
   - dreaming of numbers
 p1: false
 shortAnswer: 'Looking for the dream about winning the lottery spiritual meaning? In most traditions and in sleep research alike, the win is about wanting change - an escape from pressure, a reset, or the feeling of finally being chosen. It reflects a wish and your current situation, not a forecast, and dream numbers do not predict draws.'
-contextCta: 'The same jackpot can mean hope, guilt or pure exhaustion depending on what you would escape if it were real. Dreamer asks about your feelings and your situation and decodes the wish behind the win, not the textbook version.'
+contextCta: 'The same jackpot can mean hope, guilt or pure exhaustion depending on what you would escape if it were real. Mooncatch asks about your feelings and your situation and decodes the wish behind the win, not the textbook version.'
 faq:
   - q: 'What does it mean when you dream about winning money?'
     a: 'Winning money in a dream usually reflects a wish for relief, freedom or recognition. The money stands for options: leaving a job, paying off a weight, helping people you love. Pay attention to what you did with the win in the dream and to how it felt, because that shows which pressure in waking life the dream was trying to lift.'

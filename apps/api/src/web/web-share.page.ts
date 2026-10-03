@@ -19,7 +19,7 @@ export const OG_SIZE = { width: 1200, height: 630 } as const;
 /**
  * The public page of a shared web interpretation (dreamerapp.io/d/<id>): the
  * title, the lens and the symbols - never the dream itself - and the way to
- * Dreamer. noindex: people's dreams are private and thin content.
+ * Mooncatch. noindex: people's dreams are private and thin content.
  */
 export function sharePageHtml(
   id: string,
@@ -35,11 +35,11 @@ export function sharePageHtml(
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(result.title)} - a dream read by Dreamer</title>
+<title>${escape(result.title)} - a dream read by Mooncatch</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="${escape(description)}">
-<meta property="og:type" content="article"><meta property="og:site_name" content="Dreamer">
-<meta property="og:title" content="${escape(result.title)} - a dream read by Dreamer">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Mooncatch">
+<meta property="og:title" content="${escape(result.title)} - a dream read by Mooncatch">
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:url" content="${escape(url)}">
 <meta property="og:image" content="${escape(url)}/card.png">
@@ -68,19 +68,19 @@ li span{font-size:14px;color:#4b587a}
 .note{margin-top:28px;font-size:13px;color:#4b587a}
 </style></head>
 <body><main>
-<a class="logo" href="/">Dreamer</a>
+<a class="logo" href="/">Mooncatch</a>
 <p class="over">A dream, read through psychology</p>
 <h1>${escape(result.title)}</h1>
 <div class="card"><p>${escape(result.text)}</p><ul>${symbols}</ul></div>
 <div class="cta">
-<a class="btn" href="${escape(`${appStore}?ct=web_share`)}" rel="noopener">See your own dreams in Dreamer</a>
+<a class="btn" href="${escape(`${appStore}?ct=web_share`)}" rel="noopener">See your own dreams in Mooncatch</a>
 <a class="link" href="/dream-interpreter">Interpret a dream for free</a>
 </div>
-<p class="note">Dreamer is a tool for reflection, not medical or psychological care.</p>
+<p class="note">Mooncatch is a tool for reflection, not medical or psychological care.</p>
 </main></body></html>`;
 }
 
-/** The Open Graph preview, 1200x630: sky, the title, the first sentence, the Dreamer mark. */
+/** The Open Graph preview, 1200x630: sky, the title, the first sentence, the Mooncatch mark. */
 export function shareCardOgHtml(result: WebResult): string {
   return `<!doctype html><html><head><meta charset="utf-8"><style>
 ${fonts()}
@@ -93,7 +93,7 @@ body{position:relative;font-family:'Quicksand',sans-serif;color:#1e2a4a;backgrou
 .line{font-weight:500;font-size:32px;line-height:1.35;color:#3a4666}
 .footer{position:absolute;bottom:40px;left:72px;font-weight:600;font-size:24px;color:#3f5e9c;letter-spacing:.04em}
 </style></head><body>
-<div class="logo">Dreamer</div>
+<div class="logo">Mooncatch</div>
 <div class="text"><div class="title">${escape(result.title)}</div><div class="line">${escape(firstSentence(result.text, 130))}</div></div>
 <div class="footer">dreamerapp.io/dream-interpreter</div>
 </body></html>`;

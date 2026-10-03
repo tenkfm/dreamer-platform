@@ -9,7 +9,7 @@ keywords:
   - lucid dreaming journal
 p1: false
 shortAnswer: 'Frequent dream recall is a habit you can build. Set the intention to remember before sleep, stay still when you wake, record the dream immediately - even one image - and keep a dream journal every day. Waking near the end of a REM period and getting enough sleep also help. Most people notice more dreams within a week or two.'
-contextCta: 'The best tip: record it the moment you wake up. A dream that feels unforgettable at 6 a.m. is usually gone by breakfast. Dreamer does it by voice in about 30 seconds, then reads your version - and builds the journal that makes recall grow.'
+contextCta: 'The best tip: record it the moment you wake up. A dream that feels unforgettable at 6 a.m. is usually gone by breakfast. Mooncatch does it by voice in about 30 seconds, then reads your version - and builds the journal that makes recall grow.'
 faq:
   - q: How do I remember my dreams every night?
     a: 'Nobody remembers every dream, but you can remember far more. The core routine is simple: decide before sleep that you will remember, stay still with your eyes closed when you wake, replay the dream, then record it before doing anything else. Do it every morning, even when you only recall a feeling. Consistency matters more than any single trick.'

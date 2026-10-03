@@ -8,7 +8,7 @@ keywords:
   - dream meaning car accident
 p1: false
 shortAnswer: 'A dream about crashing car into water usually combines two messages: you have lost some control over where your life is heading (the car), and feelings are rising faster than you can handle (the water). Whether you escaped, sank or floated, and how clear the water was, shows how you are coping.'
-contextCta: 'The same crash into water can mean grief, a relationship ending or plain overwhelm depending on who was driving and whether you got out. Dreamer asks about your feelings and situation and decodes your version, not the textbook one.'
+contextCta: 'The same crash into water can mean grief, a relationship ending or plain overwhelm depending on who was driving and whether you got out. Mooncatch asks about your feelings and situation and decodes your version, not the textbook one.'
 faq:
   - q: What is the dream interpretation of a car accident?
     a: "A car accident in a dream usually points to a sudden loss of control over your direction in life: a plan that collapsed, a collision with someone else's goals, a choice that went wrong fast. Dreams do not predict real crashes. Look at who was driving, what you hit and whether anyone was hurt; those details show which area of life the dream is processing."

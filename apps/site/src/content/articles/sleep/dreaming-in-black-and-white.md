@@ -8,7 +8,7 @@ keywords:
   - why do i dream black and white
 p1: false
 shortAnswer: 'Why do I dream in black and white? Mostly because of when you grew up and how you remember. Mid-20th-century people often reported gray dreams, a pattern that tracked black-and-white film and TV, and older adults raised on that TV still report more of them. Color is also easy to forget on waking.'
-contextCta: 'The same gray dream can mean faded memory, an old-movie mood or simply color you did not notice, depending on what you felt and when you wrote it down. Dreamer asks about your feelings and situation, decodes your version, and can visualize the dream so you see its colors again.'
+contextCta: 'The same gray dream can mean faded memory, an old-movie mood or simply color you did not notice, depending on what you felt and when you wrote it down. Mooncatch asks about your feelings and situation, decodes your version, and can visualize the dream so you see its colors again.'
 faq:
   - q: Why do I dream in color?
     a: "Most people today report dreaming in color, so if you do, you are in the majority. Dreams are built by the brain's visual and spatial regions from your memories of waking life, and waking life is in color. Research comparing generations suggests people who grew up with color media report color dreams much more readily than people raised on black-and-white TV."

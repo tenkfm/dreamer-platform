@@ -8,7 +8,7 @@ keywords:
   - nightmares vs sleep terrors
 p1: false
 shortAnswer: 'Nightmares vs night terrors comes down to sleep stage and memory. A nightmare is a frightening dream from REM sleep that wakes you and that you remember. A night terror, or sleep terror, comes from deep non-REM sleep: the person may scream or sit up in fear, is hard to comfort and usually remembers little or nothing.'
-contextCta: 'If you remember it, you can decode it. The same nightmare can mean different things depending on what you are going through and how it felt, and Dreamer is built for the nightmares you remember - it asks about your feelings and situation and decodes your version, not the textbook one.'
+contextCta: 'If you remember it, you can decode it. The same nightmare can mean different things depending on what you are going through and how it felt, and Mooncatch is built for the nightmares you remember - it asks about your feelings and situation and decodes your version, not the textbook one.'
 faq:
   - q: What is the difference between nightmares vs night terrors in adults?
     a: 'In adults the core difference is the same as in children. A nightmare is a remembered, frightening dream that wakes you from REM sleep, and you are quickly alert. A night terror happens in deep non-REM sleep, often with screaming or sudden movement, and the person usually does not remember a story. Night terrors in adults are less common and are worth discussing with a doctor.'

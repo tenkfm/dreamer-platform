@@ -9,7 +9,7 @@ keywords:
   - why did i dream about you
 p1: false
 shortAnswer: "Dreaming about someone you like usually reflects how much they're on your mind - your brain rehearsing hopes and fears about them. Dreams where they like you back play out the wish; rejection dreams play out the worry. The spiritual meaning of dreaming about someone you like is often read as connection, but the dream reveals your feelings, not theirs."
-contextCta: 'The same crush dream can mean opposite things depending on where things stand between you and how the dream felt. Wondering what yours says about you? Ask Dreamer - it asks about your situation and decodes your version, not the textbook one.'
+contextCta: 'The same crush dream can mean opposite things depending on where things stand between you and how the dream felt. Wondering what yours says about you? Ask Mooncatch - it asks about your situation and decodes your version, not the textbook one.'
 faq:
   - q: What does it mean when you dream about your crush?
     a: 'Usually that they take up a lot of space in your thoughts. Dreams draw on what you think about and feel strongly about, and a crush is both. The plot shows which side of the feeling is active: a happy dream plays out what you hope for, an awkward or painful one plays out what you fear. Either way, it is about your feelings.'

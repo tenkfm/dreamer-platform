@@ -8,7 +8,7 @@ keywords:
   - recurring dream missing flight
 p1: false
 shortAnswer: 'A recurring dream about missing a flight usually reflects fear of missing an opportunity or falling behind where you think you should be. It often comes with perfectionism and overloaded schedules. The thing that delayed you in the dream - packing, traffic, a lost passport, the wrong gate - usually points to what is holding you back awake.'
-contextCta: 'The same missed flight can mean a career chance, a relationship timeline or simple overload depending on what made you late. Dreamer asks about your feelings and situation and decodes your version, not the textbook one.'
+contextCta: 'The same missed flight can mean a career chance, a relationship timeline or simple overload depending on what made you late. Mooncatch asks about your feelings and situation and decodes your version, not the textbook one.'
 faq:
   - q: What is the dream meaning of missing a flight?
     a: 'Missing a flight in a dream usually reflects a fear of losing a chance that will not come again, or of being late for a stage of life others seem to reach on time. A plane leaves at a fixed moment and does not wait, which makes it a perfect image for deadlines and windows of opportunity. It is not a sign that you should avoid travel.'

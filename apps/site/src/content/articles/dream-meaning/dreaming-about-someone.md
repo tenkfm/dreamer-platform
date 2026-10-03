@@ -9,7 +9,7 @@ keywords:
   - spiritual meaning of dreaming about someone
 p1: true
 shortAnswer: 'What does it mean when you dream about someone? Usually that they are on your mind, or that they stand for something - a quality, a feeling or a kind of relationship - that matters to you right now. It does not mean they are thinking of you. The key is who they are to you and how you felt.'
-contextCta: 'Who the person is to you changes everything: the same face can mean comfort to one dreamer and pressure to another. Dreamer asks about your relationship and your feelings and decodes your version, not the textbook one.'
+contextCta: 'Who the person is to you changes everything: the same face can mean comfort to one dreamer and pressure to another. Mooncatch asks about your relationship and your feelings and decodes your version, not the textbook one.'
 faq:
   - q: Does dreaming of someone mean anything?
     a: 'Often, yes - but about you, not about them. Dreams draw on what you think about, feel strongly about and remember, so a person in your dream usually reflects your own concerns, your relationship with them, or a quality you link to them. Some appearances are almost random, sparked by a passing reminder. The emotion in the dream tells you which kind it was.'

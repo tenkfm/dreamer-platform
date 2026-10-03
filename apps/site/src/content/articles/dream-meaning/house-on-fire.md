@@ -9,7 +9,7 @@ keywords:
   - dream about fire meaning
 p1: false
 shortAnswer: 'Dreaming of your house on fire usually reflects intense feeling in your private life - anger, burnout or a big change tearing down an old routine. The spiritual meaning of dreaming of a burning house, in most traditions, points to purification and renewal rather than disaster. What you did in the dream - fled, fought or watched - matters most.'
-contextCta: 'The same burning house can mean destruction or renewal depending on whose house it was and whether you ran, saved someone or just watched. Dreamer asks what you felt and what is changing in your life, and reads your version, not the textbook one.'
+contextCta: 'The same burning house can mean destruction or renewal depending on whose house it was and whether you ran, saved someone or just watched. Mooncatch asks what you felt and what is changing in your life, and reads your version, not the textbook one.'
 faq:
   - q: What is the dream interpretation of a house on fire?
     a: 'In dream interpretation, a house on fire usually stands for your private life under intense pressure. The house is the part of life you consider yours - home, family, routine, sense of self - and the fire is the force consuming it: anger, exhaustion or rapid change. Whether you escape, fight the flames or calmly watch tells you how you relate to that pressure.'

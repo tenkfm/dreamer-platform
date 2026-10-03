@@ -9,7 +9,7 @@ keywords:
   - dreaming of poop
 p1: false
 shortAnswer: 'What does it mean when you dream about poop? Usually not anything bad. Poop dreams tend to be about release - letting go of something you no longer need - or about shame and mess: something embarrassing you fear others will see, or a situation you are cleaning up. Many folk traditions even read them as a sign of money.'
-contextCta: 'Yes, even this dream has a meaning, and it can lean toward relief or embarrassment depending on where it happened and who saw it. Dreamer asks how you felt and what is going on in your life, and decodes your version in about 30 seconds.'
+contextCta: 'Yes, even this dream has a meaning, and it can lean toward relief or embarrassment depending on where it happened and who saw it. Mooncatch asks how you felt and what is going on in your life, and decodes your version in about 30 seconds.'
 faq:
   - q: What is the dream meaning of poop in general?
     a: 'In general, poop in a dream stands for something your system is done with: old feelings, finished situations, tasks you have finally gotten through. Because it is also private and a little shameful, poop dreams often bring up embarrassment or a fear of exposure. The emotion in the dream tells you which side you are on - relief or worry about being seen.'

@@ -9,7 +9,7 @@ keywords:
   - dreaming of earthquake
 p1: false
 shortAnswer: "What does it mean when you dream about earthquakes? Most often that something you rely on feels unstable - a relationship, a job, your health, your plans or a belief about yourself. The earthquake is the dream's picture of losing your footing, and its details show whether you feel blindsided, trapped or already rebuilding."
-contextCta: 'The same earthquake can mean a sudden shock or a slow crack you have been ignoring, depending on what shook and how you reacted. Dreamer asks what feels shaky right now and decodes your version in about 30 seconds, not the textbook one.'
+contextCta: 'The same earthquake can mean a sudden shock or a slow crack you have been ignoring, depending on what shook and how you reacted. Mooncatch asks what feels shaky right now and decodes your version in about 30 seconds, not the textbook one.'
 faq:
   - q: What is the dream meaning of an earthquake?
     a: 'An earthquake in a dream usually stands for instability in something you treat as solid ground: a relationship, a job, finances, health or a long-held belief. It often appears after sudden news or during a period when several basics are in question at once. Whether the ground cracked, buildings fell or you rode it out tells you how you are processing the shift.'

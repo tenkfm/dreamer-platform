@@ -10,7 +10,7 @@ keywords:
   - can lucid dreaming kill you
 p1: false
 shortAnswer: 'Is lucid dreaming dangerous? For most healthy people, no - a lucid dream is a normal dream in which you know you are dreaming. The risks come mainly from how you induce it: broken sleep from alarms, more episodes of sleep paralysis, and, for some vulnerable people, a blurred line between dreams and waking life.'
-contextCta: 'Explore your dreams safely - start by understanding them. Dreamer records a dream by voice in seconds, asks how it felt and shows the patterns across your nights, so you learn your dreams before you try to steer them.'
+contextCta: 'Explore your dreams safely - start by understanding them. Mooncatch records a dream by voice in seconds, asks how it felt and shows the patterns across your nights, so you learn your dreams before you try to steer them.'
 faq:
   - q: Can lucid dreaming be dangerous?
     a: 'It can be for some people and in some ways, though not in the dramatic ways the internet suggests. The realistic risks are poorer sleep when techniques interrupt the night, more frequent sleep paralysis or frightening imagery while falling asleep, and confusion about what was a dream for people who are prone to that. Practiced gently, most people never run into serious problems.'

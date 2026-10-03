@@ -8,7 +8,7 @@ keywords:
   - dreaming of someone you've never met
 p1: false
 shortAnswer: "What does it mean when you dream about falling in love with someone you've never met? The stranger is usually not a real person but a blend of faces and qualities your brain assembled. The dream tends to show the kind of love, closeness or self you long for - which is also why waking up can feel like a loss."
-contextCta: 'The same dream stranger can mean opposite things depending on what they gave you and what your life is missing. Dreamer asks about your feelings and situation, decodes your version - and can even turn your dream into an image so you can meet the stranger again.'
+contextCta: 'The same dream stranger can mean opposite things depending on what they gave you and what your life is missing. Mooncatch asks about your feelings and situation, decodes your version - and can even turn your dream into an image so you can meet the stranger again.'
 faq:
   - q: Is the stranger in my dream a real person?
     a: 'Almost certainly not a specific person. Dreams draw on fragments of memory, and faces you glimpsed on a train, in a film or years ago can be recombined into someone who feels entirely new. There is no evidence that dream strangers are future partners or people you will meet. What is real is the feeling, and that feeling says a lot about you.'

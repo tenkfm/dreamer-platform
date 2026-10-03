@@ -8,7 +8,7 @@ keywords:
   - spiritual meaning of dreaming your teeth falling out
 p1: false
 shortAnswer: 'The spiritual meaning of dreaming teeth falling out is usually change: something old is being shed so something new can grow, much like losing baby teeth. Many traditions also read it as loss or a worry about family. Research agrees the dream tracks real concerns and transitions - but finds no sign that it predicts events.'
-contextCta: 'Spiritual or psychological - the same teeth dream can mean opposite things depending on where you are in life. Dreamer asks about your feelings and situation and shows you both lenses for your own dream, not the textbook one.'
+contextCta: 'Spiritual or psychological - the same teeth dream can mean opposite things depending on where you are in life. Mooncatch asks about your feelings and situation and shows you both lenses for your own dream, not the textbook one.'
 faq:
   - q: What is the spiritual meaning of dreaming your teeth falling out?
     a: 'In most traditions it is a dream about transition. Teeth are shed in childhood to make room for adult ones, so losing them in a dream is often read as an old stage ending. Other lenses read it as loss, a worry about family, or a call to speak more honestly. Which one fits depends on what is changing in your life right now.'

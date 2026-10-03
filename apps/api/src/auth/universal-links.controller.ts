@@ -38,10 +38,10 @@ export class UniversalLinksController {
   @Header('Referrer-Policy', 'no-referrer')
   fallbackPage(): string {
     // The token stays in the URL only; nothing on this page echoes it.
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dreamer</title></head>
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mooncatch</title></head>
 <body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#9CC3EE,#EEF4FB);font-family:-apple-system,Helvetica,Arial,sans-serif;color:#1E2A4A;text-align:center">
-<main style="max-width:360px;padding:24px"><div style="font-family:Georgia,serif;font-style:italic;font-weight:600;font-size:40px;color:#fff">Dreamer</div>
+<main style="max-width:360px;padding:24px"><div style="font-family:Georgia,serif;font-style:italic;font-weight:600;font-size:40px;color:#fff">Mooncatch</div>
 <h1 style="font-weight:500;font-size:22px">Open this link on your iPhone</h1>
-<p style="color:#3A4666;line-height:22px">This sign-in link opens the Dreamer app. Tap it on the iPhone where Dreamer is installed.</p></main></body></html>`;
+<p style="color:#3A4666;line-height:22px">This sign-in link opens the Mooncatch app. Tap it on the iPhone where Mooncatch is installed.</p></main></body></html>`;
   }
 }

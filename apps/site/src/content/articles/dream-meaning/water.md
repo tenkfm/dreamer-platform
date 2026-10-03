@@ -10,7 +10,7 @@ keywords:
   - dream about swimming in the ocean
 p1: false
 shortAnswer: 'What does it mean when you dream about water? In most readings, water stands for emotion, and its state shows how yours feel right now. Clear, calm water suggests clarity and ease; dirty water, confusion or something unresolved; deep water, feelings you cannot see the bottom of; floods and waves, feeling overwhelmed.'
-contextCta: 'The state of the water is the state of your emotions, but the same flood can feel like terror or release depending on what is rising in your life. Dreamer asks about your feelings and situation and checks your version, not the textbook one.'
+contextCta: 'The state of the water is the state of your emotions, but the same flood can feel like terror or release depending on what is rising in your life. Mooncatch asks about your feelings and situation and checks your version, not the textbook one.'
 faq:
   - q: 'What is the most common dreaming of water meaning?'
     a: 'The most common reading links water to emotion. Because water can be still, murky, deep or violent, it gives the dreaming mind a precise way to show how feelings are behaving - settled, unclear, hidden or out of control. The way you relate to the water, swimming easily or struggling, adds how well you feel you are handling them.'

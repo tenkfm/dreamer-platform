@@ -345,7 +345,7 @@ for (const emailForm of document.querySelectorAll<HTMLFormElement>('.email-form'
       done.textContent =
         source === 'send_to_phone'
           ? 'Sent - open the email on your iPhone.'
-          : "You're on the list - we'll write when Dreamer comes to Android.";
+          : "You're on the list - we'll write when Mooncatch comes to Android.";
       done.hidden = false;
       input.value = '';
     } catch {
@@ -367,7 +367,7 @@ $('share').addEventListener('click', async () => {
     if (navigator.share) {
       await navigator.share({
         title: current.title,
-        text: 'What my dream means - read by Dreamer',
+        text: 'What my dream means - read by Mooncatch',
         url,
       });
     } else {

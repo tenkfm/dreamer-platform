@@ -9,7 +9,7 @@ keywords:
   - recurring dream nightmare
 p1: false
 shortAnswer: 'To learn how to stop recurring dreams, start by understanding what the dream is replaying. Then use six methods: keep a dream journal, find the daytime trigger, rewrite the ending while awake and rehearse it, lower your evening stress, practice changing the dream from inside, and talk it through with someone trained.'
-contextCta: 'Step one is understanding the dream. The same recurring plot can mean opposite things depending on how it felt and what is going on in your life - Dreamer asks about both and decodes your version in about 30 seconds.'
+contextCta: 'Step one is understanding the dream. The same recurring plot can mean opposite things depending on how it felt and what is going on in your life - Mooncatch asks about both and decodes your version in about 30 seconds.'
 faq:
   - q: Can recurring dreams come true?
     a: 'There is no evidence that recurring dreams predict events. They repeat because a concern repeats, so they can feel prophetic when the situation they are about plays out - you dreamed of being fired because you were already worried about your job. Treat the dream as a reading of how you feel now, not as a forecast of what will happen.'

@@ -9,7 +9,7 @@ keywords:
   - dreaming of getting married
 p1: false
 shortAnswer: 'What does it mean when you dream about getting married? Most often it is about commitment and change rather than romance - a promise you are making to a job, a plan, a person or a new version of yourself. Who you married and how the ceremony felt show which commitment the dream is weighing.'
-contextCta: 'The same wedding can mean joy, doubt or a goodbye depending on who stood across from you and how you felt saying yes. Dreamer asks about your feelings and situation and decodes your version, not the textbook one.'
+contextCta: 'The same wedding can mean joy, doubt or a goodbye depending on who stood across from you and how you felt saying yes. Mooncatch asks about your feelings and situation and decodes your version, not the textbook one.'
 faq:
   - q: "What is the dream about wedding meaning if it is someone else's wedding?"
     a: "Attending another person's wedding usually reflects how you feel about their change, or about a similar change in your own life. A friend's wedding can bring up joy, fear of being left behind or questions about your own path. If the couple were strangers, the dream may be more about the idea of commitment itself than about anyone in particular."

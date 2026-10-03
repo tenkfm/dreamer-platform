@@ -10,7 +10,7 @@ keywords:
   - roaches everywhere dream
 p1: false
 shortAnswer: 'What does it mean when you dream about roaches? Most often, that a problem keeps coming back no matter how many times you deal with it, or that something in your life feels dirty, embarrassing or hidden. Roaches hide in the dark and survive almost anything, so the dream usually tracks persistence and shame, not bad luck.'
-contextCta: "The same roach can mean a stubborn problem, a private embarrassment or just last week's kitchen, depending on how you felt in the dream. Dreamer asks about your feelings and situation and decodes even the gross dreams - without judgment, in about 30 seconds."
+contextCta: "The same roach can mean a stubborn problem, a private embarrassment or just last week's kitchen, depending on how you felt in the dream. Mooncatch asks about your feelings and situation and decodes even the gross dreams - without judgment, in about 30 seconds."
 faq:
   - q: What does it mean when you dream about cockroaches?
     a: "Cockroach dreams usually point to persistence and shame. Persistence, because roaches are famous for coming back after every cleanup - like a problem you keep 'solving'. Shame, because they appear in the dark and scatter when the light comes on, much like things we would rather nobody saw. If you recently dealt with real roaches, the dream may simply be replaying that experience."

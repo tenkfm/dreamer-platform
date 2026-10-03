@@ -8,7 +8,7 @@ keywords:
   - dream about not being able to breathe meaning
 p1: false
 shortAnswer: 'What does it mean when you dream about not being able to breathe? Often it mirrors feeling overloaded - too much pressure, no room, no time to catch your breath. But it can also be your body talking: a blocked nose, an awkward sleeping position or sleep paralysis can become a suffocation scene. Telling the two apart comes first.'
-contextCta: 'A drowning dream during a crushing work week and a choking dream during a cold can look identical. Dreamer asks about your feelings, your situation and how you woke up, and separates the symbolic meaning from body signals - so you know which one you are dealing with.'
+contextCta: 'A drowning dream during a crushing work week and a choking dream during a cold can look identical. Mooncatch asks about your feelings, your situation and how you woke up, and separates the symbolic meaning from body signals - so you know which one you are dealing with.'
 faq:
   - q: What is the dream about not being able to breathe meaning in simple terms?
     a: 'In simple terms, the dream usually reflects one of two things. Either you feel smothered by something in waking life - workload, a relationship, expectations - or your breathing was actually uncomfortable during sleep, and your brain built a story around it. How you woke up, calm or gasping, and whether you were congested, helps you tell which.'

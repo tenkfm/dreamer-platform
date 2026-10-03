@@ -9,7 +9,7 @@ keywords:
   - recurring dream ex
 p1: true
 shortAnswer: 'Why do I dream about my ex? Usually because something reminded you of them, because your brain is still processing the emotions of the breakup, or because a current feeling - rejection, comparison, nostalgia - borrows their face. Dreaming about an ex is common, rarely means you want them back, and often fades as the feelings settle.'
-contextCta: 'The same ex dream can mean different things depending on what set it off that day. Dreamer keeps a journal of these dreams, asks how you felt, and shows you what triggers them - your pattern, not a generic list.'
+contextCta: 'The same ex dream can mean different things depending on what set it off that day. Mooncatch keeps a journal of these dreams, asks how you felt, and shows you what triggers them - your pattern, not a generic list.'
 faq:
   - q: Why do I keep dreaming about my ex?
     a: 'Repeated dreams usually mean the source keeps returning: regular reminders, feelings from the breakup that are still active, or a situation in your current life that echoes the old relationship. Dreams consistently reflect the people and concerns that matter to you, so someone who played a big role can stay in your dreams for a long time. It usually eases as the feelings settle.'

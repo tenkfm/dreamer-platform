@@ -10,7 +10,7 @@ keywords:
   - how can you interpret a dream
 p1: true
 shortAnswer: 'Can you interpret my dream? You can do it yourself in five steps: name the emotion the dream left you with, pick its three key symbols and what they mean to you, link it to the day or two before, check whether it repeats, and ask what has changed in your life lately. The answer is usually where those meet.'
-contextCta: 'Want it done for you? The same dream can mean opposite things depending on how it felt and what is going on in your life. Describe your dream in Dreamer - it asks about both and gives you your reading, symbols and a question to reflect on in about 30 seconds.'
+contextCta: 'Want it done for you? The same dream can mean opposite things depending on how it felt and what is going on in your life. Describe your dream in Mooncatch - it asks about both and gives you your reading, symbols and a question to reflect on in about 30 seconds.'
 faq:
   - q: How can you interpret a dream on your own?
     a: 'Start with the feeling, not the symbols: how did you feel in the dream and right after waking? Then list the three images that stood out and write what each one reminds you of personally. Look at the day or two before the dream, check whether you have had it before, and ask what has changed in your life lately. The meaning usually sits where those answers overlap.'
@@ -126,6 +126,6 @@ You can interpret a dream for free in several ways:
 3. **Symbol dictionaries.** Free dream interpretation online is easy to find. Use dictionaries for cultural background, not as the answer.
 4. **A general chatbot.** If you give it your notes from steps 1-5, it can help you reflect. Without them, expect a generic reading.
 
-Or do it in about 30 seconds with Dreamer. Tell the dream out loud right after waking, mark how it felt, whether it repeats and whether someone specific was in it, and you get a personal reading in three lenses - Psychology, Spiritual and Dream book - the three key symbols, a short "For you, right now" note with a question, and a journal that shows your recurring themes over time. It starts with a 7-day free trial. Learn how it works in [AI dream interpretation](/dream-interpretation/ai).
+Or do it in about 30 seconds with Mooncatch. Tell the dream out loud right after waking, mark how it felt, whether it repeats and whether someone specific was in it, and you get a personal reading in three lenses - Psychology, Spiritual and Dream book - the three key symbols, a short "For you, right now" note with a question, and a journal that shows your recurring themes over time. It starts with a 7-day free trial. Learn how it works in [AI dream interpretation](/dream-interpretation/ai).
 
 However you do it, treat the result as a question rather than a verdict. And if dreams keep you from sleeping or living well, it is worth talking to a doctor or a therapist.
