@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { realRedis } from '../../test/redis';
-import { QUEUE, jobId } from './queue.constants';
+import { ALL_QUEUES, QUEUE, jobId } from './queue.constants';
 import { jobContext } from '../logging/job-context';
 import { concurrencyOverride, QueueService } from './queue.service';
 
@@ -17,6 +17,12 @@ describe('QueueService (real Redis)', () => {
 
   afterEach(async () => {
     for (const { service, redis } of open.splice(0)) {
+      // Every queue sends its first commands when it is created; closing Redis under them
+      // rejects one with "Connection is closed" after the test - Vitest fails the run for it.
+      await Promise.race([
+        Promise.allSettled(ALL_QUEUES.map((name) => service.getQueue(name).waitUntilReady())),
+        new Promise((resolve) => setTimeout(resolve, 2000)),
+      ]);
       await service.onModuleDestroy();
       await redis.onApplicationShutdown();
     }
