@@ -117,6 +117,60 @@ describe('devices and push', () => {
     expect(events.filter((e) => e.event === 'push_sent')).toHaveLength(2);
   });
 
+  it('the "ready" push opens the interpretation in the main lens; a crisis dream stays generic', async () => {
+    await boot();
+    const { user, auth } = await signedInUser(app);
+    await register(auth, TOKEN_A).expect(204);
+    await prisma.profile.upsert({
+      where: { userId: user.id },
+      create: { userId: user.id, preferredLens: 'spiritual' },
+      update: { preferredLens: 'spiritual' },
+    });
+    const spiritual =
+      'Stairs that never end often speak of a path still unfolding. Each step you take in the dream is a quiet promise to yourself, even when the top stays out of sight and the house keeps growing around you.';
+    const dream = async (safetyFlag: boolean) =>
+      prisma.dream.create({
+        data: {
+          userId: user.id,
+          clientId: `push-${Math.random()}`,
+          text: 'x',
+          status: 'ready',
+          interpretation: {
+            create: {
+              schemaVersion: 1,
+              promptVersion: 'v1',
+              provider: 'mock',
+              model: 'mock',
+              safetyFlag,
+              content: {
+                lenses: { psychology: 'Psychology reading.', spiritual, dreamBook: 'Dream book.' },
+                forYou: 'What are you climbing toward?',
+                imagePrompt: 'stairs',
+              },
+            },
+          },
+        },
+      });
+    const push = app.get(PushService);
+
+    const calm = await dream(false);
+    await push.send({ userId: user.id, dreamId: calm.id, type: 'interpretation_ready' });
+    const body = (apns.sent.at(-1)!.payload as { aps: { alert: { title: string; body: string } } })
+      .aps.alert;
+    expect(body.title).toBe('Your dream is ready');
+    expect(
+      body.body.startsWith('Stairs that never end often speak of a path still unfolding.'),
+    ).toBe(true);
+    expect(body.body.endsWith('…')).toBe(true);
+    expect(body.body.length).toBeLessThanOrEqual(141);
+
+    const crisis = await dream(true);
+    await push.send({ userId: user.id, dreamId: crisis.id, type: 'interpretation_ready' });
+    expect(apns.sent.at(-1)).toMatchObject({
+      payload: { aps: { alert: { body: 'Tap to read what it means.' } } },
+    });
+  });
+
   it('drops tokens APNs calls dead, and asks the queue to retry when APNs says later', async () => {
     await boot({ [TOKEN_A]: 'invalid_token', [TOKEN_B]: 'retry' });
     const { user, auth } = await signedInUser(app);

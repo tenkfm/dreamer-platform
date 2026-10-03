@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
 import type { RegisterDevice } from '@dreamer/shared';
+import { z } from 'zod';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { APNS_SENDER, type ApnsSender } from './apns.client';
@@ -13,9 +14,28 @@ export interface PushJob {
   type: PushType;
 }
 
+/** Just the lens texts: the push needs no other check of the stored interpretation. */
+const LensesSchema = z.object({
+  lenses: z.object({ psychology: z.string(), spiritual: z.string(), dreamBook: z.string() }),
+});
+
+/** How much of the interpretation the "ready" push shows: about three lines of a notification. */
+export const PREVIEW_CHARS = 140;
+
+/** The opening of a text, cut at a word, with an ellipsis when it goes on. */
+export function opening(text: string, max = PREVIEW_CHARS): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max + 1);
+  const atWord = cut.slice(0, Math.max(cut.lastIndexOf(' '), Math.floor(max * 0.6)));
+  return `${atWord.replace(/[\s,;:.-]+$/, '')}…`;
+}
+
 /**
- * What the lock screen shows. Deliberately generic: a dream's title or text
- * never appears outside the app.
+ * The fallback text of each push, and the whole text of the video push. The
+ * "ready" push shows the opening of the interpretation instead (alertFor) -
+ * a product decision (October 2026); the dream's own text and title never
+ * leave the app, and a safety-flagged dream keeps the generic line.
  */
 const ALERTS: Record<PushType, { title: string; body: string }> = {
   interpretation_ready: { title: 'Your dream is ready', body: 'Tap to read what it means.' },
@@ -70,8 +90,10 @@ export class PushService implements OnApplicationShutdown {
       return;
     }
 
+    // The preview is a nicety: reading it must never cost the push itself.
+    const alert = await this.alertFor(job).catch(() => ALERTS[job.type]);
     const payload = {
-      aps: { alert: ALERTS[job.type], sound: 'default', 'thread-id': 'dreams' },
+      aps: { alert, sound: 'default', 'thread-id': 'dreams' },
       // The app opens this dream when the notification is tapped.
       dreamId: job.dreamId,
       type: job.type,
@@ -98,6 +120,31 @@ export class PushService implements OnApplicationShutdown {
     );
     if (sent > 0) this.analytics.capture(job.userId, 'push_sent', { type: job.type });
     if (retry) throw new Error('APNs asked to try again later');
+  }
+
+  /**
+   * "Your dream is ready" with the opening of the interpretation in the user's
+   * main lens; the generic line when there is none to show. Read at send time,
+   * so the text never sits in the queue.
+   */
+  private async alertFor(job: PushJob): Promise<{ title: string; body: string }> {
+    const generic = ALERTS[job.type];
+    if (job.type !== 'interpretation_ready') return generic;
+    const [interpretation, profile] = await Promise.all([
+      this.prisma.interpretation.findUnique({
+        where: { dreamId: job.dreamId },
+        select: { content: true, safetyFlag: true },
+      }),
+      this.prisma.profile.findUnique({
+        where: { userId: job.userId },
+        select: { preferredLens: true },
+      }),
+    ]);
+    if (!interpretation || interpretation.safetyFlag) return generic;
+    const stored = LensesSchema.safeParse(interpretation.content);
+    if (!stored.success) return generic;
+    const text = stored.data.lenses[profile?.preferredLens ?? 'psychology'];
+    return text.trim() ? { title: generic.title, body: opening(text) } : generic;
   }
 
   onApplicationShutdown(): Promise<void> {
