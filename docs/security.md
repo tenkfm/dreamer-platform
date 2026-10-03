@@ -140,6 +140,12 @@ the account.
   `package.json` (as in Creogen), then the affected tool is checked. Current overrides: lodash,
   deepmerge-ts (Prisma CLI), @faker-js/faker (Prism mock server), tinymce (AdminJS editor -
   unused by our resources; its prebuilt admin bundle is served to staff only).
+- **Ignored advisories** (`pnpm.auditConfig.ignoreGhsas`), only when no patched version exists
+  and our path cannot be exploited - remove each once a fix is out (October 2026):
+  - `GHSA-ch52-4w7c-c8xp` http-cache-semantics (via astro): cached-response disclosure in an HTTP
+    cache; Astro runs only at build time here, the site is static files behind Caddy.
+  - `GHSA-vfj7-8cjw-p6xm` braces (via @stoplight/prism-cli > chokidar): a DoS on deeply nested
+    glob patterns; Prism is the local mock server, never in an image.
 - **Updates**: Dependabot (`.github/dependabot.yml`) - weekly grouped minor/patch PRs for npm,
   GitHub Actions and the Docker base image; security updates as soon as an advisory is out;
   framework majors are planned by hand.

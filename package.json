@@ -63,6 +63,12 @@
       "deepmerge-ts@<8.0.0": "^8.0.0",
       "@faker-js/faker@<10.5.0": "^10.5.0",
       "tinymce@<7.9.3": "^7.9.3"
+    },
+    "auditConfig": {
+      "ignoreGhsas": [
+        "GHSA-ch52-4w7c-c8xp",
+        "GHSA-vfj7-8cjw-p6xm"
+      ]
     }
   },
   "devDependencies": {
