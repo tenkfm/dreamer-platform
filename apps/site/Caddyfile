@@ -41,6 +41,14 @@
 	header /images/* Cache-Control "public, max-age=604800"
 	header /favicon.svg Cache-Control "public, max-age=604800"
 
+	# The cookie banner's input (src/scripts/consent.ts): the visitor's country from Cloudflare and
+	# the ad pixel ids from the service env - an empty id loads no pixel.
+	handle /api/site.json {
+		header Content-Type application/json
+		header Cache-Control no-store
+		respond `{"country":"{http.request.header.CF-IPCountry}","metaPixel":"{$META_PIXEL_ID}","tiktokPixel":"{$TIKTOK_PIXEL_ID}"}` 200
+	}
+
 	# The web interpreter talks to the API through here: one origin for the
 	# browser (no CORS), and the proxy key proves to the API that the call came
 	# through the site. API_UPSTREAM is the API on Railway's private network.

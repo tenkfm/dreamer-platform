@@ -50,22 +50,22 @@ Subscriptions are sold and billed by Apple. We do not receive your payment card 
 
 - **Free dream interpreter**: the text of the dream you enter, the emotions you choose, a random identifier stored in your browser and your IP address, used to apply the daily limit. You do not need an account. The dream text and the result are stored encrypted for 90 days and then deleted. If you choose to share a reading, we create a public link that shows its title and a short excerpt of the interpretation, never the text of your dream.
 - **Email address**, if you ask us to send the app to your phone or join the Android waitlist, together with your choice about marketing emails.
-- **Cookies and similar technologies**: technically necessary storage to make the site work and, only with your consent, analytics and advertising technologies (such as Google Analytics, the Meta pixel and the Pinterest tag) that measure visits and the results of our ads. You can change your choice at any time in the cookie settings on the website.
+- **Cookies and pixels**: technically necessary storage to make the site work, and the Meta pixel and the TikTok pixel, which measure visits and the results of our ads. See "Cookies" below.
 - **Bot protection**: Cloudflare Turnstile checks that the free interpreter is used by a person and not a script.
 
 ## Why we use your data and on what legal basis
 
-| Purpose                                                                                                                                                          | Legal basis (GDPR)                                                                                                         |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Create your account, interpret your dreams, generate images, voice read-outs and videos, keep your journal, show insights and send the notifications you allowed | Performing our contract with you (Art. 6(1)(b)); for sensitive information in dreams, your explicit consent (Art. 9(2)(a)) |
-| Manage your subscription                                                                                                                                         | Performing our contract (Art. 6(1)(b)); legal obligations for accounting records (Art. 6(1)(c))                            |
-| Keep the service secure, prevent abuse and fraud, enforce limits                                                                                                 | Our legitimate interests (Art. 6(1)(f))                                                                                    |
-| Understand how the app is used and improve it (usage data without dream content)                                                                                 | Our legitimate interests (Art. 6(1)(f))                                                                                    |
-| Create aggregated, de-identified statistics from dreams (see below)                                                                                              | Our legitimate interests (Art. 6(1)(f)); for sensitive information, your explicit consent (Art. 9(2)(a))                   |
-| Measure our advertising (attribution, website cookies and pixels)                                                                                                | Your consent (Art. 6(1)(a)), given through the iOS tracking prompt or the website cookie banner                            |
-| Send marketing emails                                                                                                                                            | Your consent (Art. 6(1)(a))                                                                                                |
-| Answer your messages and handle your requests                                                                                                                    | Performing our contract (Art. 6(1)(b)) and our legitimate interests (Art. 6(1)(f))                                         |
-| Comply with the law and defend legal claims                                                                                                                      | Legal obligations (Art. 6(1)(c)) and our legitimate interests (Art. 6(1)(f))                                               |
+| Purpose                                                                                                                                                          | Legal basis (GDPR)                                                                                                                                                                                                                                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create your account, interpret your dreams, generate images, voice read-outs and videos, keep your journal, show insights and send the notifications you allowed | Performing our contract with you (Art. 6(1)(b)); for sensitive information in dreams, your explicit consent (Art. 9(2)(a))                                                                                                                                                                                        |
+| Manage your subscription                                                                                                                                         | Performing our contract (Art. 6(1)(b)); legal obligations for accounting records (Art. 6(1)(c))                                                                                                                                                                                                                   |
+| Keep the service secure, prevent abuse and fraud, enforce limits                                                                                                 | Our legitimate interests (Art. 6(1)(f))                                                                                                                                                                                                                                                                           |
+| Understand how the app is used and improve it (usage data without dream content)                                                                                 | Our legitimate interests (Art. 6(1)(f))                                                                                                                                                                                                                                                                           |
+| Create aggregated, de-identified statistics from dreams (see below)                                                                                              | Our legitimate interests (Art. 6(1)(f)); for sensitive information, your explicit consent (Art. 9(2)(a))                                                                                                                                                                                                          |
+| Measure our advertising (app attribution, website cookies and pixels)                                                                                            | In the app: your consent through the iOS tracking prompt for the advertising identifier, otherwise our legitimate interests (Art. 6(1)(f)). On the website: your consent in the EU/EEA, the UK and Switzerland (Art. 6(1)(a)); elsewhere our legitimate interests (Art. 6(1)(f)), and you can opt out at any time |
+| Send marketing emails                                                                                                                                            | Your consent (Art. 6(1)(a))                                                                                                                                                                                                                                                                                       |
+| Answer your messages and handle your requests                                                                                                                    | Performing our contract (Art. 6(1)(b)) and our legitimate interests (Art. 6(1)(f))                                                                                                                                                                                                                                |
+| Comply with the law and defend legal claims                                                                                                                      | Legal obligations (Art. 6(1)(c)) and our legitimate interests (Art. 6(1)(f))                                                                                                                                                                                                                                      |
 
 ## Sensitive information in dreams
 
@@ -89,28 +89,39 @@ We may create aggregated, de-identified statistics from the dreams told in Moonc
 
 We do not sell your dreams or your personal data for money. We share data only with providers who help us run Mooncatch (processors), under contracts that require them to protect it and use it only on our instructions:
 
-| Provider                                     | What it receives                                                                           | Purpose                                                  |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
-| Railway                                      | All service data, encrypted at rest; servers in the European Union                         | Hosting, database                                        |
-| Cloudflare                                   | Images, voice read-outs, videos, recordings (briefly); bot checks on the website           | File storage (EU, Eastern Europe region), bot protection |
-| Google (Gemini API)                          | Dream text and context                                                                     | AI interpretations                                       |
-| kie.ai                                       | Image descriptions, voice recordings for transcription, dream text when used as a backup   | Access to AI image, speech and language models           |
-| ElevenLabs                                   | Interpretation text                                                                        | Voice read-outs                                          |
-| RevenueCat                                   | User identifier, purchase data                                                             | Subscriptions                                            |
-| PostHog                                      | User identifier, usage events without dream content                                        | Product analytics (EU)                                   |
-| Resend                                       | Email address, sign-in links and emails you asked for                                      | Email delivery                                           |
-| Apple                                        | Sign in with Apple, push tokens, App Attest                                                | Sign-in, notifications, app integrity                    |
-| Google                                       | Data from Sign in with Google                                                              | Sign-in                                                  |
-| Our mobile measurement (attribution) partner | Install and campaign data, user identifier, advertising identifier if you allowed tracking | Measuring our ads                                        |
-| Google, Meta, Pinterest                      | Website visit and conversion data, only with your cookie consent                           | Website analytics and advertising measurement            |
+| Provider            | What it receives                                                                             | Purpose                                                  |
+| ------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Railway             | All service data, encrypted at rest; servers in the European Union                           | Hosting, database                                        |
+| Cloudflare          | Images, voice read-outs, videos, recordings (briefly); bot checks on the website             | File storage (EU, Eastern Europe region), bot protection |
+| Google (Gemini API) | Dream text and context                                                                       | AI interpretations                                       |
+| kie.ai              | Image descriptions, voice recordings for transcription, dream text when used as a backup     | Access to AI image, speech and language models           |
+| ElevenLabs          | Interpretation text                                                                          | Voice read-outs                                          |
+| RevenueCat          | User identifier, purchase data                                                               | Subscriptions                                            |
+| PostHog             | User identifier, usage events without dream content                                          | Product analytics (EU)                                   |
+| Resend              | Email address, sign-in links and emails you asked for                                        | Email delivery                                           |
+| Apple               | Sign in with Apple, push tokens, App Attest                                                  | Sign-in, notifications, app integrity                    |
+| Google              | Data from Sign in with Google                                                                | Sign-in                                                  |
+| AppsFlyer           | Install and campaign data, user identifier, advertising identifier if you allowed tracking   | Measuring our ads (mobile attribution)                   |
+| Meta, TikTok        | Website visits and actions (for example a click to the App Store), as described in "Cookies" | Measuring our ads                                        |
 
 We may also disclose data when the law requires it, to protect our rights or the safety of people, or to a successor if our business is sold or merged, in which case this policy continues to protect your data.
 
 When you share something yourself, for example an image, a video or a share link of a reading, it is visible to whoever you share it with.
 
+## Cookies
+
+The website stores a few things in your browser that it needs to work: your choice in the cookie banner and, for the free interpreter, a random identifier for the daily limit.
+
+It also uses the **Meta pixel** and the **TikTok pixel**. They set cookies and send Meta and TikTok information about your visit - the page, your IP address, your browser and device, and actions such as starting a reading or tapping the App Store button - so that we can measure our ads. They never receive the text of your dream or your email address. Meta and TikTok also process this data for their own purposes, under their own privacy policies.
+
+- **In the EU/EEA, the United Kingdom and Switzerland** the pixels load only if you choose "Accept" in the cookie banner.
+- **Elsewhere** (for example in the United States, Canada and Australia) the pixels load when you visit, and the banner lets you opt out. If your browser sends a Global Privacy Control signal, we treat it as an opt-out and do not load them.
+
+You can change your choice at any time with **Your privacy choices** at the bottom of every page.
+
 ## Transfers outside the European Economic Area
 
-Our servers and storage are in the European Union. Some providers above (for example Google, ElevenLabs, RevenueCat, Resend, Apple and our advertising partners) may process data in the United States or other countries. Where a country does not have an EU adequacy decision, we rely on the EU-U.S. Data Privacy Framework where the provider is certified, or on the European Commission's Standard Contractual Clauses, with additional safeguards where needed. You can ask us for a copy of the safeguards.
+Our servers and storage are in the European Union. Some providers above (for example Google, ElevenLabs, RevenueCat, Resend, Apple, AppsFlyer, Meta and TikTok) may process data in the United States or other countries. Where a country does not have an EU adequacy decision, we rely on the EU-U.S. Data Privacy Framework where the provider is certified, or on the European Commission's Standard Contractual Clauses, with additional safeguards where needed. You can ask us for a copy of the safeguards.
 
 ## How long we keep data
 
@@ -145,7 +156,7 @@ Under the GDPR you have the right to:
 - **restrict** processing in certain cases;
 - **data portability** - receive your data in a machine-readable format;
 - **object** to processing based on our legitimate interests;
-- **withdraw consent** at any time, without affecting earlier processing - for tracking in the iOS Settings, for cookies in the website cookie settings, for marketing emails with the unsubscribe link;
+- **withdraw consent** at any time, without affecting earlier processing - for tracking in the iOS Settings, for cookies with "Your privacy choices" on the website, for marketing emails with the unsubscribe link;
 - **lodge a complaint** with a supervisory authority. In Poland this is the President of the Personal Data Protection Office (Prezes Urzędu Ochrony Danych Osobowych, ul. Stawki 2, 00-193 Warszawa, uodo.gov.pl). You can also contact the authority in the country where you live or work.
 
 To use your rights, write to [support@dreamerapp.io](mailto:support@dreamerapp.io). We answer within one month and may ask you to confirm your identity first.
@@ -160,7 +171,7 @@ If you are a California resident, the California Consumer Privacy Act (as amende
 
 - **Right to know** what personal information we collect, use and disclose - this policy describes the categories: identifiers (email, account and device identifiers), commercial information (subscription status), internet activity (app and website usage), inferences we generate (interpretations), audio (recordings), and sensitive personal information you choose to tell us in dreams.
 - **Right to delete** and **right to correct** your personal information.
-- **Right to opt out of "sale" or "sharing"**. We do not sell personal information for money. We may "share" device identifiers and website or app activity with advertising and measurement partners for cross-context behavioral advertising, but only if you allow tracking in iOS or accept advertising cookies on the website. To opt out, decline or turn off tracking in the iOS Settings, reject advertising cookies on the website or write to us. Our website honors the Global Privacy Control signal.
+- **Right to opt out of "sale" or "sharing"**. We do not sell personal information for money. We "share" device identifiers and website activity with Meta and TikTok through their pixels, and app install data with AppsFlyer, to measure our advertising (cross-context behavioral advertising). To opt out, use **Your privacy choices** at the bottom of any page of the website, turn off tracking in the iOS Settings or write to us. Our website treats a Global Privacy Control signal as an opt-out.
 - **Right to limit the use of sensitive personal information**. We use sensitive information in your dreams only to provide the service you asked for and to create de-identified statistics.
 - **Non-discrimination**: we will not treat you differently for using your rights.
 

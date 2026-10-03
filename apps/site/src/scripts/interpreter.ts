@@ -76,7 +76,16 @@ function platform(): Platform {
 }
 const PLATFORM = platform();
 
+/** The ad pixels hear a few steps too, by name only (consent.ts decides whether they run). */
+const PIXEL: Record<string, 'InterpretSubmit' | 'ViewContent' | 'Lead'> = {
+  interpret_submit: 'InterpretSubmit',
+  result_view: 'ViewContent',
+  email_submit: 'Lead',
+};
+
 function track(event: string, extra: Record<string, string> = {}) {
+  const pixel = PIXEL[event];
+  if (pixel) window.mcPixels?.track(pixel);
   void fetch('/api/web/events', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

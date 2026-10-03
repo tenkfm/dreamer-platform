@@ -40,9 +40,24 @@ site widens the same look for desktop. Screens are the handoff renders as WebP
 
 The product name is **Mooncatch: Dream Meaning** ("Mooncatch" in running text, `site.name` /
 `site.fullName`); the company is BrainCode Sp. z o.o. The legal texts describe the processors and
-retention of `docs/security.md`: change them together. Two promises in the privacy policy need
-the website to keep them once analytics or ad pixels are added: a cookie banner that loads them
-only after consent, and honouring the Global Privacy Control signal.
+retention of `docs/security.md`: change them together.
+
+## Cookie banner and ad pixels
+
+The Meta and TikTok pixels load through `src/scripts/consent.ts` (rules in
+`src/lib/consent-rules.ts`, tested). Caddy answers `/api/site.json` with the visitor's country
+(Cloudflare's `CF-IPCountry`) and the pixel ids from the site service env, `META_PIXEL_ID` and
+`TIKTOK_PIXEL_ID` (unset = that pixel never loads; change them without a rebuild).
+
+- EU/EEA, UK and its dependencies, Switzerland, or an unknown country: "Accept / Reject" (equal
+  buttons); no pixel before "Accept" - ePrivacy and the GDPR require it.
+- Everywhere else: the pixels load with the page, a notice offers "Opt out"; a Global Privacy
+  Control signal counts as an opt-out (CCPA).
+- The choice lives in `localStorage` (`mc.consent`); "Your privacy choices" in the footer opens
+  the banner again. Pixel events: `PageView`, `AppStoreClick` (any App Store link),
+  `InterpretSubmit`, `ViewContent` (a reading shown), `Lead` / `SubmitForm` (an email left) -
+  names only, never a dream or an email. The privacy policy's "Cookies" section describes this:
+  change both together.
 
 ## SEO
 
