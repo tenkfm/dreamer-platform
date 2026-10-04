@@ -1,13 +1,16 @@
 # Push to main is a release (Creogen's rule): CI runs again on the merged
 # commit and staging follows by itself. Staging runs on Railway (project
-# "dreamer", environment "staging"); production is not set up yet, so its job
-# runs only when started by hand.
+# "dreamer", environment "staging"). Production (Railway environment "prod")
+# deploys only when started by hand with stage=production and the confirmation
+# typed - that run is the "yes" a production deploy needs.
 #
-# GitHub setup (Tony; names only - values live in GitHub, never in the repo):
+# GitHub setup (names only - values live in GitHub, never in the repo):
 #   environment "staging"     secret RAILWAY_TOKEN (a Railway project token for
 #                             the staging environment); variable API_URL
-#   environment "production"  required reviewers: Tony - that approval is the
-#                             "yes" a production deploy needs.
+#   environment "production"  secret RAILWAY_TOKEN (a project token for "prod");
+#                             variable API_URL; deploys from main only. Required
+#                             reviewers need a paid GitHub plan, hence the
+#                             typed confirmation below.
 
 name: Deploy
 
@@ -26,6 +29,10 @@ on:
         type: choice
         options: [all, api, worker, site]
         default: all
+      confirm:
+        description: 'Production only: type "deploy production"'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -72,8 +79,7 @@ jobs:
           SMOKE_BASE_URL: ${{ vars.API_URL }}
         run: pnpm --filter @dreamer/api smoke:edge
 
-  # Hetzner scheme (deploy/deploy.sh), kept until production is decided: only
-  # by hand, and the environment holds it until a reviewer approves.
+  # By hand only, from main, with the confirmation typed (deploy.yml header).
   production:
     needs: ci
     if: github.event.inputs.stage == 'production'
@@ -82,19 +88,26 @@ jobs:
       name: production
       url: ${{ vars.API_URL }}
     concurrency: { group: deploy-production, cancel-in-progress: false }
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
+      - name: Confirmation
+        if: github.event.inputs.confirm != 'deploy production'
+        run: |
+          echo 'Type "deploy production" in the confirm field to deploy to production.'
+          exit 1
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/ssh-setup
-        with:
-          key: ${{ secrets.DEPLOY_SSH_KEY }}
-          known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-      - name: Deploy
+      # The same as staging, into the Railway environment "prod": the API migrates
+      # on start and Railway switches traffic once it answers.
+      - name: Deploy to Railway
         env:
-          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
           SERVICES: ${{ github.event.inputs.services || 'all' }}
-        # --confirm-prod: the environment's approval has already been given.
-        run: deploy/deploy.sh prod --confirm-prod "--$SERVICES"
+        run: |
+          case "$SERVICES" in all) set -- api worker site ;; *) set -- "$SERVICES" ;; esac
+          for service in "$@"; do
+            npx -y @railway/cli@4.45.0 up --service "$service" --environment prod --ci \
+              --message "${GITHUB_SHA::7} $(git log -1 --format=%s | cut -c1-60)"
+          done
       # Read-only checks through the edge: TLS, HSTS, AASA, webhooks and admin closed.
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4

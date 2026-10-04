@@ -73,6 +73,33 @@ SkillUnits_Projects); the Hetzner scheme below stays the plan for production.
 - Premium for a test account until RevenueCat is connected:
   `railway run -s api -e staging -- pnpm --filter @dreamer/api staging:grant-premium --user <id> [--days 30] [--revoke]`.
 
+## Production on Railway (2026-10-04)
+
+The Railway environment **`prod`** (project `dreamer`, region europe-west4) mirrors staging: `api`,
+`worker`, `site`, `Postgres` 18 and `Redis` 8.2 with their own volumes. It was created as a copy
+of staging without deploys, so the settings match; what differs:
+
+- **Secrets of its own**, none shared with staging: `JWT_SECRET`, `ENCRYPTION_KEY`,
+  `ADMIN_SESSION_SECRET`, `ADMIN_BASIC_AUTH_PASSWORD`, `KIE_CALLBACK_SECRET`,
+  `REVENUECAT_WEBHOOK_AUTH`, `WEB_PROXY_KEY` (api and site). `ENCRYPTION_KEY` must also live in
+  the password manager - without it no dream in the database or a backup can be read.
+- **URLs**: `APP_URL`, `APP_LINK_BASE_URL`, `KIE_CALLBACK_URL` on `https://api.dreamerapp.io`
+  (CNAME to Railway, DNS only, like `staging-api`). The iOS production build needs this host and
+  `applinks:api.dreamerapp.io`.
+- **Files**: Cloudflare R2 bucket `dreamer-prod` (location EEUR) with a token for that bucket only
+  (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`); music synced with `music:sync`, voice previews made
+  by the worker.
+- **Swagger off** (`API_DOCS_ENABLED=false`).
+- The library is seeded only on Tony's word (`SEED_LIBRARY_ON_START`).
+
+Deploying: GitHub Actions -> Deploy -> Run workflow, stage `production`, confirm
+`deploy production` (required reviewers need a paid GitHub plan; the GitHub environment
+`production` deploys from `main` only and holds the Railway token for `prod`). The empty Railway
+environment `production` is a leftover - `prod` is the one in use.
+
+The site `dreamerapp.io` moves to `prod` once the prod API answers: the custom domains go from the
+staging `site` to the prod one, and the staging site keeps its Railway domain.
+
 ## The image and the stack (BE-12.1)
 
 - `Dockerfile` (multi-stage): the build stage installs the API's dependency tree only (the web
