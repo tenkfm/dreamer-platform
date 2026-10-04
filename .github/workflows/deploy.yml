@@ -53,7 +53,7 @@ jobs:
     concurrency: { group: deploy-staging, cancel-in-progress: false }
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # The same image for api and worker, built by Railway from this commit; the
       # API migrates on start (MIGRATE_ON_START) and Railway switches traffic only
       # once /health answers. "site" is the marketing site (apps/site/Dockerfile).
@@ -95,7 +95,7 @@ jobs:
         run: |
           echo 'Type "deploy production" in the confirm field to deploy to production.'
           exit 1
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # The same as staging, into the Railway environment "prod": the API migrates
       # on start and Railway switches traffic once it answers.
       - name: Deploy to Railway
