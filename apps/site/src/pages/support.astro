@@ -6,7 +6,7 @@ import { site } from '../lib/site';
 <Page
   title="Mooncatch Support: Subscription, Account and Contact"
   heading="Support"
-  description="Help with Mooncatch, the dream journal for iPhone: your subscription, your account, your data and how to reach us."
+  description="Help with Mooncatch: Dream Meaning, the dream journal for iPhone: your subscription, your account, your data and how to reach us."
 >
   <p>
     Something not working, or a question about your dreams, your subscription or your data? Write
@@ -16,19 +16,38 @@ import { site } from '../lib/site';
   <h2>Subscription</h2>
   <p>
     Mooncatch subscriptions are billed by Apple. To cancel or change your plan, open
-    <strong>Settings → your name → Subscriptions</strong> on your iPhone. To restore a purchase on a
-    new phone, open <strong>Settings → Restore purchases</strong> in Mooncatch.
+    <strong>Settings → your name → Subscriptions</strong> on your iPhone. A subscription renews
+    automatically until you cancel it at least 24 hours before the end of the period; if you cancel
+    during the free trial, you are not charged.
+  </p>
+  <p>
+    To restore a purchase on a new phone, open <strong>Settings → Restore purchases</strong> in
+    Mooncatch. Refunds are handled by Apple: request one at
+    <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.
+  </p>
+  <h2>Signing in</h2>
+  <p>
+    You can sign in with Apple, with Google or with a link sent to your email. If the email does not
+    arrive within a few minutes, check the spam folder, then ask for a new link - each link works
+    once and expires after a short time. Open it on the iPhone where Mooncatch is installed.
   </p>
   <h2>Your data</h2>
   <p>
     <strong>Settings → Delete account and all dreams</strong> in Mooncatch deletes your account and
     every dream for good. Deleting the account does not cancel an App Store subscription - cancel
     it in your iPhone settings first. Want a copy of your dreams before you go? Write to us and we
-    will send it.
+    will send it. How we handle your data is in the <a href="/privacy">privacy policy</a>; the rules
+    of the service are in the <a href="/terms">terms of use</a>.
   </p>
   <h2>A dream that worries you</h2>
   <p>
     Mooncatch is a journal and a tool for reflection, not medical or psychological care. If dreams,
-    sleep or your mood weigh on you, please talk to a doctor or a therapist.
+    sleep or your mood weigh on you, please talk to a doctor or a therapist. If you are in danger or
+    thinking about harming yourself, contact your local emergency number or a crisis line right away.
+  </p>
+  <h2>Who we are</h2>
+  <p>
+    {site.fullName} is made by {site.company}, ul. Floriańska 6/2, 03-707 Warszawa, Poland -
+    <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>.
   </p>
 </Page>
