@@ -57,9 +57,10 @@ SkillUnits_Projects); the Hetzner scheme below stays the plan for production.
   consuming its 7 queues, `smoke:edge` 9 of 10 (AASA waits for `APPLE_TEAM_ID`).
 - `deploy.yml`: a push to `main` runs CI, then `railway up` for `api` and `worker` (secret
   `RAILWAY_TOKEN`, a project token of the staging environment) and `smoke:edge` against `API_URL`.
-  The production job (Hetzner scheme) runs only when started by hand until production is decided.
+  Production: see "Production on Railway" below.
 - The library: `SEED_LIBRARY_ON_START=true` on `api` adds missing symbols after the migrations
-  (60 on the first start; the admin's edits are never overwritten).
+  (60 on the first start; the admin's edits are never overwritten). `=overwrite` also rewrites
+  the existing ones - set it for one deploy after the texts change, then back to `true`.
 - Models: LLM `gemini-3-6-flash` through kie.ai's Gemini API, fallback `gemini-3.6-flash` on
   Google AI Studio, images `gpt-image-2-text-to-image`, voice ElevenLabs directly (Sarah).
   `APP_ATTEST_ROOT_CA` holds Apple's App Attestation root (from apple.com, valid to 2045).
@@ -90,7 +91,7 @@ of staging without deploys, so the settings match; what differs:
   (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`); music synced with `music:sync`, voice previews made
   by the worker.
 - **Swagger off** (`API_DOCS_ENABLED=false`).
-- The library is seeded only on Tony's word (`SEED_LIBRARY_ON_START`).
+- The library: seeded on Tony's word (October 2026, the proofread texts) with `SEED_LIBRARY_ON_START`.
 
 Deploying: GitHub Actions -> Deploy -> Run workflow, stage `production`, confirm
 `deploy production` (required reviewers need a paid GitHub plan; the GitHub environment

@@ -91,7 +91,7 @@ describe('GET /v1/library/symbols', () => {
         spiritual: expect.any(String),
         dreamBook: expect.any(String),
       },
-      related: ['falling', 'naked-in-public', 'hair'],
+      related: ['falling', 'naked-in-public', 'hair', 'mirror'],
     });
 
     await prisma.librarySymbol.update({ where: { slug: 'hair' }, data: { published: false } });
@@ -99,6 +99,7 @@ describe('GET /v1/library/symbols', () => {
     expect((await get('/teeth-falling-out').expect(200)).body.related).toEqual([
       'falling',
       'naked-in-public',
+      'mirror',
     ]);
     await get('/hair').expect(404);
     await get('/no-such-symbol').expect(404);

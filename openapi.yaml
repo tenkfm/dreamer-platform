@@ -2,7 +2,7 @@
 openapi: 3.1.0
 info:
   title: Dreamer API
-  version: 1.6.2
+  version: 1.6.3
   description: |-
     API of the Dreamer iOS app (phase 1, app2app). Generated from the zod schemas in packages/shared - do not edit by hand; run `pnpm contract`.
 
@@ -2900,16 +2900,17 @@ paths:
                 categories:
                   - popular
                   - fear
-                description: One of the most common dreams there is. Teeth are how we bite into the world and how we smile at it, so losing them often shows up when you feel you are losing grip on a situation, or worry about how others see you.
+                description: One of the most common dreams there is. Teeth are how you bite into the world and how you smile at it, so losing them often shows up when you feel your grip on a situation slipping, or worry about how others see you. The details shift the reading. Teeth crumbling in your hand can point to slow, wearing stress, while a single loose tooth may be one specific worry. Losing them in front of people leans toward embarrassment or a fear of being judged. Spitting them out without pain often comes in a season of change you have not fully named yet. If a dentist visit is coming up, the dream may simply be borrowing that.
                 question: Where in your life do you feel less in control than you would like?
                 lenses:
-                  psychology: "Losing teeth tends to appear in periods of pressure about control or appearance: a new job, a conflict, a moment of being watched. The anxiety is real, but it is about confidence, not about your health."
-                  spiritual: Teeth falling away can mark the end of an old way of holding on. Something you gripped tightly is ready to be released, making room for a softer, more honest way of meeting the world.
-                  dreamBook: "Teeth falling out: worry that will pass. One tooth: news from a relative. Teeth growing back: recovery after a loss. Painless loss: a change you will be glad of later."
+                  psychology: "Losing teeth tends to appear in periods of pressure about control or appearance: a new job, a conflict, a moment of being watched or evaluated. Dreams often carry the emotional tone of waking life forward, so a week of feeling exposed or unsure can surface as this very physical image. The anxiety is real, but it is about confidence and self-image, not about your health. Noticing when you feel least in charge during the day can make the dream easier to understand."
+                  spiritual: Teeth falling away can mark the end of an old way of holding on. Something you gripped tightly - a role, an image of yourself, a need to look composed - may be ready to be released. Like a child losing milk teeth before stronger ones come through, the dream can point to a passage rather than a loss, making room for a softer, more honest way of meeting the world.
+                  dreamBook: "Teeth falling out: worry that will pass. One tooth: news from a relative. Several teeth at once: many small tasks pressing together. Teeth crumbling: tiredness that asks for rest. Teeth growing back: recovery after a loss. Painless loss: a change you will be glad of later. Teeth in your hand: a decision you are holding onto. A loose tooth you fix: a problem solved by acting early."
                 related:
                   - falling
                   - naked-in-public
                   - hair
+                  - mirror
         "400":
           description: "Error: VALIDATION_FAILED"
           content:
