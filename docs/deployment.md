@@ -98,8 +98,18 @@ Deploying: GitHub Actions -> Deploy -> Run workflow, stage `production`, confirm
 `production` deploys from `main` only and holds the Railway token for `prod`). The empty Railway
 environment `production` is a leftover - `prod` is the one in use.
 
-The site `dreamerapp.io` moves to `prod` once the prod API answers: the custom domains go from the
-staging `site` to the prod one, and the staging site keeps its Railway domain.
+The site `dreamerapp.io` and `www` are on the prod `site` (moved on 2026-10-04, about a minute of
+404 while Railway verified them); the staging site answers on its Railway domain only.
+
+A custom domain on Railway needs two records in Cloudflare: the CNAME Railway names, and a TXT
+record `_railway-verify.<host>` with the token from the domain's status (the API's
+`customDomain.status.verificationToken` - the CLI and the create call do not show it). Without
+the TXT record the certificate waits in "validating ownership" forever. `api.dreamerapp.io` is
+DNS only; `dreamerapp.io` and `www` are proxied by Cloudflare (SSL mode Full).
+
+A Railway environment copied from another with `skipInitialDeploys` gets neither its databases
+started nor their volumes: start Postgres and Redis and attach their volumes
+(`/var/lib/postgresql/data`, `/data`) before the first deploy of the API.
 
 ## The image and the stack (BE-12.1)
 
