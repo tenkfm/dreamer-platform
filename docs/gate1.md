@@ -4,7 +4,7 @@ The Gate 1 decision (30.11) is made on the funnel and the unit economics. Four s
 installs and attribution from the MMP, revenue from RevenueCat, AI cost from `ai_usage`, spend
 from the ad networks. They meet in two places.
 
-## PostHog: "Dreamer - Gate 1"
+## PostHog: "Mooncatch - Gate 1"
 
 Defined in code (`apps/api/src/analytics/gate1-dashboard.ts`, events typed by the tracking plan):
 

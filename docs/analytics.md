@@ -33,3 +33,13 @@ never reaches PostHog and never fails the request that caused it.
 
 Revenue events (`trial_started`, `subscription_purchased`, ...) come from RevenueCat's own
 PostHog integration, and install attribution from the MMP - see the plan's owners.
+
+## PostHog project (October 2026)
+
+EU cloud, organization BrainCode Sp. z o.o., project **Mooncatch** (id 293635), IP addresses
+anonymized. The free plan allows one project and no environments, so only production sends to
+it: staging has no `POSTHOG_KEY` and its events reach the debug log only. The prod `api` and
+`worker` carry `POSTHOG_KEY` (the project's public key) and `POSTHOG_PROJECT_ID`;
+`POSTHOG_PERSONAL_API_KEY` there should be a key limited to persons (read, write) for this
+project - account deletion uses it - never the all-access key kept in `.alaccess` for setup.
+The Gate 1 dashboard: `https://eu.posthog.com/project/293635/dashboard/996245`.

@@ -120,6 +120,6 @@ export function gate1Report(r: import('../acquisition/gate1-report.service').Gat
        ['AI cost per paying user', usd(r.aiCostPerPayingUser)],
        ['Revenue (estimate at list prices)', usd(r.estimatedRevenueUsd)],
      ])}</table>
-     <p class="note">Installs and campaigns come from the MMP and live in PostHog (dashboard "Dreamer - Gate 1"). Revenue here is list price before store fees and tax; RevenueCat has the real figure.</p>`,
+     <p class="note">Installs and campaigns come from the MMP and live in PostHog (dashboard "Mooncatch - Gate 1"). Revenue here is list price before store fees and tax; RevenueCat has the real figure.</p>`,
   );
 }

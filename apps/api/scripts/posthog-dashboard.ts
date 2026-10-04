@@ -48,10 +48,11 @@ async function main(): Promise<void> {
         description: GATE1_DASHBOARD.description,
       }),
     })) as { id: number });
-  const existing = (await api(`/insights/?dashboards=${dashboard.id}&limit=200`)) as {
-    results: Array<{ name: string }>;
+  // The dashboard's own tiles, not /insights/?dashboards= - that filter answered 500 (Oct 2026).
+  const detail = (await api(`/dashboards/${dashboard.id}/`)) as {
+    tiles?: Array<{ insight?: { name?: string } | null }>;
   };
-  const have = new Set(existing.results.map((i) => i.name));
+  const have = new Set((detail.tiles ?? []).map((t) => t.insight?.name).filter(Boolean));
   for (const insight of GATE1_DASHBOARD.insights) {
     if (have.has(insight.name)) continue;
     await api('/insights/', {

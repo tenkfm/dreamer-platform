@@ -92,7 +92,7 @@ const MAIN_FUNNEL: EventName[] = [
 ];
 
 export const GATE1_DASHBOARD = {
-  name: 'Dreamer - Gate 1',
+  name: 'Mooncatch - Gate 1',
   description:
     'Install to paid, by campaign and creative; trial to paid; D1/D7; AI cost, revenue and CAC per payer.',
   insights: [
