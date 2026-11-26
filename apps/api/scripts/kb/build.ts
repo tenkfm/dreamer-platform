@@ -52,6 +52,7 @@ interface RawPaper {
   url: string | null;
   study_type: string;
   sample_size: number | null;
+  cited_by: number;
   retrieved_at: string;
 }
 
@@ -65,12 +66,29 @@ function main(): void {
     readJsonl<RawPaper>(resolve(RAW_DIR, 'papers.screened.jsonl')).map((p) => [p.openalex_id, p]),
   );
 
+  // The same study listed twice (a reprint, a journal and a newsletter version): the
+  // most cited one stays, the other's cards go - a reading must not cite it twice.
+  const titleKey = (t: string | null) =>
+    (t ?? '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  const best = new Map<string, RawPaper>();
+  for (const p of papers.values()) {
+    const key = titleKey(p.title);
+    const kept = best.get(key);
+    if (!kept || p.cited_by > kept.cited_by) best.set(key, p);
+  }
   const findings: KbFinding[] = [];
   const used = new Set<string>();
   let dropped = 0;
   for (const card of cards) {
     const paper = papers.get(card.openalex_id);
-    if (!paper || kbNotPeerReviewed(paper.doi, paper.url)) {
+    if (
+      !paper ||
+      kbNotPeerReviewed(paper.doi, paper.url) ||
+      best.get(titleKey(paper.title)) !== paper
+    ) {
       dropped++;
       continue;
     }
@@ -111,6 +129,7 @@ function main(): void {
       tier: kbTierOf(p.license),
       studyType: p.study_type,
       sampleSize: p.sample_size,
+      citedBy: p.cited_by,
       retrievedAt: p.retrieved_at,
     });
   });

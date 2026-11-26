@@ -7,189 +7,177 @@ Generated 2026-11-26 by `pnpm --filter @dreamer/api kb:report`. Source data in `
 |                                                     | count     |
 | --------------------------------------------------- | --------- |
 | fetched (unique)                                    | 11236     |
-| about dreams (kept)                                 | 4406      |
-| kept with an abstract (usable for a card)           | 3337      |
-| tier A - open licence, text may be kept and quoted  | 857 (19%) |
-| tier B - our own words from the abstract            | 3549      |
-| reviews, systematic reviews, meta-analyses (usable) | 254       |
+| about dreams (kept)                                 | 3450      |
+| kept with an abstract (usable for a card)           | 2630      |
+| tier A - open licence, text may be kept and quoted  | 773 (22%) |
+| tier B - our own words from the abstract            | 2677      |
+| reviews, systematic reviews, meta-analyses (usable) | 229       |
 
-Rejected: not_about_dreams 6545, not_peer_reviewed 247, drug_trial 31, animal_study 5, no_title 2.
+Rejected: not_about_dreams 5054, publication_type 2455, not_peer_reviewed 247, drug_trial 23, animal_study 5, no_title 2.
 
 ### Usable papers by type and strength
 
 | study type        | count |
 | ----------------- | ----- |
-| study             | 3083  |
-| review            | 182   |
-| systematic_review | 37    |
-| meta_analysis     | 35    |
+| study             | 2401  |
+| review            | 168   |
+| systematic_review | 34    |
+| meta_analysis     | 27    |
 
 | strength (from metadata) | count |
 | ------------------------ | ----- |
-| low                      | 2608  |
-| medium                   | 534   |
-| high                     | 195   |
+| low                      | 1985  |
+| medium                   | 471   |
+| high                     | 174   |
 
 ### By licence (kept)
 
 | licence       | count |
 | ------------- | ----- |
-| none stated   | 2979  |
-| cc-by         | 756   |
-| cc-by-nc-nd   | 223   |
-| cc-by-nc      | 182   |
-| other-oa      | 115   |
-| public-domain | 79    |
-| cc-by-nc-sa   | 36    |
-| cc-by-sa      | 22    |
-| cc-by-nd      | 14    |
+| none stated   | 2241  |
+| cc-by         | 698   |
+| cc-by-nc-nd   | 180   |
+| cc-by-nc      | 158   |
+| public-domain | 57    |
+| other-oa      | 54    |
+| cc-by-nc-sa   | 34    |
+| cc-by-sa      | 18    |
+| cc-by-nd      | 10    |
 
 ### By decade (usable)
 
 | decade  | count |
 | ------- | ----- |
 | 1830s   | 1     |
-| 1850s   | 1     |
-| 1860s   | 2     |
-| 1870s   | 2     |
-| 1880s   | 1     |
-| 1890s   | 1     |
-| 1900s   | 3     |
+| 1860s   | 1     |
+| 1870s   | 1     |
+| 1900s   | 2     |
 | 1910s   | 11    |
 | 1920s   | 6     |
 | 1950s   | 2     |
-| 1960s   | 30    |
-| 1970s   | 48    |
-| 1980s   | 91    |
-| 1990s   | 199   |
-| 2000s   | 413   |
-| 2010s   | 1109  |
-| 2020s   | 1408  |
-| unknown | 9     |
+| 1960s   | 25    |
+| 1970s   | 36    |
+| 1980s   | 60    |
+| 1990s   | 147   |
+| 2000s   | 322   |
+| 2010s   | 828   |
+| 2020s   | 1186  |
+| unknown | 2     |
 
 ### By language (usable)
 
 | language | count |
 | -------- | ----- |
-| en       | 3250  |
-| de       | 21    |
-| fr       | 15    |
-| cs       | 13    |
-| pt       | 7     |
-| ru       | 5     |
-| hu       | 4     |
-| nl       | 4     |
-| it       | 3     |
-| ja       | 3     |
-| sv       | 2     |
+| en       | 2601  |
+| de       | 7     |
+| fr       | 6     |
+| pt       | 3     |
+| ru       | 3     |
 | es       | 2     |
-| id       | 1     |
-| hr       | 1     |
+| hu       | 1     |
 | sl       | 1     |
 | th       | 1     |
-| da       | 1     |
+| nl       | 1     |
 | uk       | 1     |
 | ro       | 1     |
+| ja       | 1     |
 | tr       | 1     |
 
 ### By topic (usable; a paper can have several)
 
 | topic             | papers |
 | ----------------- | ------ |
-| emotion           | 1351   |
-| stress            | 899    |
-| nightmares        | 894    |
-| relationships     | 770    |
-| mental_health     | 742    |
-| continuity        | 503    |
-| creativity        | 487    |
-| memory            | 445    |
-| children          | 430    |
-| sleep_quality     | 428    |
-| physical_health   | 406    |
-| lucid             | 360    |
-| culture           | 360    |
-| recall            | 353    |
-| gender            | 274    |
-| next_day          | 203    |
-| typical_dreams    | 201    |
-| medication        | 201    |
-| sex               | 178    |
-| irt               | 122    |
-| recurring         | 85     |
-| grief             | 78     |
-| pregnancy         | 73     |
-| sleep_paralysis   | 69     |
-| threat_simulation | 55     |
-| tmr               | 10     |
+| emotion           | 1084   |
+| nightmares        | 741    |
+| stress            | 740    |
+| mental_health     | 601    |
+| relationships     | 583    |
+| continuity        | 423    |
+| creativity        | 366    |
+| sleep_quality     | 351    |
+| children          | 341    |
+| memory            | 340    |
+| physical_health   | 328    |
+| recall            | 302    |
+| lucid             | 290    |
+| culture           | 272    |
+| gender            | 221    |
+| next_day          | 166    |
+| medication        | 160    |
+| typical_dreams    | 153    |
+| sex               | 134    |
+| irt               | 93     |
+| recurring         | 60     |
+| sleep_paralysis   | 59     |
+| grief             | 58     |
+| pregnancy         | 58     |
+| threat_simulation | 43     |
+| tmr               | 6      |
 
 ### Library symbols mentioned in usable papers
 
-59 of 60 library symbols appear in at least one title or abstract.
+56 of 60 library symbols appear in at least one title or abstract.
 
 | symbol             | papers |
 | ------------------ | ------ |
-| darkness           | 274    |
-| school             | 214    |
-| child              | 196    |
-| death              | 178    |
-| exam               | 155    |
-| old-house          | 117    |
-| keys               | 99     |
-| mirror             | 87     |
-| flying             | 85     |
-| falling            | 76     |
-| cant-move          | 72     |
-| pregnancy          | 68     |
-| water              | 53     |
-| mother             | 46     |
-| being-lost         | 44     |
-| ocean              | 42     |
-| wedding            | 42     |
-| hospital           | 37     |
-| old-friend         | 34     |
-| celebrity          | 33     |
-| naked-in-public    | 31     |
-| being-chased       | 30     |
-| ghost              | 28     |
-| father             | 27     |
-| mountain           | 24     |
-| baby               | 24     |
-| car-out-of-control | 23     |
-| spiders            | 21     |
-| stairs             | 19     |
-| cheating-partner   | 16     |
-| bears              | 15     |
+| darkness           | 218    |
+| school             | 160    |
+| child              | 159    |
+| death              | 142    |
+| exam               | 126    |
+| old-house          | 85     |
+| keys               | 75     |
+| mirror             | 70     |
+| flying             | 69     |
+| cant-move          | 63     |
+| falling            | 56     |
+| pregnancy          | 53     |
+| water              | 39     |
+| being-lost         | 35     |
+| mother             | 31     |
+| ocean              | 29     |
+| hospital           | 28     |
+| wedding            | 28     |
+| old-friend         | 26     |
+| naked-in-public    | 24     |
+| being-chased       | 22     |
+| ghost              | 22     |
+| mountain           | 20     |
+| celebrity          | 19     |
+| car-out-of-control | 19     |
+| stairs             | 18     |
+| spiders            | 17     |
+| father             | 16     |
+| baby               | 15     |
 | fire               | 13     |
-| doors              | 10     |
-| dogs               | 9      |
+| cheating-partner   | 12     |
+| bears              | 10     |
+| doors              | 8      |
+| dogs               | 8      |
 | your-ex            | 8      |
-| snakes             | 7      |
-| garden             | 7      |
-| teeth-falling-out  | 7      |
-| money              | 7      |
-| phone              | 7      |
-| birds              | 7      |
-| grandparent        | 7      |
-| cats               | 5      |
-| missing-a-flight   | 5      |
-| drowning           | 5      |
-| moon               | 5      |
-| fish               | 4      |
-| train              | 3      |
-| horses             | 3      |
-| hair               | 3      |
+| garden             | 6      |
+| teeth-falling-out  | 5      |
+| snakes             | 5      |
+| money              | 5      |
+| phone              | 5      |
+| birds              | 5      |
+| cats               | 4      |
+| grandparent        | 4      |
+| moon               | 4      |
+| missing-a-flight   | 3      |
+| fish               | 3      |
+| drowning           | 3      |
 | kiss               | 2      |
 | elevator           | 2      |
+| train              | 2      |
 | bridge             | 2      |
+| horses             | 2      |
 | butterflies        | 2      |
-| forest             | 2      |
-| flood              | 1      |
-| stranger           | 1      |
 | storm              | 1      |
 | wolves             | 1      |
+| forest             | 1      |
 
-Without a single paper: house-new-rooms.
+Without a single paper: stranger, flood, hair, house-new-rooms.
 
 ### Most cited usable papers
 
@@ -223,28 +211,28 @@ Without a single paper: house-new-rooms.
 
 ### A fixed sample of usable papers - is each one really about dreams?
 
-| year | title                                                                                                | topics                                                                                      |
-| ---- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| 2010 | Dream content analysis: Basic principles                                                             |                                                                                             |
-| 1998 | Strange Encounters: Dreams and Nightmares of High School Students in Papua New Guinea1               | nightmares, emotion, culture                                                                |
-| 2021 | The role of nocturnal dreams in performance and recovery of athletes                                 | nightmares, lucid, continuity, emotion, stress, next_day                                    |
-| 2026 | Recurrence and Reflection: Psychological Insights from Repetitive Dreams                             | continuity, threat_simulation, emotion, recurring, mental_health, creativity, relationships |
-| 2011 | Insomnia, Nightmare Frequency, and Nightmare Distress in Victims of Sexual Abuse: The Role of Percei | nightmares, emotion, sex, stress, sleep_quality                                             |
-| 2019 | Aetiology and treatment of nightmare disorder: State of the art and future perspectives              | nightmares, emotion, stress, children                                                       |
-| 2001 | SSRI Treatment suppresses dream recall frequency but increases subjective dream intensity in normal  | recall, emotion, mental_health, medication, relationships                                   |
-| 2020 | Time and the dream                                                                                   | recall, memory, medication                                                                  |
-| 2012 | Applications of lucid dreams: An online study                                                        | nightmares, lucid, creativity                                                               |
-| 2021 | Brothers and broken dreams: Men, masculinity, and emotions in platform capitalism                    | emotion                                                                                     |
-| 2013 | Complicated Grief Treatment: What Makes It Work?                                                     | nightmares, emotion, grief, mental_health, sleep_quality, medication                        |
-| 2018 | Troubled sleep and dreams                                                                            | nightmares, stress, sleep_quality                                                           |
-| 2020 | CHARACTERISTICS OF JAPANESE DREAMS IN PSYCHOTHERAPY: DREAMS THAT DEVELOP DREAMERS’ PSYCHOLOGICAL THE |                                                                                             |
-| 2021 | Stress dreams about work                                                                             | emotion, stress                                                                             |
-| 2022 | Appropriating and Exploiting Dreams as Technology in Kgašane’s Narrative of Conversion               |                                                                                             |
-| 2010 | Bereavement Dream? Successful antidepressant treatment for bereavement-related distressing dreams in | grief, stress, mental_health, sleep_quality, medication                                     |
-| 2025 | Dreams are more “predictable” than you think                                                         | memory, gender                                                                              |
-| 1911 | Some instances of the influence of dreams on waking life.                                            | lucid, continuity, emotion, mental_health                                                   |
-| 2023 | Taking Heart: Cardiac Symptoms and Nightmares Differentiate Nightmare Proneness and Psychological Di | nightmares, recall, stress, physical_health                                                 |
-| 2001 | An exploratory study of women's feminine-instinctual archetypal development as manifested in dreams  | sex, physical_health                                                                        |
+| year | title                                                                                                | topics                                                                         |
+| ---- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| 2010 | Dream content analysis: Basic principles                                                             |                                                                                |
+| 2024 | Dreaming Characteristics in Non-Rapid Eye Movement Parasomnia and Idiopathic Rapid Eye Movement Slee | recall, mental_health, memory                                                  |
+| 2016 | Threats in dreams, emotions and the severity of threatening experiences in waking                    | continuity, threat_simulation, emotion, gender, next_day, relationships        |
+| 2018 | “A Dream Carries Much Implication”                                                                   | relationships                                                                  |
+| 2017 | Emotion, Emotion Regulation and Sleep: An Intimate Relationship                                      | recall, emotion, stress, mental_health, sleep_quality, next_day, relationships |
+| 2020 | Exposure, Relaxation, and Rescripting Therapy for Trauma-Related Nightmares With Psychiatric Inpatie | nightmares, stress, mental_health, sleep_quality                               |
+| 2026 | EMDR Treatment of Trauma-Related Recurrent Nightmares: A Case Report                                 | nightmares, emotion, stress, children, sleep_quality                           |
+| 1998 | Dream content in patients with narcolepsy: Preliminary findings.                                     | recall                                                                         |
+| 2026 | “Maturing Towards Childhood” As Longing and Dreaming. A Possible Vision of Pedagogical Guidance?     | children, culture, physical_health, creativity                                 |
+| 2018 | The Experience Elicited by Hallucinogens Presents the Highest Similarity to Dreaming within a Large  | lucid, emotion, mental_health, medication, relationships                       |
+| 2020 | THE MYSTERY OF DREAMING AND REM SLEEP                                                                |                                                                                |
+| 2026 | Recurring Dreams: Staging and Restaging After-Images of the Holocaust                                | emotion, recurring, stress, memory                                             |
+| 2016 | Research on the Narrative Art and Social Value of Zootopia in the Film and Television Animation      | children, relationships                                                        |
+| 2023 | The connection between dreaming, the brain and mental functioning: where are we now?                 | mental_health                                                                  |
+| 2018 | Medieval Islamic scholarship and writings on sleep and dreams                                        |                                                                                |
+| 2017 | Post-Liberalism: The Death of a Dream                                                                | relationships                                                                  |
+| 2016 | Development of Smart Cities in India – Dream to Reality                                              |                                                                                |
+| 2026 | Testing affect regulation theories of dreaming                                                       | continuity, emotion, memory                                                    |
+| 1967 | Sleep Paralysis and Hypnagogic Hallucinations: Their Relationship to the Nightmare                   | nightmares, emotion, sleep_paralysis, relationships                            |
+| 2003 | Dangerous Dreaming: Myths of creativity                                                              | memory, creativity, relationships                                              |
 
 ## Dream books (Project Gutenberg, public domain in the US and the EU)
 

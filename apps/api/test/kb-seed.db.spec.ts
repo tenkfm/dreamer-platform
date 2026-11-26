@@ -59,6 +59,7 @@ describe('knowledge base seed', () => {
       sources: 1,
       created: 1,
       updated: 0,
+      removed: 0,
     });
     expect(await prisma.kbFinding.findUniqueOrThrow({ where: { id: 'W1-1' } })).toMatchObject({
       status: 'verified',
@@ -74,6 +75,7 @@ describe('knowledge base seed', () => {
       sources: 1,
       created: 0,
       updated: 0,
+      removed: 0,
     });
 
     // Overwrite: the text follows the file, a hidden card stays hidden, the vector goes only with a new claim.
@@ -95,6 +97,28 @@ describe('knowledge base seed', () => {
       embedding: [],
       embeddingModel: null,
     });
+  });
+
+  it('removes a finding gone from the file, unless a person reviewed or hid it', async () => {
+    const second = {
+      ...finding,
+      id: 'W1-2',
+      claim: 'Recurring dreams were more common under stress in one study.',
+    };
+    const third = {
+      ...finding,
+      id: 'W1-3',
+      claim: 'Recurring dreams were reported by most adults at some point.',
+    };
+    write([finding, second, third]);
+    await seedKnowledgeBase(prisma, { dir });
+    await prisma.kbFinding.update({ where: { id: 'W1-3' }, data: { status: 'reviewed' } });
+    write([finding]);
+    expect((await seedKnowledgeBase(prisma, { dir })).removed).toBe(1);
+    expect((await prisma.kbFinding.findMany({ orderBy: { id: 'asc' } })).map((f) => f.id)).toEqual([
+      'W1-1',
+      'W1-3',
+    ]);
   });
 
   it('refuses a file that breaks the rules, naming the row only', async () => {

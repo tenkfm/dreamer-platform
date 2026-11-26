@@ -175,7 +175,7 @@ describe('the research reading and its questions (INTERPRET_KB=on)', () => {
     expect(detail.interpretation?.lenses.psychology).toContain('Dreams like this are common');
     expect(detail.interpretation?.lenses.psychology).not.toMatch(/\[\d\]/);
     const stored = await prisma.interpretation.findUniqueOrThrow({ where: { dreamId: body.id } });
-    expect(stored.promptVersion).toMatch(/\+kb-reading\/v2$/);
+    expect(stored.promptVersion).toMatch(/\+kb-reading\/v3$/);
   });
 
   it('reads a dream without dialogue in one go, with its sources', async () => {

@@ -98,7 +98,7 @@ interface OpenAlexWork {
   best_oa_location?: { license: string | null; landing_page_url: string | null } | null;
   primary_location?: {
     landing_page_url: string | null;
-    source?: { display_name: string | null } | null;
+    source?: { display_name: string | null; type?: string | null } | null;
   } | null;
   authorships?: Array<{ author: { display_name: string } }>;
   abstract_inverted_index?: Record<string, number[]> | null;
@@ -185,6 +185,7 @@ async function main(): Promise<void> {
     type: work.type,
     language: work.language,
     journal: work.primary_location?.source?.display_name ?? null,
+    source_type: work.primary_location?.source?.type ?? null,
     authors: (work.authorships ?? []).map((a) => a.author.display_name),
     cited_by: work.cited_by_count,
     retracted: work.is_retracted,

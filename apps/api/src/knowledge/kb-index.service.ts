@@ -61,7 +61,9 @@ export class KbIndexService {
     const rows = await this.prisma.kbFinding.findMany({
       where: { status: { not: 'hidden' }, embeddingModel: this.embeddings.model },
       include: {
-        source: { select: { title: true, year: true, journal: true, url: true, doi: true } },
+        source: {
+          select: { title: true, year: true, journal: true, url: true, doi: true, citedBy: true },
+        },
       },
     });
     this.findings = rows

@@ -546,6 +546,8 @@ model KbSource {
   tier        KbTier
   studyType   String?
   sampleSize  Int?
+  /// OpenAlex citation count when collected: a small nudge in the search.
+  citedBy     Int?
   retrievedAt DateTime     @db.Date
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt

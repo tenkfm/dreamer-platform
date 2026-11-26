@@ -44,6 +44,7 @@ const sourceData = (s: KbSource) => ({
   tier: s.tier,
   studyType: s.studyType,
   sampleSize: s.sampleSize,
+  citedBy: s.citedBy,
   retrievedAt: new Date(`${s.retrievedAt}T00:00:00Z`),
 });
 
@@ -53,12 +54,13 @@ const sourceData = (s: KbSource) => ({
  * step with the file. Findings: new ones are created; existing ones are left as
  * they are (a person may have reviewed or hidden them) unless `overwrite`, which
  * rewrites the text but never un-hides a card, and drops the vector only when the
- * claim changed. Vectors are made by `kb:embed`.
+ * claim changed. A finding no longer in the file is removed unless a person reviewed
+ * or hid it. Vectors are made by `kb:embed`.
  */
 export async function seedKnowledgeBase(
   prisma: PrismaClient,
   { dir = KB_FILES_DIR, overwrite = false }: { dir?: string; overwrite?: boolean } = {},
-): Promise<{ sources: number; created: number; updated: number }> {
+): Promise<{ sources: number; created: number; updated: number; removed: number }> {
   const sources = readRows(resolve(dir, 'sources.jsonl'), KbSourceSchema);
   const findings = readRows(resolve(dir, 'findings.jsonl'), KbFindingSchema);
   const known = new Set(sources.map((s) => s.id));
@@ -106,5 +108,14 @@ export async function seedKnowledgeBase(
       );
     updated = stale.length;
   }
-  return { sources: sources.length, created: fresh.length, updated };
+  // Gone from the file (a stricter rule left its paper out): removed, unless a person
+  // reviewed or hid it - their judgement stays until they change it.
+  const inFile = findings.map((f) => f.id);
+  const { count: removed } = await prisma.kbFinding.deleteMany({
+    where: { id: { notIn: inFile }, status: 'verified' },
+  });
+  await prisma.kbSource.deleteMany({
+    where: { id: { notIn: [...known] }, findings: { none: {} } },
+  });
+  return { sources: sources.length, created: fresh.length, updated, removed };
 }

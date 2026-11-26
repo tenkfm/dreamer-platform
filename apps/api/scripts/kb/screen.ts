@@ -9,6 +9,7 @@ import {
   KB_DOMAINS,
   KB_TOPICS,
   kbNotPeerReviewed,
+  kbPublicationAllowed,
   kbTierOf,
   type KbTopic,
 } from '@dreamer/shared';
@@ -67,9 +68,11 @@ export type Reject =
   | 'not_about_dreams'
   | 'animal_study'
   | 'drug_trial'
-  | 'not_peer_reviewed';
+  | 'not_peer_reviewed'
+  | 'publication_type';
 
 export interface PaperIn {
+  source_type?: string | null;
   doi?: string | null;
   url?: string | null;
   title: string | null;
@@ -84,6 +87,8 @@ export function relevance(paper: PaperIn): { ok: true } | { ok: false; reason: R
   if (!paper.title) return { ok: false, reason: 'no_title' };
   if (notPeerReviewed(paper.doi ?? null, paper.url ?? null))
     return { ok: false, reason: 'not_peer_reviewed' };
+  if (paper.type !== undefined && !kbPublicationAllowed(paper.type, paper.source_type))
+    return { ok: false, reason: 'publication_type' };
   // Upper-case DREAM is an acronym (a gene, a trial, a software package), never a dream.
   const strip = (s: string) =>
     s

@@ -111,6 +111,22 @@ export function kbNotPeerReviewed(doi: string | null | undefined, url: string | 
   );
 }
 
+/** OpenAlex work types we take: reviewed articles, reviews and books. */
+export const KB_WORK_TYPES = ['article', 'review', 'book-chapter', 'book'] as const;
+
+/**
+ * Peer-reviewed publications only: no theses, conference abstracts, preprints,
+ * editorials or reports, and nothing whose main home is a repository (a thesis or a
+ * report there, rarely a reviewed paper) - by OpenAlex's work and source types.
+ */
+export function kbPublicationAllowed(
+  workType: string | null | undefined,
+  sourceType: string | null | undefined,
+): boolean {
+  if (!workType || !(KB_WORK_TYPES as readonly string[]).includes(workType)) return false;
+  return sourceType !== 'repository' && sourceType !== 'conference';
+}
+
 /** Keeps only values from a closed list - what a model writes outside it is dropped, not kept. */
 export function kbOnly<T extends string>(list: readonly T[], values: readonly string[] | undefined): T[] {
   return (values ?? []).filter((v): v is T => (list as readonly string[]).includes(v));
@@ -130,6 +146,7 @@ export const KbSourceSchema = z.object({
   tier: z.enum(['A', 'B']),
   studyType: z.string().nullable(),
   sampleSize: z.number().int().nullable(),
+  citedBy: z.number().int().nullable().default(null),
   retrievedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
 export type KbSource = z.infer<typeof KbSourceSchema>;

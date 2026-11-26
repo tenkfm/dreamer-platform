@@ -19,8 +19,8 @@ import type { IndexedFinding } from './kb-search';
 /** Prompt versions of the dialogue - written into the interpretation's promptVersion. */
 export const KB_PROMPTS = {
   facts: 'v1',
-  next: 'v2',
-  reading: 'v2',
+  next: 'v3',
+  reading: 'v3',
 } as const;
 
 /*

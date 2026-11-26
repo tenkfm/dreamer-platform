@@ -19,6 +19,7 @@ export interface IndexedFinding {
     journal: string | null;
     url: string | null;
     doi: string | null;
+    citedBy?: number | null;
   };
 }
 
@@ -63,7 +64,9 @@ export function searchFindings(
         dot(query, f.vector) +
         0.02 * Math.min(topicHits, 3) +
         0.04 * symbolHits +
-        (STRENGTH_BONUS[f.strength] ?? 0) -
+        (STRENGTH_BONUS[f.strength] ?? 0) +
+        // A recognised paper a little ahead of an uncited one: 0 at 0, ~0.02 at 100, at most 0.03.
+        Math.min(0.03, 0.01 * Math.log10(1 + (f.source.citedBy ?? 0))) -
         (mismatch ? 0.1 : 0);
       return { f, score };
     })

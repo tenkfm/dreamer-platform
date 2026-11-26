@@ -14,6 +14,7 @@ const paper = (title: string, abstract: string | null = null) => ({
   title,
   abstract,
   type: 'article',
+  source_type: 'journal',
   retracted: false,
   license: null,
 });
@@ -53,6 +54,12 @@ describe('knowledge base screening', () => {
         doi: '10.5281/zenodo.18366632',
       }),
     ).toEqual({ ok: false, reason: 'not_peer_reviewed' });
+    expect(
+      relevance({ ...paper('Dreams of students', 'Dream reports. Dreams.'), type: 'dissertation' }),
+    ).toEqual({
+      ok: false,
+      reason: 'publication_type',
+    });
     expect(relevance(paper('Prazosin for nightmares: a placebo-controlled trial')).ok).toBe(false);
   });
 

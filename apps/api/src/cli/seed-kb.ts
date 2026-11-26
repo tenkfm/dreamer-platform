@@ -12,7 +12,7 @@ export async function runSeedKnowledgeBase(overwrite: boolean): Promise<void> {
   try {
     const result = await seedKnowledgeBase(prisma, { overwrite });
     console.log(
-      `Knowledge base: ${result.sources} sources, ${result.created} findings created, ${result.updated} updated`,
+      `Knowledge base: ${result.sources} sources, ${result.created} findings created, ${result.updated} updated, ${result.removed} removed`,
     );
   } finally {
     await prisma.$disconnect();

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { KB_CONDITIONS, KbFindingSchema, kbNotPeerReviewed, kbOnly, kbTierOf } from './knowledge';
+import {
+  KB_CONDITIONS,
+  KbFindingSchema,
+  kbNotPeerReviewed,
+  kbOnly,
+  kbPublicationAllowed,
+  kbTierOf,
+} from './knowledge';
 
 describe('knowledge base rules', () => {
   it('keeps and quotes only open licences (tier A)', () => {
@@ -15,6 +22,15 @@ describe('knowledge base rules', () => {
     expect(kbNotPeerReviewed('10.31234/osf.io/37rgk', null)).toBe(true);
     expect(kbNotPeerReviewed(null, 'https://www.biorxiv.org/content/1')).toBe(true);
     expect(kbNotPeerReviewed('10.1111/jsr.13655', null)).toBe(false);
+  });
+
+  it('takes reviewed articles, reviews and books only', () => {
+    expect(kbPublicationAllowed('article', 'journal')).toBe(true);
+    expect(kbPublicationAllowed('book-chapter', 'ebook platform')).toBe(true);
+    expect(kbPublicationAllowed('dissertation', 'repository')).toBe(false);
+    expect(kbPublicationAllowed('conference-abstract', 'journal')).toBe(false);
+    expect(kbPublicationAllowed('article', 'repository')).toBe(false);
+    expect(kbPublicationAllowed(null, 'journal')).toBe(false);
   });
 
   it('drops values outside a closed list', () => {
