@@ -7,7 +7,18 @@ import type { LlmPrompt } from '../llm/llm.types';
 /** apps/api/prompts, from src/ai/prompts (dev) and dist/ai/prompts (build) alike. */
 export const PROMPTS_DIR = resolve(__dirname, '../../../prompts');
 
-export type PromptName = 'interpret' | 'interpret-main-lens' | 'library-symbol' | 'web-interpret';
+export type PromptName =
+  | 'interpret'
+  | 'interpret-main-lens'
+  | 'library-symbol'
+  | 'web-interpret'
+  | 'kb-findings'
+  | 'kb-dream-facts'
+  | 'kb-dialogue-next'
+  | 'kb-reading'
+  | 'kb-sim-user'
+  | 'kb-judge-relevance'
+  | 'kb-findings-verify';
 
 export interface RenderedPrompt extends LlmPrompt {
   /** "interpret/v1" - written into every interpretation. */

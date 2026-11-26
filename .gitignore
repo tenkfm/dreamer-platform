@@ -27,6 +27,8 @@ pnpm-debug.log*
 !.env.example
 apps/api/eval/dreams.json
 apps/api/eval/reports/
+# knowledge base downloads (BE-17): re-fetched by the kb:* scripts
+apps/api/kb/raw/
 # local email outbox and file storage, wherever the API was started from
 .outbox/
 .storage/
