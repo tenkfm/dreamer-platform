@@ -28,6 +28,7 @@ import { PremiumGuard } from './subscriptions/requires-premium';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
 import { HealthModule } from './health/health.module';
 import { LibraryModule } from './library/library.module';
+import { KnowledgeModule } from './knowledge/knowledge.module';
 import { LoggingModule } from './logging/logging.module';
 import { MonitoringModule } from './monitoring/monitoring.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -69,6 +70,7 @@ import { VoiceModule } from './voice/voice.module';
     VoiceModule,
     RecordingsModule,
     LibraryModule,
+    KnowledgeModule,
     PushModule,
     MonitoringModule,
     AcquisitionModule,

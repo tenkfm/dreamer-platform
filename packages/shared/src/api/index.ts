@@ -24,3 +24,4 @@ export * from './recordings';
 export * from './tracking';
 export * from './web-interpreter';
 export * from './voices';
+export * from './knowledge';

@@ -5,8 +5,8 @@ fits this dream and this person", with the papers cited. This file covers the da
 papers come from, how a paper becomes a finding card, what may be stored, and the scripts. The
 plan and the decisions are in `../Dreamer-Backend-Tasks/tasks/BE-17-knowledge-base-rag.md`.
 
-Status (2026-11-26): data collected and checked, dialogue prototyped offline. Nothing of it runs in
-the API yet.
+Status (2026-11-26): data collected and checked, dialogue prototyped offline; the base is in the
+database with its search (BE-17.1, 17.2). The dialogue in the API is next (BE-17.6).
 
 ## Lenses
 
@@ -77,6 +77,25 @@ The model comes from the env (`GEMINI_FALLBACK_MODEL=... pnpm ...`): cards with
 `gemini-3.6-flash`, the check, the decision and the reading with `gemini-3.8-flash`. Downloads,
 cards, vectors and transcripts are in `apps/api/kb/raw/` (git-ignored); the reports in
 `apps/api/kb/reports/` are committed.
+
+## In the database and the search (BE-17.1, 17.2)
+
+- `apps/api/kb/sources.jsonl` and `findings.jsonl` are the committed base (`pnpm kb:build` from the
+  checked cards; each row checked against `KbSourceSchema` / `KbFindingSchema` in
+  `packages/shared/src/api/knowledge.ts`). The image carries them; `kb/raw` and `kb/reports` stay out.
+- `pnpm --filter @dreamer/api db:seed-kb [--overwrite]` loads them into `kb_sources` and
+  `kb_findings`: new rows are created, existing ones left as a person changed them unless
+  `--overwrite`, which rewrites the text but never un-hides a card and drops the vector only when
+  the claim changed. Content only, no personal data - production on Tony's go-ahead.
+- `pnpm --filter @dreamer/api kb:embed` fills the vectors that are missing for the current
+  `EMBEDDING_MODEL` (about $0.01 for the base) and bumps `kb:version` in Redis.
+- Search (`KbIndexService`): every process keeps the searchable findings in memory (not hidden,
+  embedded with the current model and `EMBEDDING_DIM`; 2466 x 768 floats is a few MB) and reloads
+  when `kb:version` moves, checked at most once a minute. A search embeds the query (the dream's
+  summary - it goes to the embedding model, never to logs) and scans: about 0.3 s, almost all of it
+  the embedding call. No vector database and no pgvector at this size.
+- Embedding calls are one `ai_usage` row each; Gemini reports no tokens for them, so input tokens
+  are estimated as characters / 4.
 
 ## The dialogue (prototype)
 

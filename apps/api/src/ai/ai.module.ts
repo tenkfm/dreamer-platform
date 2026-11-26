@@ -12,6 +12,10 @@ import { MockLlmProvider } from './llm/mock.provider';
 import { GeminiNativeProvider } from './llm/gemini-native.provider';
 import { OpenAiCompatibleProvider } from './llm/openai-compatible.provider';
 import { PromptService } from './prompts/prompt.service';
+import { EMBEDDING_PROVIDER, EmbeddingService } from './embeddings/embedding.service';
+import type { EmbeddingProvider } from './embeddings/embedding.types';
+import { GoogleEmbeddingProvider } from './embeddings/google-embedding.provider';
+import { MockEmbeddingProvider } from './embeddings/mock-embedding.provider';
 
 /** kie.ai's Gemini. `model` overrides KIE_LLM_MODEL (the eval compares models). */
 export function kieProvider(
@@ -81,6 +85,19 @@ export function llmProviders(config: AppConfigService): LlmProvider[] {
   return providers;
 }
 
+/** Embeddings for the knowledge base; the deterministic mock without a key and a model. */
+export function embeddingProvider(config: AppConfigService): EmbeddingProvider {
+  if (!config.warnIfMissing('Embeddings', 'GOOGLE_AI_STUDIO_API_KEY', 'EMBEDDING_MODEL'))
+    return new MockEmbeddingProvider();
+  return new GoogleEmbeddingProvider({
+    baseURL: config.get('EMBEDDING_BASE_URL'),
+    apiKey: config.get('GOOGLE_AI_STUDIO_API_KEY')!,
+    model: config.get('EMBEDDING_MODEL')!,
+    dim: config.get('EMBEDDING_DIM'),
+    timeoutMs: config.get('EMBEDDING_TIMEOUT_MS'),
+  });
+}
+
 /** kie.ai jobs client; the mock (local gradients) without a key. */
 export function kieClient(config: AppConfigService): KieClient {
   if (!config.warnIfMissing('kie.ai tasks (images, voice)', 'KIE_API_KEY'))
@@ -100,6 +117,8 @@ export function kieClient(config: AppConfigService): KieClient {
     LlmService,
     PromptService,
     { provide: LLM_PROVIDERS, inject: [AppConfigService], useFactory: llmProviders },
+    EmbeddingService,
+    { provide: EMBEDDING_PROVIDER, inject: [AppConfigService], useFactory: embeddingProvider },
   ],
   exports: [
     AiUsageService,
@@ -107,6 +126,7 @@ export function kieClient(config: AppConfigService): KieClient {
     AiLimitsService,
     LlmService,
     PromptService,
+    EmbeddingService,
     KieTasksService,
     KIE_CLIENT,
   ],

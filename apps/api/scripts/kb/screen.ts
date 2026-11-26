@@ -4,72 +4,26 @@
  * shortlist for the LLM, not the final judgement.
  */
 
-export const TOPICS = [
-  'nightmares',
-  'recall',
-  'lucid',
-  'continuity',
-  'threat_simulation',
-  'emotion',
-  'grief',
-  'pregnancy',
-  'recurring',
-  'typical_dreams',
-  'sex',
-  'stress',
-  'mental_health',
-  'memory',
-  'tmr',
-  'irt',
-  'children',
-  'gender',
-  'culture',
-  'sleep_quality',
-  'sleep_paralysis',
-  'medication',
-  'physical_health',
-  'next_day',
-  'creativity',
-  'relationships',
-] as const;
-export type Topic = (typeof TOPICS)[number];
+import {
+  KB_CONDITIONS,
+  KB_DOMAINS,
+  KB_TOPICS,
+  kbNotPeerReviewed,
+  kbTierOf,
+  type KbTopic,
+} from '@dreamer/shared';
 
-/** When a finding applies to a person - what the dialogue asks about when it does not know. */
-export const CONDITIONS = [
-  'recurring_dream',
-  'nightmare_distress',
-  'stress',
-  'trauma',
-  'grief',
-  'pregnancy',
-  'postpartum',
-  'child',
-  'teen',
-  'older_adult',
-  'female',
-  'male',
-  'sleep_problems',
-  'medication',
-  'substance_use',
-  'mental_health_condition',
-  'physical_illness',
-  'menstrual_cycle',
-  'relationship_change',
-  'life_transition',
-  'negative_waking_mood',
-  'lucid_interest',
-] as const;
+export {
+  KB_TOPICS as TOPICS,
+  KB_CONDITIONS as CONDITIONS,
+  KB_DOMAINS as DOMAINS,
+  kbTierOf as tierOf,
+  kbNotPeerReviewed as notPeerReviewed,
+};
+const notPeerReviewed = kbNotPeerReviewed;
+const TOPICS = KB_TOPICS;
 
-export const DOMAINS = [
-  'psyche',
-  'health',
-  'sleep',
-  'day_impact',
-  'relationships',
-  'life_events',
-  'development',
-  'culture',
-] as const;
+export type Topic = KbTopic;
 
 const TOPIC_RULES: Record<Topic, RegExp> = {
   nightmares: /nightmare|bad dream|disturbing dream/,
@@ -115,18 +69,6 @@ export type Reject =
   | 'drug_trial'
   | 'not_peer_reviewed';
 
-/**
- * Preprint and deposit servers without peer review (Zenodo, OSF and PsyArXiv, SSRN,
- * Preprints.org, Research Square, arXiv, bioRxiv/medRxiv): left out until a reviewed
- * version is published, which OpenAlex lists as a separate work.
- */
-export function notPeerReviewed(doi: string | null, url: string | null): boolean {
-  const id = `${doi ?? ''} ${url ?? ''}`.toLowerCase();
-  return /10\.5281\/zenodo|10\.31234\/|10\.31219\/|10\.2139\/ssrn|10\.20944\/preprints|10\.21203\/rs\.|10\.48550\/arxiv|10\.1101\/20\d\d|zenodo\.org|osf\.io|psyarxiv|ssrn\.com|preprints\.org|researchsquare|arxiv\.org|biorxiv|medrxiv/.test(
-    id,
-  );
-}
-
 export interface PaperIn {
   doi?: string | null;
   url?: string | null;
@@ -161,11 +103,6 @@ export function relevance(paper: PaperIn): { ok: true } | { ok: false; reason: R
   if (/placebo|double-blind/.test(text) && !/imagery rehearsal|psychotherap/.test(text))
     return { ok: false, reason: 'drug_trial' };
   return { ok: true };
-}
-
-/** A: we may keep and quote the text. B: metadata and our own words only. */
-export function tierOf(license: string | null): 'A' | 'B' {
-  return license && ['cc-by', 'cc-by-sa', 'cc0', 'public-domain'].includes(license) ? 'A' : 'B';
 }
 
 export type StudyType = 'meta_analysis' | 'systematic_review' | 'review' | 'study';

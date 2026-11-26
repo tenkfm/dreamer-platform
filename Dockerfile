@@ -54,6 +54,7 @@ COPY --from=build --chown=node:node /app/apps/api/node_modules apps/api/node_mod
 COPY --from=build --chown=node:node /app/apps/api/dist apps/api/dist
 COPY --from=build --chown=node:node /app/apps/api/prisma apps/api/prisma
 COPY --from=build --chown=node:node /app/apps/api/prompts apps/api/prompts
+COPY --from=build --chown=node:node /app/apps/api/kb apps/api/kb
 COPY --from=build --chown=node:node /app/apps/api/assets apps/api/assets
 COPY --from=build --chown=node:node /app/apps/api/.adminjs apps/api/.adminjs
 WORKDIR /app/apps/api

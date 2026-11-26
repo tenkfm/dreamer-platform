@@ -119,6 +119,15 @@ export const envSchema = z
       .string()
       .default('https://generativelanguage.googleapis.com/v1beta/openai/'),
     GEMINI_FALLBACK_MODEL: optional,
+    /**
+     * Embeddings for the knowledge base search (BE-17), Gemini's native API with the
+     * GOOGLE_AI_STUDIO_API_KEY. Without a model the API runs on a deterministic mock.
+     */
+    EMBEDDING_MODEL: optional,
+    EMBEDDING_BASE_URL: z.string().default('https://generativelanguage.googleapis.com/v1beta'),
+    /** Vector length asked of the model (Matryoshka truncation); cards and queries must match. */
+    EMBEDDING_DIM: positiveInt(768),
+    EMBEDDING_TIMEOUT_MS: positiveInt(10_000),
     /** Passed to both providers; tuned against latency on the eval (docs/ai.md). */
     LLM_REASONING_EFFORT: z.enum(['none', 'minimal', 'low', 'medium', 'high']).default('low'),
     /** One LLM call; past it the call counts as failed and the fallback takes over. */

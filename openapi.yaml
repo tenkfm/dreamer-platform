@@ -4144,6 +4144,7 @@ components:
                   - library
                   - eval
                   - web_interpret
+                  - kb
               calls:
                 type: integer
                 minimum: -9007199254740991

@@ -25,5 +25,8 @@ apps/api/.storage
 apps/api/.outbox
 apps/api/.adminjs
 apps/api/eval/reports
+# Knowledge base downloads, cards in progress and transcripts; the image takes apps/api/kb/*.jsonl only.
+apps/api/kb/raw
+apps/api/kb/reports
 .outbox
 .storage

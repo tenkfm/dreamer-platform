@@ -122,6 +122,8 @@ enum AiKind {
   eval
   /// The free web interpreter on dreamerapp.io.
   web_interpret
+  /// Knowledge base work (BE-17): card extraction and checks, embeddings.
+  kb
 }
 
 // ---------- Account ----------
@@ -483,6 +485,81 @@ model LibrarySymbol {
 
   @@index([popularity])
   @@map("library_symbols")
+}
+
+// ---------- Knowledge base (BE-17, docs/knowledge-base.md) ----------
+
+enum KbSourceKind {
+  paper
+  dream_book
+  encyclopedia
+  norms
+}
+
+/// A: open licence - text may be kept and quoted. B: metadata and our own words only.
+enum KbTier {
+  A
+  B
+}
+
+enum KbFindingStatus {
+  /// Checked by a second model against the paper (keep or fix).
+  verified
+  /// Checked by a person as well.
+  reviewed
+  /// Kept out of search and readings.
+  hidden
+}
+
+/// A paper or book a finding comes from. Never its text.
+model KbSource {
+  id          String       @id
+  kind        KbSourceKind
+  title       String
+  authors     String[]
+  year        Int?
+  journal     String?
+  doi         String?
+  url         String?
+  license     String?
+  tier        KbTier
+  studyType   String?
+  sampleSize  Int?
+  retrievedAt DateTime     @db.Date
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  findings KbFinding[]
+
+  @@map("kb_sources")
+}
+
+/// One finding in our own words, with when it applies to a person.
+model KbFinding {
+  id             String          @id
+  sourceId       String
+  claim          String
+  population     String
+  method         String
+  domain         String
+  topics         String[]
+  conditions     String[]
+  /// Library slugs.
+  symbols        String[]
+  appUse         String
+  strength       String
+  status         KbFindingStatus @default(verified)
+  /// The card's vector for search; empty until embedded. Few thousand rows: searched in memory.
+  embedding      Float[]
+  embeddingModel String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  source KbSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@index([sourceId])
+  @@index([status])
+  @@map("kb_findings")
 }
 
 // ---------- kie.ai tasks ----------
