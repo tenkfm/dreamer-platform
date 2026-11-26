@@ -87,6 +87,8 @@ cards, vectors and transcripts are in `apps/api/kb/raw/` (git-ignored); the repo
   `kb_findings`: new rows are created, existing ones left as a person changed them unless
   `--overwrite`, which rewrites the text but never un-hides a card and drops the vector only when
   the claim changed. Content only, no personal data - production on Tony's go-ahead.
+- On a server: `SEED_KB_ON_START=true` on the API runs the seed before it starts and the
+  embedding in the background (`dist/cli/seed-kb.js`, `dist/cli/embed-kb.js` by hand do the same).
 - `pnpm --filter @dreamer/api kb:embed` fills the vectors that are missing for the current
   `EMBEDDING_MODEL` (about $0.01 for the base) and bumps `kb:version` in Redis.
 - Search (`KbIndexService`): every process keeps the searchable findings in memory (not hidden,
