@@ -52,8 +52,33 @@ function main(): void {
     return { text, findingIds: ids };
   };
 
+  /** "Snakes" and "snake" name the same image. */
+  const sing = (text: string) =>
+    text
+      .toLowerCase()
+      .trim()
+      .replace(/(?<!s)s$/, '');
   const out = new Map<string, KbSymbol>();
-  for (const row of readJsonl<BookRow>(resolve(RAW_DIR, 'dream-book.jsonl'))) {
+  const viewed = new Set<string>();
+  // Which entry carries a library symbol's views: named exactly like it first
+  // ("snake" for Snakes), a synonym of it only when none is ("serpent").
+  const book = readJsonl<BookRow>(resolve(RAW_DIR, 'dream-book.jsonl')).filter(
+    (r) => !r.drop && r.symbol,
+  );
+  const claimant = new Map<string, string>();
+  for (const exact of [true, false])
+    for (const l of LIBRARY_CONTENT) {
+      if (claimant.has(l.slug)) continue;
+      const hit = book.find((r) =>
+        exact
+          ? slugOf(r.symbol!) === l.slug ||
+            sing(r.symbol!) === sing(l.title) ||
+            sing(r.symbol!) === sing(l.slug.replace(/-/g, ' '))
+          : l.synonyms.some((syn) => sing(syn) === sing(r.symbol!)),
+      );
+      if (hit) claimant.set(l.slug, slugOf(hit.symbol!));
+    }
+  for (const row of book) {
     if (row.drop || !row.symbol || !row.summary) continue;
     const slug = slugOf(row.symbol);
     if (!slug || out.has(slug)) continue;
@@ -61,8 +86,15 @@ function main(): void {
       .map((s) => s.trim())
       .filter(Boolean)
       .slice(0, 5);
-    const libraryMatch = librarySlugOf([row.symbol, ...synonyms]);
-    const view = views.get(libraryMatch ?? slug) ?? views.get(slug);
+    // Linked by the entry's own name only - the model's synonyms are too loose
+    // ("basin" for water). The library symbol's views go to one entry: the one
+    // named like it.
+    const libraryMatch = librarySlugOf([row.symbol]);
+    const library = libraryMatch ? LIBRARY_CONTENT.find((l) => l.slug === libraryMatch) : undefined;
+    const namedLikeLibrary =
+      !!library && claimant.get(library.slug) === slug && !viewed.has(library.slug);
+    if (namedLikeLibrary) viewed.add(library.slug);
+    const view = views.get(slug) ?? (namedLikeLibrary ? views.get(library.slug) : undefined);
     const parsed = KbSymbolSchema.safeParse({
       slug,
       title: row.symbol,
@@ -77,7 +109,7 @@ function main(): void {
   // Library symbols without a dream-book entry still carry their research and spiritual views.
   for (const s of LIBRARY_CONTENT) {
     const view = views.get(s.slug);
-    if (!view || [...out.values()].some((e) => e.librarySlug === s.slug)) continue;
+    if (!view || viewed.has(s.slug) || out.has(s.slug)) continue;
     const parsed = KbSymbolSchema.safeParse({
       slug: s.slug,
       title: s.title,

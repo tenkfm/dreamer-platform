@@ -9,7 +9,7 @@ import { cardsBlock } from '../../src/knowledge/kb-dialogue.service';
 import { KbIndexService } from '../../src/knowledge/kb-index.service';
 import { numberCitations } from '../../src/knowledge/citations';
 import { bootContext } from '../eval/common';
-import { RAW_DIR, arg, getWithRetry, readJsonl, slugOf } from './common';
+import { RAW_DIR, arg, flag, getWithRetry, readJsonl, slugOf, writeJsonl } from './common';
 import { symbolMatchers } from './screen';
 
 /**
@@ -33,49 +33,127 @@ interface BookRow {
   symbol?: string;
 }
 
+const WIKI = 'https://en.wikipedia.org/w/api.php';
+const SYMBOLIC = /symbol|myth|religio|cultur|folklore|legend|spiritual|superstition|in art/i;
+const wikiUrl = (title: string) =>
+  `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
+
+async function wikiJson<T>(params: Record<string, string>): Promise<T> {
+  const query = new URLSearchParams({ format: 'json', ...params });
+  return (await (await getWithRetry(`${WIKI}?${query}`)).json()) as T;
+}
+
+/**
+ * Encyclopedia text about what an image has meant: articles named after it and its
+ * symbolism ("Water and religion", "Snakes in mythology"), and the symbolic
+ * sections of its own article ("In culture", "Symbolism", "In religion").
+ */
 async function wikipedia(
   symbol: string,
 ): Promise<Array<{ title: string; url: string; extract: string }>> {
-  const search = new URLSearchParams({
+  const found = await wikiJson<{ query?: { search?: Array<{ title: string }> } }>({
     action: 'query',
     list: 'search',
-    srsearch: `${symbol} symbolism`,
-    srlimit: '2',
-    format: 'json',
+    srsearch: `intitle:"${symbol}" symbolism OR mythology OR religion OR culture OR folklore`,
+    srlimit: '6',
   });
-  const found = (await (
-    await getWithRetry(`https://en.wikipedia.org/w/api.php?${search}`)
-  ).json()) as {
-    query?: { search?: Array<{ title: string }> };
-  };
-  const titles = (found.query?.search ?? []).map((s) => s.title);
-  if (!titles.length) return [];
-  const extracts = new URLSearchParams({
+  const themed = (found.query?.search ?? [])
+    .map((s) => s.title)
+    .filter((t) => SYMBOLIC.test(t))
+    .slice(0, 2);
+  const out: Array<{ title: string; url: string; extract: string }> = [];
+  if (themed.length) {
+    const pages = await wikiJson<{
+      query?: { pages?: Record<string, { title: string; extract?: string }> };
+    }>({
+      action: 'query',
+      prop: 'extracts',
+      exintro: '1',
+      explaintext: '1',
+      exchars: '1800',
+      titles: themed.join('|'),
+    });
+    for (const p of Object.values(pages.query?.pages ?? {}))
+      if (p.extract) out.push({ title: p.title, url: wikiUrl(p.title), extract: p.extract });
+  }
+  // The image's own article: only its symbolic sections.
+  const own = await wikiJson<{
+    query?: { pages?: Record<string, { title: string; extract?: string; missing?: string }> };
+  }>({
     action: 'query',
     prop: 'extracts',
-    exintro: '1',
     explaintext: '1',
-    exchars: '1800',
-    titles: titles.join('|'),
-    format: 'json',
+    exsectionformat: 'wiki',
+    redirects: '1',
+    titles: symbol.charAt(0).toUpperCase() + symbol.slice(1),
   });
-  const pages = (await (
-    await getWithRetry(`https://en.wikipedia.org/w/api.php?${extracts}`)
-  ).json()) as {
-    query?: { pages?: Record<string, { title: string; extract?: string }> };
+  for (const p of Object.values(own.query?.pages ?? {})) {
+    if (!p.extract || p.missing !== undefined) continue;
+    const sections = p.extract
+      .split(/\n(?===+ )/)
+      .filter((sec) => SYMBOLIC.test(sec.split('\n')[0] ?? ''));
+    const text = sections.join('\n').slice(0, 2400);
+    if (text) out.push({ title: p.title, url: wikiUrl(p.title), extract: text });
+  }
+  return out;
+}
+
+/** Writes the Spiritual note for one symbol, or null when the encyclopedia says nothing symbolic. */
+async function spiritualOf(
+  llm: LlmService,
+  prompts: PromptService,
+  symbol: string,
+): Promise<{ text: string; sources: Array<{ title: string; url: string }> } | null> {
+  const articles = await wikipedia(symbol);
+  if (!articles.length) return null;
+  const { value } = await llm.structured(
+    prompts.render(
+      'kb-spiritual',
+      { symbol, articles: articles.map((a) => `## ${a.title}\n${a.extract}`).join('\n\n') },
+      'v1',
+    ),
+    SpiritualSchema,
+    'kb_spiritual',
+    { kind: 'kb' },
+  );
+  if (!value.text.trim()) return null;
+  return {
+    text: value.text.trim(),
+    sources: articles
+      .filter((a) => value.used.includes(a.title))
+      .map(({ title, url }) => ({ title, url })),
   };
-  return Object.values(pages.query?.pages ?? {})
-    .filter((p) => p.extract)
-    .map((p) => ({
-      title: p.title,
-      url: `https://en.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, '_'))}`,
-      extract: p.extract!,
-    }));
+}
+
+/** --redo-spiritual: the Spiritual note again for the rows that have none (a better lookup). */
+async function redoSpiritual(out: string): Promise<void> {
+  const rows = readJsonl<{ slug: string; symbol: string; spiritual: unknown }>(out);
+  const app = await bootContext();
+  const llm = app.get(LlmService);
+  const prompts = app.get(PromptService);
+  const todo = rows.filter((r) => !r.spiritual);
+  let written = 0;
+  const queue = [...todo];
+  const worker = async () => {
+    for (let r = queue.shift(); r; r = queue.shift()) {
+      try {
+        r.spiritual = await spiritualOf(llm, prompts, r.symbol);
+        if (r.spiritual) written++;
+      } catch (error) {
+        console.error(`\n${r.slug}: ${(error as Error).message}`);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Number(arg('concurrency') ?? 6) }, worker));
+  writeJsonl(out, rows);
+  console.log(`spiritual: ${written} of ${todo.length} written`);
+  await app.close();
 }
 
 async function main(): Promise<void> {
   const top = Number(arg('top') ?? 300);
   const out = resolve(RAW_DIR, 'symbols.jsonl');
+  if (flag('redo-spiritual')) return redoSpiritual(out);
   const done = new Set(
     existsSync(out)
       ? readFileSync(out, 'utf8')
