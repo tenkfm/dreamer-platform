@@ -11,6 +11,8 @@ import { MockLlmProvider } from '../src/ai/llm/mock.provider';
 import { DreamEventsService } from '../src/dreams/dream-events.service';
 import { InterpretationService } from '../src/interpretation/interpretation.service';
 import { findingText } from '../src/knowledge/kb-search';
+import type { PrismaClient } from '@prisma/client';
+import { seedLibrary } from '../prisma/seed-library';
 import { createTestApp, fakeQueue } from './app';
 import { signedInUser } from './auth-helpers';
 import { resetDatabase, testPrisma } from './database';
@@ -40,6 +42,31 @@ const CARDS = [
 
 /** A small knowledge base embedded with the mock - what the API runs on without keys. */
 async function seedCards(): Promise<void> {
+  await prisma.kbSymbol.create({
+    data: {
+      slug: 'teeth',
+      title: 'teeth',
+      synonyms: ['tooth'],
+      librarySlug: 'teeth-falling-out',
+      dreamBook: {
+        summary: 'In the old dream books, teeth are linked with worries about health and standing.',
+        variants: [
+          {
+            condition: 'If your teeth fall out',
+            meaning: 'Traditionally a sign of worry about how others see you.',
+          },
+        ],
+      },
+      spiritual: {
+        text: 'Teeth have long stood for strength and for how we face the world.',
+        sources: [{ title: 'Tooth', url: 'https://en.wikipedia.org/wiki/Tooth' }],
+      },
+      research: {
+        text: 'Teeth grinding went with more teeth dreams in adults [W1-1].',
+        findingIds: ['W1-1'],
+      },
+    },
+  });
   const mock = new MockEmbeddingProvider();
   const vectors = await mock.embed(CARDS.map(findingText));
   for (const [i, card] of CARDS.entries()) {
@@ -178,6 +205,44 @@ describe('the research reading and its questions (INTERPRET_KB=on)', () => {
     expect(stored.promptVersion).toMatch(/\+kb-reading\/v3$/);
   });
 
+  it('codes each read dream and shows the profile from ten dreams on', async () => {
+    const { auth, user } = await signedInUser(app);
+    const { body } = await http()
+      .post('/v1/dreams')
+      .set(auth)
+      .send({
+        clientId: 'client-kb-04',
+        text: 'Someone chased me through a market and my mother was there.',
+      })
+      .expect(201);
+    await run(body.id);
+    const stored = await prisma.dream.findUniqueOrThrow({ where: { id: body.id } });
+    expect(stored.codes).toMatchObject({ aggressions: 1, femaleCharacters: 1 });
+
+    const early = (await http().get('/v1/insights/dream-profile').set(auth).expect(200)).body;
+    expect(early).toMatchObject({ dreams: 1, minDreams: 10, ready: false, indicators: [] });
+
+    const template = await prisma.dream.findUniqueOrThrow({ where: { id: body.id } });
+    for (let i = 0; i < 9; i++)
+      await prisma.dream.create({
+        data: {
+          userId: user.id,
+          clientId: `client-kb-04-${i}`,
+          text: template.text,
+          status: 'ready',
+          codes: stored.codes ?? {},
+        },
+      });
+    const profile = (await http().get('/v1/insights/dream-profile').set(auth).expect(200)).body;
+    expect(profile).toMatchObject({ dreams: 10, ready: true });
+    expect(
+      profile.indicators.find((i: { key: string }) => i.key === 'dreamsWithAggression'),
+    ).toMatchObject({
+      you: 100,
+      norm: 45,
+    });
+  });
+
   it('reads a dream without dialogue in one go, with its sources', async () => {
     const { auth } = await signedInUser(app);
     const { body } = await http()
@@ -191,6 +256,27 @@ describe('the research reading and its questions (INTERPRET_KB=on)', () => {
     );
     expect(detail.status).toBe('ready');
     expect(detail.interpretation?.research?.sources.length).toBeGreaterThan(0);
+    // The dictionary grounded the traditional lenses: the old dream book and the article.
+    expect(detail.interpretation?.traditionalSources?.map((s) => s.url)).toEqual([
+      'https://www.gutenberg.org/ebooks/926',
+      'https://en.wikipedia.org/wiki/Tooth',
+    ]);
+    const stored = await prisma.interpretation.findUniqueOrThrow({ where: { dreamId: body.id } });
+    expect(stored.promptVersion).toMatch(/^interpret\/v1\.2\+/);
+  });
+
+  it('shows the research view and the traditional sources on the library page', async () => {
+    await seedLibrary(prisma as unknown as PrismaClient);
+    const { auth } = await signedInUser(app);
+    const page = (await http().get('/v1/library/symbols/teeth-falling-out').set(auth).expect(200))
+      .body;
+    expect(page.research).toMatchObject({
+      text: 'Teeth grinding went with more teeth dreams in adults [1].',
+      sources: [{ n: 1, url: 'https://doi.org/10.1000/w1' }],
+    });
+    expect(page.traditionalSources).toHaveLength(2);
+    const plain = (await http().get('/v1/library/symbols/water').set(auth).expect(200)).body;
+    expect(plain).toMatchObject({ research: null, traditionalSources: [] });
   });
 
   it('leaves a crisis dream to the support screen: no questions, no reading', async () => {

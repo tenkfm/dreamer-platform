@@ -2,7 +2,10 @@ import { Injectable, Logger } from '@nestjs/common';
 import { EmbeddingService } from '../ai/embeddings/embedding.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
+import { KbSymbolSchema, type KbSymbol } from '@dreamer/shared';
 import { searchFindings, type IndexedFinding, type SearchFacts } from './kb-search';
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Bumped by `kb:embed` and admin edits; an index older than it reloads. */
 export const KB_VERSION_KEY = 'kb:version';
@@ -18,6 +21,7 @@ const CHECK_EVERY_MS = 60_000;
 export class KbIndexService {
   private readonly logger = new Logger(KbIndexService.name);
   private findings: IndexedFinding[] = [];
+  private dictionary: Array<{ entry: KbSymbol; re: RegExp }> = [];
   private loadedVersion: string | null = null;
   private checkedAt = 0;
   private loading: Promise<void> | null = null;
@@ -42,6 +46,27 @@ export class KbIndexService {
       ...ctx,
     });
     return searchFindings(this.findings, query!, facts, k);
+  }
+
+  /**
+   * Dictionary entries for the images of a dream: named in its text (title or a
+   * synonym, as whole words) or among the library symbols the facts found - in the
+   * order they appear, at most `limit`. No model call.
+   */
+  async tradition(text: string, librarySlugs: readonly string[], limit = 4): Promise<KbSymbol[]> {
+    await this.fresh();
+    const lower = text.toLowerCase();
+    return this.dictionary
+      .map(({ entry, re }) => {
+        const at = lower.search(re);
+        const viaLibrary = entry.librarySlug !== null && librarySlugs.includes(entry.librarySlug);
+        return { entry, at: at >= 0 ? at : viaLibrary ? lower.length : -1 };
+      })
+      .filter((m) => m.at >= 0)
+      .sort((a, b) => a.at - b.at)
+      .filter((m, i, all) => all.findIndex((o) => o.entry.slug === m.entry.slug) === i)
+      .slice(0, limit)
+      .map((m) => m.entry);
   }
 
   get size(): number {
@@ -82,7 +107,20 @@ export class KbIndexService {
         vector: r.embedding,
         source: r.source,
       }));
+    const symbols = await this.prisma.kbSymbol.findMany();
+    this.dictionary = symbols.flatMap((row) => {
+      const parsed = KbSymbolSchema.safeParse({ ...row, librarySlug: row.librarySlug });
+      if (!parsed.success) return [];
+      const names = [parsed.data.title, ...parsed.data.synonyms]
+        .map((n) => escape(n.toLowerCase().trim()))
+        .filter((n) => n.length >= 3);
+      return names.length
+        ? [{ entry: parsed.data, re: new RegExp(`\\b(?:${names.join('|')})(?:s|es)?\\b`) }]
+        : [];
+    });
     this.loadedVersion = version;
-    this.logger.log(`Knowledge base index: ${this.findings.length} findings (version ${version})`);
+    this.logger.log(
+      `Knowledge base index: ${this.findings.length} findings, ${this.dictionary.length} symbols (version ${version})`,
+    );
   }
 }

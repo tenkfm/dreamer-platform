@@ -25,6 +25,7 @@ import { InsightsService } from '../insights/insights.service';
 import { openState, sealState, type DialogueState } from '../knowledge/dialogue-state';
 import { KB_PROMPTS, KbDialogueService } from '../knowledge/kb-dialogue.service';
 import { KbIndexService } from '../knowledge/kb-index.service';
+import { describeTradition, traditionalSources } from '../knowledge/tradition';
 import { PrismaService } from '../prisma/prisma.service';
 import type { PushType } from '../push/push.service';
 import { QUEUE, jobId } from '../queue/queue.constants';
@@ -60,6 +61,8 @@ type ResearchOutcome =
       reading: ReturnType<KbDialogueService['reading']>;
       rounds: number;
       costUsd: number;
+      /** Library symbols the facts found - the dictionary matches them too. */
+      symbols: string[];
     };
 
 export interface FollowUpJobs {
@@ -173,7 +176,7 @@ export class InterpretationService {
     const reading = this.kbDialogue.reading(dream.text, state.known, cards, ctx);
     // Awaited by the caller; a rejection here must not go unhandled in between.
     reading.catch(() => undefined);
-    return { kind: 'read', reading, rounds: round, costUsd };
+    return { kind: 'read', reading, rounds: round, costUsd, symbols: state.facts.symbols };
   }
 
   private async setStep(dreamId: string, step: number): Promise<void> {
@@ -259,15 +262,33 @@ export class InterpretationService {
           : { kind: 'none' };
       // Questions are waiting: this run ends; the answers queue the next one.
       if (research.kind === 'asked') return;
+      // Counts for the dream profile (BE-17.7), alongside the rest; never for a crisis.
+      const codes =
+        this.config.get('INTERPRET_KB') === 'on' && !looksLikeCrisis(dream.text)
+          ? this.kbDialogue
+              .codes(dream.text, { userId: dream.userId, dreamId })
+              .catch((error: Error) => {
+                this.logger.warn(`Dream codes failed: ${error.message}`);
+                return null;
+              })
+          : Promise.resolve(null);
 
       for (const [step, afterMs] of STEP_TIMERS_MS)
         timers.push(setTimeout(() => void this.setStep(dreamId, step), afterMs));
 
       const ctx = { kind: 'interpret' as const, userId: dream.userId, dreamId };
-      // A research reading replaces the Psychology lens, so that lens is not streamed.
-      const streamMain =
-        this.config.get('LLM_STREAM_MAIN_LENS') &&
-        !(research.kind === 'read' && mainLens === 'psychology');
+      // With the knowledge base the dictionary grounds Dream book and Spiritual, and the
+      // research reading replaces Psychology: a separately streamed lens would miss both.
+      const kbOn = this.config.get('INTERPRET_KB') === 'on';
+      const tradition =
+        kbOn && !looksLikeCrisis(dream.text)
+          ? await this.kbIndex.tradition(
+              dream.text,
+              research.kind === 'read' ? research.symbols : [],
+            )
+          : [];
+      vars.tradition = describeTradition(tradition);
+      const streamMain = this.config.get('LLM_STREAM_MAIN_LENS') && !kbOn;
       const streaming = streamMain
         ? this.llm
             .stream(
@@ -284,7 +305,11 @@ export class InterpretationService {
             )
             .catch(() => null)
         : Promise.resolve(null);
-      const prompt = this.prompts.render('interpret', vars);
+      const prompt = this.prompts.render(
+        'interpret',
+        vars,
+        kbOn ? this.config.get('PROMPT_VERSION_INTERPRET_KB') : undefined,
+      );
       const structured = await this.llm.structured(
         prompt,
         InterpretationContentSchema,
@@ -315,6 +340,7 @@ export class InterpretationService {
         }
       }
       content.safetyFlag = content.safetyFlag || looksLikeCrisis(dream.text);
+      const dreamCodes = content.safetyFlag ? null : await codes;
       const quality = interpretationQuality(content);
       if (!quality.ok)
         this.logger.log(`Interpretation outside the length targets: ${quality.issues.join('; ')}`);
@@ -337,6 +363,7 @@ export class InterpretationService {
               forYou: content.forYou,
               imagePrompt: content.imagePrompt,
               ...(researchReading ? { research: researchReading } : {}),
+              ...(tradition.length ? { traditionalSources: traditionalSources(tradition) } : {}),
             },
             safetyFlag: content.safetyFlag,
             latencyMs,
@@ -354,7 +381,13 @@ export class InterpretationService {
         }),
         this.prisma.dream.update({
           where: { id: dreamId },
-          data: { title: content.title, status: 'ready', analysisStep: 4, errorCode: null },
+          data: {
+            title: content.title,
+            status: 'ready',
+            analysisStep: 4,
+            errorCode: null,
+            ...(dreamCodes ? { codes: dreamCodes } : {}),
+          },
         }),
         // Journal search now covers the title, symbols and interpretation too.
         reindexDream(this.prisma, dreamId, dream.text),

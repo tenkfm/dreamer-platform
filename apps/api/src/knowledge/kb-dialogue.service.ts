@@ -4,6 +4,8 @@ import {
   KB_TOPICS,
   LIBRARY_CONTENT,
   kbOnly,
+  DreamCodesSchema,
+  type DreamCodes,
   type DreamQuestion,
   type ResearchReading,
 } from '@dreamer/shared';
@@ -21,6 +23,7 @@ export const KB_PROMPTS = {
   facts: 'v1',
   next: 'v3',
   reading: 'v3',
+  hvdc: 'v1',
 } as const;
 
 /*
@@ -130,6 +133,17 @@ export class KbDialogueService {
       },
       costUsd,
     };
+  }
+
+  /** The dream's simplified HVDC counts for the profile (BE-17.7). */
+  async codes(text: string, ctx: { userId: string; dreamId: string }): Promise<DreamCodes> {
+    const { value } = await this.llm.structured(
+      this.prompts.render('kb-hvdc', { dream: fenceDreamText(text) }, KB_PROMPTS.hvdc),
+      DreamCodesSchema,
+      'kb_hvdc',
+      { kind: 'interpret', ...ctx },
+    );
+    return value;
   }
 
   /** "ask" with 1-3 questions, or "read". The last round always reads. */

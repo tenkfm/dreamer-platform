@@ -1,6 +1,7 @@
 import { Controller, Get, Query, Res } from '@nestjs/common';
 import {
   MonthQuerySchema,
+  type DreamProfile,
   type HomeCards,
   type MonthInsight,
   type MonthQuery,
@@ -32,6 +33,12 @@ export class InsightsController {
   @Get('cards')
   cards(@CurrentUser() user: AuthUser): Promise<HomeCards> {
     return this.insights.cards(user.id);
+  }
+
+  /** The person's dreams against the Hall/Van de Castle norms, from 10 coded dreams (BE-17.7). */
+  @Get('dream-profile')
+  dreamProfile(@CurrentUser() user: AuthUser): Promise<DreamProfile> {
+    return this.insights.dreamProfile(user.id);
   }
 
   @Get('month')

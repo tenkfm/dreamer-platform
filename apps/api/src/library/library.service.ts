@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { Prisma, type LibrarySymbol as SymbolRow } from '@prisma/client';
 import {
   GlyphSchema,
+  KbSymbolSchema,
   LibraryLensesSchema,
   type LibraryQuery,
   type LibrarySymbol,
@@ -10,6 +11,8 @@ import {
   type LibrarySymbolListItem,
 } from '@dreamer/shared';
 import { AppException, notFound } from '../common/errors/app-exception';
+import { traditionalSources as traditionalSourcesOf } from '../knowledge/tradition';
+import { numberCitations } from '../knowledge/citations';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
 import { OBJECT_STORAGE, type ObjectStorage } from '../storage/object-storage';
@@ -97,6 +100,48 @@ export class LibraryService {
     });
   }
 
+  /**
+   * The symbol's research view and traditional sources from the dictionary (BE-17):
+   * the entry named like the symbol first, else any entry linked to it. Citations
+   * are numbered against the findings that are still searchable.
+   */
+  private async fromKnowledgeBase(
+    slug: string,
+  ): Promise<Pick<LibrarySymbol, 'research' | 'traditionalSources'>> {
+    const entries = await this.prisma.kbSymbol.findMany({ where: { librarySlug: slug } });
+    const entry = entries.find((e) => e.slug === slug) ?? entries[0];
+    if (!entry) return { research: null, traditionalSources: [] };
+    const parsed = KbSymbolSchema.safeParse(entry);
+    if (!parsed.success) return { research: null, traditionalSources: [] };
+    const traditionalSources = traditionalSourcesOf([parsed.data]);
+    const view = parsed.data.research;
+    if (!view) return { research: null, traditionalSources };
+    const cards = await this.prisma.kbFinding.findMany({
+      where: { id: { in: view.findingIds }, status: { not: 'hidden' } },
+      include: { source: true },
+    });
+    const byId = new Map(cards.map((c) => [c.id, c]));
+    const numbered = numberCitations([view.text], new Set(byId.keys()));
+    if (!numbered.cited.length) return { research: null, traditionalSources };
+    return {
+      research: {
+        text: numbered.texts[0]!,
+        sources: numbered.cited.map((id, i) => {
+          const c = byId.get(id)!;
+          return {
+            n: i + 1,
+            title: c.source.title,
+            year: c.source.year,
+            journal: c.source.journal,
+            url: c.source.doi ? `https://doi.org/${c.source.doi}` : c.source.url,
+            finding: c.claim,
+          };
+        }),
+      },
+      traditionalSources,
+    };
+  }
+
   detail(slug: string): Promise<LibrarySymbol> {
     return this.cached(`symbol:${slug}`, async () => {
       const row = await this.prisma.librarySymbol.findFirst({ where: { slug, published: true } });
@@ -113,6 +158,7 @@ export class LibraryService {
         question: row.question,
         lenses: LibraryLensesSchema.parse(row.lenses),
         related: row.related.filter((s) => liveSlugs.has(s)),
+        ...(await this.fromKnowledgeBase(slug)),
       };
     });
   }

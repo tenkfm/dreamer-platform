@@ -919,6 +919,11 @@ paths:
                         journal: OMEGA - Journal of Death and Dying
                         url: https://doi.org/10.2190/h9g7-7ak5-15tf-2awa
                         finding: Dreams of the deceased often feature messages, a description of the death or a final farewell.
+                  traditionalSources:
+                    - title: Gustavus Hindman Miller, Ten Thousand Dreams Interpreted (1901), public domain
+                      url: https://www.gutenberg.org/ebooks/926
+                    - title: Stairs in culture
+                      url: https://en.wikipedia.org/wiki/Stairs
                 image:
                   status: ready
                   url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
@@ -1277,6 +1282,11 @@ paths:
                         journal: OMEGA - Journal of Death and Dying
                         url: https://doi.org/10.2190/h9g7-7ak5-15tf-2awa
                         finding: Dreams of the deceased often feature messages, a description of the death or a final farewell.
+                  traditionalSources:
+                    - title: Gustavus Hindman Miller, Ten Thousand Dreams Interpreted (1901), public domain
+                      url: https://www.gutenberg.org/ebooks/926
+                    - title: Stairs in culture
+                      url: https://en.wikipedia.org/wiki/Stairs
                 image:
                   status: ready
                   url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
@@ -1438,6 +1448,11 @@ paths:
                         journal: OMEGA - Journal of Death and Dying
                         url: https://doi.org/10.2190/h9g7-7ak5-15tf-2awa
                         finding: Dreams of the deceased often feature messages, a description of the death or a final farewell.
+                  traditionalSources:
+                    - title: Gustavus Hindman Miller, Ten Thousand Dreams Interpreted (1901), public domain
+                      url: https://www.gutenberg.org/ebooks/926
+                    - title: Stairs in culture
+                      url: https://en.wikipedia.org/wiki/Stairs
                 image:
                   status: ready
                   url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
@@ -2027,6 +2042,11 @@ paths:
                         journal: OMEGA - Journal of Death and Dying
                         url: https://doi.org/10.2190/h9g7-7ak5-15tf-2awa
                         finding: Dreams of the deceased often feature messages, a description of the death or a final farewell.
+                  traditionalSources:
+                    - title: Gustavus Hindman Miller, Ten Thousand Dreams Interpreted (1901), public domain
+                      url: https://www.gutenberg.org/ebooks/926
+                    - title: Stairs in culture
+                      url: https://en.wikipedia.org/wiki/Stairs
                 image:
                   status: pending
                   url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
@@ -2927,6 +2947,141 @@ paths:
                 error:
                   code: INTERNAL_ERROR
                   message: See the code
+  /v1/insights/dream-profile:
+    get:
+      operationId: dreamProfile
+      tags:
+        - Insights
+      summary: The person’s dreams against the Hall/Van de Castle norms
+      description: "From the simplified Hall/Van de Castle counts of each read dream (with the research reading on, BE-17.7). `ready` is false and `indicators` empty until `minDreams` (10) coded dreams. `you` is null when the dreams had nothing to count it on. The norms are American college students of the 1940s-50s (`source.sample`): the app shows that next to the numbers, and they are a comparison, never a standard."
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DreamProfile"
+              example:
+                dreams: 12
+                minDreams: 10
+                ready: true
+                indicators:
+                  - key: malePercent
+                    label: Men among the people in dreams
+                    unit: percent
+                    you: 66.67
+                    norm: 57
+                  - key: familiarityPercent
+                    label: Familiar people
+                    unit: percent
+                    you: 75
+                    norm: 52
+                  - key: friendsPercent
+                    label: Friends among the people
+                    unit: percent
+                    you: 0
+                    norm: 35
+                  - key: animalPercent
+                    label: Animals among the characters
+                    unit: percent
+                    you: 0
+                    norm: 5
+                  - key: aggressionPerCharacter
+                    label: Aggression per character
+                    unit: index
+                    you: 0.19
+                    norm: 0.28
+                  - key: friendlinessPerCharacter
+                    label: Friendliness per character
+                    unit: index
+                    you: 0.25
+                    norm: 0.21
+                  - key: aggressionFriendlinessPercent
+                    label: Aggression out of aggression and friendliness
+                    unit: percent
+                    you: 42.86
+                    norm: 55
+                  - key: indoorSettingPercent
+                    label: Indoor settings
+                    unit: percent
+                    you: 100
+                    norm: 55
+                  - key: familiarSettingPercent
+                    label: Familiar settings
+                    unit: percent
+                    you: 50
+                    norm: 69
+                  - key: negativeEmotionsPercent
+                    label: Negative among the emotions
+                    unit: percent
+                    you: 75
+                    norm: 80
+                  - key: dreamsWithAggression
+                    label: Dreams with aggression
+                    unit: percent
+                    you: 25
+                    norm: 45
+                  - key: dreamsWithFriendliness
+                    label: Dreams with friendliness
+                    unit: percent
+                    you: 33.33
+                    norm: 40
+                  - key: dreamsWithSexuality
+                    label: Dreams with sexuality
+                    unit: percent
+                    you: 0
+                    norm: 8
+                  - key: dreamsWithMisfortune
+                    label: Dreams with a misfortune
+                    unit: percent
+                    you: 0
+                    norm: 35
+                  - key: dreamsWithSuccess
+                    label: Dreams with a success
+                    unit: percent
+                    you: 0
+                    norm: 11
+                  - key: dreamsWithFailure
+                    label: Dreams with a failure
+                    unit: percent
+                    you: 0
+                    norm: 12
+                source:
+                  title: Hall & Van de Castle (1966), The Content Analysis of Dreams - normative tables
+                  url: https://dreams.ucsc.edu/Norms/main.html
+                  sample: 500 dreams of 100 men and 491 of 100 women, American college students, 1940s-1950s
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
   /v1/library/symbols:
     get:
       operationId: listLibrarySymbols
@@ -3096,6 +3251,18 @@ paths:
                   - naked-in-public
                   - hair
                   - mirror
+                research:
+                  text: In one study of university students, dreams of teeth falling out went with jaw tension and dental irritation on waking more than with psychological distress [1].
+                  sources:
+                    - n: 1
+                      title: "Dreams of Teeth Falling Out: An Empirical Investigation of Physiological and Psychological Correlates"
+                      year: 2018
+                      journal: Frontiers in Psychology
+                      url: https://doi.org/10.3389/fpsyg.2018.01812
+                      finding: Dreams about teeth falling out or rotting were linked to dental irritation on awakening, such as jaw tension, rather than to psychological distress.
+                traditionalSources:
+                  - title: Gustavus Hindman Miller, Ten Thousand Dreams Interpreted (1901), public domain
+                    url: https://www.gutenberg.org/ebooks/926
         "400":
           description: "Error: VALIDATION_FAILED"
           content:
@@ -4570,12 +4737,27 @@ components:
                         - unknown
                         - sources
                     - type: "null"
+                traditionalSources:
+                  anyOf:
+                    - type: array
+                      items:
+                        type: object
+                        properties:
+                          title:
+                            type: string
+                          url:
+                            type: string
+                        required:
+                          - title
+                          - url
+                    - type: "null"
               required:
                 - lenses
                 - forYou
                 - symbols
                 - safetyFlag
                 - research
+                - traditionalSources
             - type: "null"
         image:
           anyOf:
@@ -4813,6 +4995,81 @@ components:
       required:
         - items
         - nextCursor
+    DreamProfile:
+      type: object
+      properties:
+        dreams:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        minDreams:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        ready:
+          type: boolean
+        indicators:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+                enum:
+                  - malePercent
+                  - familiarityPercent
+                  - friendsPercent
+                  - animalPercent
+                  - aggressionPerCharacter
+                  - friendlinessPerCharacter
+                  - aggressionFriendlinessPercent
+                  - indoorSettingPercent
+                  - familiarSettingPercent
+                  - negativeEmotionsPercent
+                  - dreamsWithAggression
+                  - dreamsWithFriendliness
+                  - dreamsWithSexuality
+                  - dreamsWithMisfortune
+                  - dreamsWithSuccess
+                  - dreamsWithFailure
+              label:
+                type: string
+              unit:
+                type: string
+                enum:
+                  - percent
+                  - index
+              you:
+                type:
+                  - number
+                  - "null"
+              norm:
+                type: number
+            required:
+              - key
+              - label
+              - unit
+              - you
+              - norm
+        source:
+          type: object
+          properties:
+            title:
+              type: string
+            url:
+              type: string
+            sample:
+              type: string
+          required:
+            - title
+            - url
+            - sample
+      required:
+        - dreams
+        - minDreams
+        - ready
+        - indicators
+        - source
     DreamStatus:
       type: string
       enum:
@@ -5129,6 +5386,62 @@ components:
           type: array
           items:
             type: string
+        research:
+          anyOf:
+            - type: object
+              properties:
+                text:
+                  type: string
+                sources:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      n:
+                        type: integer
+                        minimum: 1
+                        maximum: 9007199254740991
+                      title:
+                        type: string
+                      year:
+                        anyOf:
+                          - type: integer
+                            minimum: -9007199254740991
+                            maximum: 9007199254740991
+                          - type: "null"
+                      journal:
+                        type:
+                          - string
+                          - "null"
+                      url:
+                        type:
+                          - string
+                          - "null"
+                      finding:
+                        type: string
+                    required:
+                      - n
+                      - title
+                      - year
+                      - journal
+                      - url
+                      - finding
+              required:
+                - text
+                - sources
+            - type: "null"
+        traditionalSources:
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+              url:
+                type: string
+            required:
+              - title
+              - url
       required:
         - slug
         - title
@@ -5140,6 +5453,8 @@ components:
         - question
         - lenses
         - related
+        - research
+        - traditionalSources
     LibrarySymbolList:
       type: object
       properties:

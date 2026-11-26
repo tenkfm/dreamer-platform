@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import { Redis } from 'ioredis';
 import { seedKnowledgeBase } from '../knowledge/kb-seed';
 
 /**
@@ -12,8 +13,15 @@ export async function runSeedKnowledgeBase(overwrite: boolean): Promise<void> {
   try {
     const result = await seedKnowledgeBase(prisma, { overwrite });
     console.log(
-      `Knowledge base: ${result.sources} sources, ${result.created} findings created, ${result.updated} updated, ${result.removed} removed`,
+      `Knowledge base: ${result.sources} sources, ${result.created} findings created, ${result.updated} updated, ${result.removed} removed, ${result.symbols} dictionary symbols`,
     );
+    // Library pages show the dictionary and the index holds it: both reload now.
+    if (process.env.REDIS_URL) {
+      const redis = new Redis(process.env.REDIS_URL);
+      await redis.incr('library:version');
+      await redis.incr('kb:version');
+      await redis.quit();
+    }
   } finally {
     await prisma.$disconnect();
   }

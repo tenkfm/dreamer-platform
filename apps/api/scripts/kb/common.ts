@@ -33,6 +33,14 @@ export function writeText(path: string, text: string): void {
   writeFileSync(path, text);
 }
 
+/** "The snake" -> "snake", "Wedding ring" -> "wedding-ring". */
+export const slugOf = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/^(a|an|the) /, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
 export const today = () => new Date().toISOString().slice(0, 10);
 
 const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));

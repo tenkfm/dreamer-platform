@@ -18,7 +18,11 @@ export type PromptName =
   | 'kb-reading'
   | 'kb-sim-user'
   | 'kb-judge-relevance'
-  | 'kb-findings-verify';
+  | 'kb-findings-verify'
+  | 'kb-dream-book'
+  | 'kb-spiritual'
+  | 'kb-symbol-psychology'
+  | 'kb-hvdc';
 
 export interface RenderedPrompt extends LlmPrompt {
   /** "interpret/v1" - written into every interpretation. */

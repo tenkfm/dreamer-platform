@@ -39,6 +39,7 @@ import {
   LibrarySymbolSchema,
   LogoutRequestSchema,
   MonthInsightSchema,
+  DreamProfileSchema,
   MonthQuerySchema,
   MorningInsightSchema,
   HomeCardsSchema,
@@ -169,6 +170,7 @@ export const SCHEMAS = {
   HomeCards: HomeCardsSchema,
   VoiceList: VoiceListSchema,
   MonthInsight: MonthInsightSchema,
+  DreamProfile: DreamProfileSchema,
   LibrarySymbol: LibrarySymbolSchema,
   LibrarySymbolList: LibrarySymbolListSchema,
   Subscription: SubscriptionSchema,
@@ -677,6 +679,17 @@ export const ENDPOINTS: Endpoint[] = [
     auth: 'bearer',
     query: MonthQuerySchema,
     responses: { 200: ok('MonthInsight', examples.month) },
+  },
+  {
+    method: 'get',
+    path: '/v1/insights/dream-profile',
+    operationId: 'dreamProfile',
+    tag: 'Insights',
+    summary: 'The person’s dreams against the Hall/Van de Castle norms',
+    description:
+      'From the simplified Hall/Van de Castle counts of each read dream (with the research reading on, BE-17.7). `ready` is false and `indicators` empty until `minDreams` (10) coded dreams. `you` is null when the dreams had nothing to count it on. The norms are American college students of the 1940s-50s (`source.sample`): the app shows that next to the numbers, and they are a comparison, never a standard.',
+    auth: 'bearer',
+    responses: { 200: ok('DreamProfile', examples.dreamProfile) },
   },
 
   // ---------- Library ----------

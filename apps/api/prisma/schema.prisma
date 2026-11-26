@@ -257,6 +257,8 @@ model Dream {
   recordedAt      DateTime?
   /// The app can answer questions before the reading (BE-17).
   dialogue        Boolean                  @default(false)
+  /// Simplified Hall/Van de Castle counts for the dream profile (BE-17.7) - numbers only.
+  codes           Json?
   createdAt       DateTime                 @default(now())
   updatedAt       DateTime                 @updatedAt
   /// Journal search: title and symbols (A), the text (B), the interpretation (C).
@@ -583,6 +585,28 @@ model KbFinding {
   @@index([sourceId])
   @@index([status])
   @@map("kb_findings")
+}
+
+/// The symbol dictionary (BE-17.4, 17.5): the dream-book meaning (Miller 1901,
+/// rewritten), the spiritual note (our words from encyclopedia facts) and the
+/// research view (finding ids) of a dream image. Feeds the Dream book and Spiritual
+/// lenses and the library; a symbol with `librarySlug` adds to that library page.
+model KbSymbol {
+  slug        String   @id
+  title       String
+  synonyms    String[]
+  librarySlug String?
+  /// { summary, variants: [{ condition, meaning }] } - Miller 1901, public domain.
+  dreamBook   Json?
+  /// { text, sources: [{ title, url }] } - Wikipedia, CC BY-SA, attributed.
+  spiritual   Json?
+  /// { text with [finding id] citations, findingIds }.
+  research    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([librarySlug])
+  @@map("kb_symbols")
 }
 
 // ---------- kie.ai tasks ----------

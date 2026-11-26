@@ -90,5 +90,7 @@ export function promptVariables(input: InterpretationInput): Record<string, stri
     details: describeDetails(input.details),
     history: describeHistory(input.history, input.recurringSymbols),
     dream: fenceDreamText(input.text),
+    /** Dictionary entries for the dream's images (interpret v1.2+); "none" without the knowledge base. */
+    tradition: 'none',
   };
 }

@@ -152,6 +152,11 @@ export const envSchema = z
     INTERPRET_KB: z.enum(['off', 'on']).default('off'),
     /** Model for the dialogue's decisions and the reading (Google AI Studio); empty = GEMINI_FALLBACK_MODEL. */
     KB_LLM_MODEL: optional,
+    /** Interpretation prompt with INTERPRET_KB=on: the dictionary grounds Dream book and Spiritual. */
+    PROMPT_VERSION_INTERPRET_KB: z
+      .string()
+      .regex(/^[\w.-]+$/)
+      .default('v1.2'),
     /** Rounds of questions at most, 1-3 questions each. */
     KB_MAX_ROUNDS: z.coerce.number().int().min(0).max(3).default(2),
     /** Findings the search hands to the decision and the reading. */

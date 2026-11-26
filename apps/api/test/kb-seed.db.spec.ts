@@ -60,6 +60,7 @@ describe('knowledge base seed', () => {
       created: 1,
       updated: 0,
       removed: 0,
+      symbols: 0,
     });
     expect(await prisma.kbFinding.findUniqueOrThrow({ where: { id: 'W1-1' } })).toMatchObject({
       status: 'verified',
@@ -76,6 +77,7 @@ describe('knowledge base seed', () => {
       created: 0,
       updated: 0,
       removed: 0,
+      symbols: 0,
     });
 
     // Overwrite: the text follows the file, a hidden card stays hidden, the vector goes only with a new claim.

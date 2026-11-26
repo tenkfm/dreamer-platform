@@ -123,6 +123,11 @@ export const DreamInterpretationSchema = z.object({
    * it (BE-17); `lenses.psychology` then holds its plain text for older apps.
    */
   research: ResearchReadingSchema.nullable(),
+  /**
+   * What Spiritual and Dream book drew on (BE-17.4): the public-domain dream book and
+   * encyclopedia articles. These lenses are the traditional method, never research.
+   */
+  traditionalSources: z.array(z.object({ title: z.string(), url: z.string() })).nullable(),
 });
 export type DreamInterpretation = z.infer<typeof DreamInterpretationSchema>;
 

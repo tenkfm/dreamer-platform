@@ -42,6 +42,7 @@ export const StoredContentSchema = z.object({
   forYou: z.string(),
   imagePrompt: z.string(),
   research: ResearchReadingSchema.optional(),
+  traditionalSources: z.array(z.object({ title: z.string(), url: z.string() })).optional(),
 });
 
 type UrlOf = (key: string) => Promise<string>;
@@ -130,6 +131,7 @@ export async function toDreamDetail(
             })),
             safetyFlag: dream.interpretation.safetyFlag,
             research: stored.data.research ?? null,
+            traditionalSources: stored.data.traditionalSources ?? null,
           }
         : null,
     image: await image(dream.images, urlOf),

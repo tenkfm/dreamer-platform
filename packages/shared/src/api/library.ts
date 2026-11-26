@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ResearchSourceSchema } from './dreams';
 import { page } from './common';
 import { GlyphSchema, LibraryCategorySchema } from './enums';
 
@@ -30,6 +31,15 @@ export const LibrarySymbolSchema = LibrarySymbolListItemSchema.extend({
   lenses: LibraryLensesSchema,
   /** Slugs of related symbols, in the order to show them. */
   related: z.array(z.string()),
+  /**
+   * What studies found about dreams with this image (BE-17.5), numbered to its
+   * sources like a reading; null when the knowledge base has nothing about it.
+   */
+  research: z
+    .object({ text: z.string(), sources: z.array(ResearchSourceSchema) })
+    .nullable(),
+  /** What the Spiritual and Dream book lenses rest on: the old dream book, encyclopedia articles. */
+  traditionalSources: z.array(z.object({ title: z.string(), url: z.string() })),
 });
 export type LibrarySymbol = z.infer<typeof LibrarySymbolSchema>;
 

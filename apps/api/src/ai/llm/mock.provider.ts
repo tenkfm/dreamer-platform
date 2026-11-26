@@ -130,6 +130,30 @@ export class MockLlmProvider implements LlmProvider {
         crisis: this.build(text).safetyFlag,
       };
     }
+    if (toolName === 'kb_hvdc') {
+      const lower = text.toLowerCase();
+      const has = (re: RegExp) => (re.test(lower) ? 1 : 0);
+      return {
+        maleCharacters: has(/\b(man|father|brother|grandfather|he)\b/),
+        femaleCharacters: has(/\b(woman|mother|sister|grandmother|she)\b/),
+        familiarCharacters: has(/\b(my|our) \w+/),
+        unfamiliarCharacters: has(/\b(someone|stranger|a man|a woman)\b/),
+        friends: has(/\bfriend/),
+        animals: has(/\b(dog|cat|snake|bird|horse|animal)/),
+        aggressions: has(/\b(chased|attack|hit|fight)/),
+        friendliness: has(/\b(hug|help|kind|smil)/),
+        sexuality: 0,
+        misfortunes: has(/\b(fell|falling|lost|teeth)/),
+        successes: 0,
+        failures: has(/\blate\b/),
+        indoorSettings: has(/\b(house|room|hallway|school|dinner)/),
+        outdoorSettings: has(/\b(sea|lake|forest|street|market|beach)/),
+        familiarSettings: has(/\b(my|our) (house|home|school)|grandmother/),
+        unfamiliarSettings: 0,
+        positiveEmotions: has(/\b(happy|calm|joy)/),
+        negativeEmotions: has(/\b(afraid|scared|anxious|fear|hide)/),
+      };
+    }
     const ids = [...prompt.user.matchAll(/^id: (\S+)/gm)].map((m) => m[1]!);
     if (toolName === 'kb_dialogue_next') {
       const answered = /\bQ: /.test(prompt.user);

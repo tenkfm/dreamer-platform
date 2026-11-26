@@ -1,6 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { KbFindingSchema, KbSourceSchema, type KbFinding, type KbSource } from '@dreamer/shared';
+import {
+  KbFindingSchema,
+  KbSourceSchema,
+  KbSymbolSchema,
+  type KbFinding,
+  type KbSource,
+} from '@dreamer/shared';
+import { Prisma } from '@prisma/client';
 import type { PrismaClient } from '@prisma/client';
 import type { z } from 'zod';
 
@@ -60,7 +67,13 @@ const sourceData = (s: KbSource) => ({
 export async function seedKnowledgeBase(
   prisma: PrismaClient,
   { dir = KB_FILES_DIR, overwrite = false }: { dir?: string; overwrite?: boolean } = {},
-): Promise<{ sources: number; created: number; updated: number; removed: number }> {
+): Promise<{
+  sources: number;
+  created: number;
+  updated: number;
+  removed: number;
+  symbols: number;
+}> {
   const sources = readRows(resolve(dir, 'sources.jsonl'), KbSourceSchema);
   const findings = readRows(resolve(dir, 'findings.jsonl'), KbFindingSchema);
   const known = new Set(sources.map((s) => s.id));
@@ -117,5 +130,35 @@ export async function seedKnowledgeBase(
   await prisma.kbSource.deleteMany({
     where: { id: { notIn: [...known] }, findings: { none: {} } },
   });
-  return { sources: sources.length, created: fresh.length, updated, removed };
+  // The dictionary has no human edits yet: it follows the file.
+  const symbols = readRows(resolve(dir, 'symbols.jsonl'), KbSymbolSchema);
+  const json = (value: unknown) =>
+    value === null ? Prisma.DbNull : (value as Prisma.InputJsonValue);
+  for (let i = 0; i < symbols.length; i += 200)
+    await prisma.$transaction(
+      symbols.slice(i, i + 200).map((s) => {
+        const data = {
+          title: s.title,
+          synonyms: s.synonyms,
+          librarySlug: s.librarySlug,
+          dreamBook: json(s.dreamBook),
+          spiritual: json(s.spiritual),
+          research: json(s.research),
+        };
+        return prisma.kbSymbol.upsert({
+          where: { slug: s.slug },
+          create: { slug: s.slug, ...data },
+          update: data,
+        });
+      }),
+    );
+  if (symbols.length)
+    await prisma.kbSymbol.deleteMany({ where: { slug: { notIn: symbols.map((s) => s.slug) } } });
+  return {
+    sources: sources.length,
+    created: fresh.length,
+    updated,
+    removed,
+    symbols: symbols.length,
+  };
 }

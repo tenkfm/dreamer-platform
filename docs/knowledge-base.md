@@ -129,6 +129,36 @@ POST /v1/dreams {..., dialogue: true}
   `kb-reading/v2` (`KB_PROMPTS` in `kb-dialogue.service.ts`).
 - Retry of a failed dream starts again from the stored facts and answers.
 
+## Symbol dictionary and traditional lenses (BE-17.4, 17.5)
+
+- `kb:dream-book` rewrites every Miller (1901) entry in a modern, kind tone (`kb-dream-book/v1`):
+  the meanings and their variants kept, no fate foretold; entries about people by race, religion or
+  nation are dropped whole (keyword screen, then the model).
+- `kb:symbols` (top 300: the library's 60, then the dream-book images the papers name most):
+  - Spiritual: Wikipedia search "<symbol> symbolism", the intro extracts, our own words
+    (`kb-spiritual/v1`), the articles kept as sources (CC BY-SA, attributed);
+  - research view: the finding cards the search finds for "dreams of <symbol>", only those about
+    the image, cited by id (`kb-symbol-psychology/v1`).
+- `kb:build-symbols` -> `apps/api/kb/symbols.jsonl` (`KbSymbolSchema`), loaded into `kb_symbols` by
+  `db:seed-kb`; an entry linked to a library symbol (`librarySlug`) adds to its page.
+- In a reading (`INTERPRET_KB=on`, prompt `interpret/v1.2`): the dictionary entries named in the
+  dream (title or synonym as whole words, or a library symbol the facts found; at most 4) go into
+  the `<tradition>` block - Dream book uses their meanings, Spiritual their notes;
+  `interpretation.traditionalSources` lists Miller and the articles. These lenses are the
+  traditional method, never research. The main lens is not streamed in this mode.
+- Library page (`GET /v1/library/symbols/:slug`): `research` {text with [n], sources} and
+  `traditionalSources`.
+
+## Dream profile (BE-17.7)
+
+- Each read dream gets a simplified Hall/Van de Castle coding (`kb-hvdc/v1`, counts only, in
+  `dreams.codes`; never for a crisis dream).
+- `GET /v1/insights/dream-profile`: from 10 coded dreams, 16 indicators (characters, social
+  interactions, settings, emotions, dreams with aggression, friendliness, sexuality, misfortune,
+  success, failure) against the combined norms - `packages/shared/src/api/dream-profile.ts`, the
+  numbers from the published table (dreams.ucsc.edu/Norms/main.html). The response carries the
+  sample - American college students of the 1940s-50s - and the app shows it.
+
 ## The dialogue (prototype)
 
 ```

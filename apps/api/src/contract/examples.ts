@@ -6,6 +6,7 @@ import type {
   DreamDetail,
   DreamList,
   AnswerDream,
+  DreamProfile,
   DreamStatusResponse,
   Health,
   LibrarySymbol,
@@ -21,7 +22,7 @@ import type {
   Transcript,
   WeekInsight,
 } from '@dreamer/shared';
-import { LIBRARY_CONTENT } from '@dreamer/shared';
+import { DreamCodesSchema, LIBRARY_CONTENT, dreamProfile } from '@dreamer/shared';
 
 /*
   Example payloads of the contract, taken from the design (Dreamer-iOS-Handoff
@@ -148,6 +149,13 @@ export const examples = {
           },
         ],
       },
+      traditionalSources: [
+        {
+          title: 'Gustavus Hindman Miller, Ten Thousand Dreams Interpreted (1901), public domain',
+          url: 'https://www.gutenberg.org/ebooks/926',
+        },
+        { title: 'Stairs in culture', url: 'https://en.wikipedia.org/wiki/Stairs' },
+      ],
     },
     image: {
       status: 'ready',
@@ -256,6 +264,23 @@ export const examples = {
       ],
     },
   } satisfies DreamStatusResponse,
+
+  dreamProfile: dreamProfile(
+    Array.from({ length: 12 }, (_, i) => ({
+      ...DreamCodesSchema.parse({}),
+      maleCharacters: 1,
+      femaleCharacters: i % 2,
+      familiarCharacters: 1,
+      unfamiliarCharacters: i % 3 === 0 ? 1 : 0,
+      aggressions: i % 4 === 0 ? 1 : 0,
+      friendliness: i % 3 === 0 ? 1 : 0,
+      indoorSettings: 1,
+      familiarSettings: i % 2,
+      unfamiliarSettings: 1 - (i % 2),
+      negativeEmotions: 1,
+      positiveEmotions: i % 3 === 0 ? 1 : 0,
+    })),
+  ) satisfies DreamProfile,
 
   answers: {
     round: 1,
@@ -436,6 +461,27 @@ export const examples = {
     question: TEETH.question,
     lenses: TEETH.lenses,
     related: TEETH.related,
+    research: {
+      text: 'In one study of university students, dreams of teeth falling out went with jaw tension and dental irritation on waking more than with psychological distress [1].',
+      sources: [
+        {
+          n: 1,
+          title:
+            'Dreams of Teeth Falling Out: An Empirical Investigation of Physiological and Psychological Correlates',
+          year: 2018,
+          journal: 'Frontiers in Psychology',
+          url: 'https://doi.org/10.3389/fpsyg.2018.01812',
+          finding:
+            'Dreams about teeth falling out or rotting were linked to dental irritation on awakening, such as jaw tension, rather than to psychological distress.',
+        },
+      ],
+    },
+    traditionalSources: [
+      {
+        title: 'Gustavus Hindman Miller, Ten Thousand Dreams Interpreted (1901), public domain',
+        url: 'https://www.gutenberg.org/ebooks/926',
+      },
+    ],
   } satisfies LibrarySymbol,
 
   libraryList: {

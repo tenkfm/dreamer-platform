@@ -151,6 +151,35 @@ export const KbSourceSchema = z.object({
 });
 export type KbSource = z.infer<typeof KbSourceSchema>;
 
+/** One entry of the symbol dictionary, as `apps/api/kb/symbols.jsonl` holds it. */
+export const KbSymbolSchema = z.object({
+  slug: z.string().min(1),
+  title: z.string().min(1),
+  synonyms: z.array(z.string()),
+  /** The library symbol this entry adds to, if any. */
+  librarySlug: z.string().nullable(),
+  /** Miller 1901, rewritten (public domain). */
+  dreamBook: z
+    .object({
+      summary: z.string(),
+      variants: z.array(z.object({ condition: z.string(), meaning: z.string() })),
+    })
+    .nullable(),
+  /** Our words from encyclopedia facts; the articles attributed (CC BY-SA). */
+  spiritual: z
+    .object({ text: z.string(), sources: z.array(z.object({ title: z.string(), url: z.string() })) })
+    .nullable(),
+  /** Text citing finding ids in square brackets, and those ids. */
+  research: z.object({ text: z.string(), findingIds: z.array(z.string()).min(1) }).nullable(),
+});
+export type KbSymbol = z.infer<typeof KbSymbolSchema>;
+
+/** Where the dream-book meanings come from - shown with the Dream book lens. */
+export const KB_DREAM_BOOK_SOURCE = {
+  title: 'Gustavus Hindman Miller, Ten Thousand Dreams Interpreted (1901), public domain',
+  url: 'https://www.gutenberg.org/ebooks/926',
+} as const;
+
 /** One finding, as `apps/api/kb/findings.jsonl` holds it. */
 export const KbFindingSchema = z.object({
   id: z.string().min(1),

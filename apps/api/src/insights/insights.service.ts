@@ -1,13 +1,18 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import {
   addDays,
+  DreamCodesSchema,
   dateKeyIn,
+  dreamProfile,
   homeCards,
   monthInsight,
   morningInsight,
   mondayOf,
   startOfDayIn,
   weekInsight,
+  type DreamCodes,
+  type DreamProfile,
   type HomeCard,
   type HomeCardPlan,
   type HomeCards,
@@ -86,6 +91,22 @@ export class InsightsService {
       startOfDayIn(monday, timeZone),
       startOfDayIn(addDays(monday, 7), timeZone),
     );
+  }
+
+  /**
+   * The dream profile (BE-17.7): every coded dream of the person against the
+   * Hall/Van de Castle norms. Not cached - one indexed query over a few hundred rows.
+   */
+  async dreamProfile(userId: string): Promise<DreamProfile> {
+    const rows = await this.prisma.dream.findMany({
+      where: { userId, status: 'ready', codes: { not: Prisma.DbNull } },
+      select: { codes: true },
+    });
+    const codes = rows.flatMap((r) => {
+      const parsed = DreamCodesSchema.safeParse(r.codes);
+      return parsed.success ? [parsed.data as DreamCodes] : [];
+    });
+    return dreamProfile(codes);
   }
 
   week(userId: string): Promise<WeekInsight> {
