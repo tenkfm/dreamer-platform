@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
+import { KbDialogueService } from './kb-dialogue.service';
 import { KbIndexService } from './kb-index.service';
 
 @Module({
-  providers: [KbIndexService],
-  exports: [KbIndexService],
+  providers: [KbIndexService, KbDialogueService],
+  exports: [KbIndexService, KbDialogueService],
 })
 export class KnowledgeModule {}

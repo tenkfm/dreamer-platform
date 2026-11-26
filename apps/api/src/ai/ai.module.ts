@@ -98,6 +98,26 @@ export function embeddingProvider(config: AppConfigService): EmbeddingProvider {
   });
 }
 
+/** The LLM of the knowledge base dialogue (BE-17): its decisions and the reading. */
+export const KB_LLM = Symbol('KB_LLM');
+
+/**
+ * KB_LLM_MODEL on Google first, then the other providers; without it the same
+ * providers as the interpretation (so a test that replaces those replaces both).
+ */
+export function kbLlm(
+  config: AppConfigService,
+  providers: LlmProvider[],
+  usage: AiUsageService,
+): LlmService {
+  const model = config.get('KB_LLM_MODEL');
+  if (!model || !config.get('GOOGLE_AI_STUDIO_API_KEY')) return new LlmService(providers, usage);
+  return new LlmService(
+    [googleProvider(config, model), ...providers.filter((p) => p.name !== 'google')],
+    usage,
+  );
+}
+
 /** kie.ai jobs client; the mock (local gradients) without a key. */
 export function kieClient(config: AppConfigService): KieClient {
   if (!config.warnIfMissing('kie.ai tasks (images, voice)', 'KIE_API_KEY'))
@@ -119,6 +139,11 @@ export function kieClient(config: AppConfigService): KieClient {
     { provide: LLM_PROVIDERS, inject: [AppConfigService], useFactory: llmProviders },
     EmbeddingService,
     { provide: EMBEDDING_PROVIDER, inject: [AppConfigService], useFactory: embeddingProvider },
+    {
+      provide: KB_LLM,
+      inject: [AppConfigService, LLM_PROVIDERS, AiUsageService],
+      useFactory: kbLlm,
+    },
   ],
   exports: [
     AiUsageService,
@@ -127,6 +152,7 @@ export function kieClient(config: AppConfigService): KieClient {
     LlmService,
     PromptService,
     EmbeddingService,
+    KB_LLM,
     KieTasksService,
     KIE_CLIENT,
   ],

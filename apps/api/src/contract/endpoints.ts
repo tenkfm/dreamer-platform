@@ -53,6 +53,7 @@ import {
   TranscriptSchema,
   UnregisterDeviceSchema,
   UpdateDreamSchema,
+  AnswerDreamSchema,
   UpdateProfileSchema,
   WeekInsightSchema,
   WebConfigSchema,
@@ -159,6 +160,7 @@ export const SCHEMAS = {
   DreamDetail: DreamDetailSchema,
   DreamList: DreamListSchema,
   UpdateDream: UpdateDreamSchema,
+  AnswerDream: AnswerDreamSchema,
   DreamStatusResponse: DreamStatusResponseSchema,
   DreamAudio: DreamAudioSchema,
   ShareCard: ShareCardSchema,
@@ -196,6 +198,7 @@ export const REQUEST_SCHEMAS = new Set<keyof typeof SCHEMAS>([
   'UpdateProfile',
   'CreateDream',
   'UpdateDream',
+  'AnswerDream',
   'RegisterDevice',
   'UnregisterDevice',
   'RecordingUploadRequest',
@@ -382,7 +385,7 @@ export const ENDPOINTS: Endpoint[] = [
     tag: 'Dreams',
     summary: 'Tell a dream - starts the interpretation',
     description:
-      'Idempotent by `clientId`: a retried request returns the dream already created (200) instead of creating another (201). Follow progress with /events or /status. Needs premium, or a free interpretation left (paywall variant `oneFree`): otherwise 402 PREMIUM_REQUIRED with `{ paywallVariant, freeInterpretationsLeft: 0 }`. At most `AI_LIMIT_INTERPRETATIONS_PER_DAY` new dreams per local day (default 10): over it, 429 RATE_LIMITED with `RateLimitDetails` (limit, max, resetAt); a replay never counts.',
+      'Idempotent by `clientId`: a retried request returns the dream already created (200) instead of creating another (201). Follow progress with /events or /status. Needs premium, or a free interpretation left (paywall variant `oneFree`): otherwise 402 PREMIUM_REQUIRED with `{ paywallVariant, freeInterpretationsLeft: 0 }`. At most `AI_LIMIT_INTERPRETATIONS_PER_DAY` new dreams per local day (default 10): over it, 429 RATE_LIMITED with `RateLimitDetails` (limit, max, resetAt); a replay never counts. `dialogue: true` (BE-17): the app can answer questions before the reading - the dream may stop at `awaiting_answers` with up to 3 questions (event `questions`, /status `questions`), at most twice; without it the dream is read in one go.',
     auth: 'bearer',
     attested: true,
     body: 'CreateDream',
@@ -394,6 +397,7 @@ export const ENDPOINTS: Endpoint[] = [
         recurrence: 'sometimes',
         someoneSpecific: true,
       },
+      dialogue: true,
     },
     responses: {
       201: ok(
@@ -471,7 +475,7 @@ export const ENDPOINTS: Endpoint[] = [
     tag: 'Dreams',
     summary: 'Live progress of the interpretation (Server-Sent Events)',
     description:
-      'The first event is a snapshot of the current state (`step`, or at once `ready`/`error` for a finished dream), so reconnecting never loses anything. Then: `step` {analysisStep}, `text` {lens, delta} (main lens as it is written; `reset: true` means drop what was shown - the provider restarted), `ready` {dream}, `error` {code, message}. Comment lines (`: keep-alive`) every 15 s. The stream ends after `ready`/`error` or after 120 s; if it drops or ends early, poll /status every 2 s.',
+      'The first event is a snapshot of the current state (`step`, or at once `ready`/`error`/`questions` for a dream that is finished or waiting), so reconnecting never loses anything. Then: `step` {analysisStep}, `text` {lens, delta} (main lens as it is written; `reset: true` means drop what was shown - the provider restarted), `questions` {round, questions} (only for a dream created with `dialogue: true`: show them, POST /answers, then open the stream again), `ready` {dream}, `error` {code, message}. Comment lines (`: keep-alive`) every 15 s. The stream ends after `ready`/`error`/`questions` or after 120 s; if it drops or ends early, poll /status every 2 s.',
     auth: 'bearer',
     params: IdParams,
     responses: {
@@ -491,7 +495,24 @@ export const ENDPOINTS: Endpoint[] = [
     summary: 'Interpretation progress (polling fallback)',
     auth: 'bearer',
     params: IdParams,
-    responses: { 200: ok('DreamStatusResponse', examples.dreamStatus) },
+    responses: { 200: ok('DreamStatusResponse', examples.statusAwaitingAnswers) },
+    errors: ['NOT_FOUND'],
+  },
+  {
+    method: 'post',
+    path: '/v1/dreams/{id}/answers',
+    operationId: 'answerDream',
+    tag: 'Dreams',
+    summary: 'Answer the questions asked before the reading',
+    description:
+      'For a dream in `awaiting_answers` (created with `dialogue: true`): one entry per question of the round, `answer` one of its options or the person’s own words, `null` for Skip - "Skip all" is every answer null. The reading goes on (202, status `analyzing`); open /events again. Up to two rounds. Answers to a round that is no longer waiting change nothing and return the current status, so a retried POST is safe.',
+    auth: 'bearer',
+    params: IdParams,
+    body: 'AnswerDream',
+    bodyExample: examples.answers,
+    responses: {
+      202: ok('DreamStatusResponse', examples.dreamStatus, 'The reading goes on'),
+    },
     errors: ['NOT_FOUND'],
   },
   {

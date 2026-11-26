@@ -10,7 +10,8 @@ export const STREAM_MAX_MS = 120_000;
 
 /**
  * GET /v1/dreams/:id/events - the Analysis screen live: `step`, `text`
- * (main lens as written), then `ready` or `error`, and the stream ends.
+ * (main lens as written), then `ready`, `error` or `questions` (BE-17: answer
+ * them, then open the stream again), and the stream ends.
  *
  * It subscribes before it reads the dream, so no event can fall between the
  * snapshot and the subscription; a dream already finished answers at once.
@@ -49,7 +50,7 @@ export class DreamStreamService {
     const send = (event: DreamEvent) => {
       if (closed) return;
       res.write(`event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`);
-      if (event.type === 'ready' || event.type === 'error') close();
+      if (event.type === 'ready' || event.type === 'error' || event.type === 'questions') close();
     };
     res.on('close', close);
 
@@ -60,6 +61,8 @@ export class DreamStreamService {
     const status = await this.dreams.status(userId, dreamId);
     if (status.status === 'ready') {
       send({ type: 'ready', dream: await this.dreams.detail(userId, dreamId) });
+    } else if (status.status === 'awaiting_answers' && status.questions) {
+      send({ type: 'questions', ...status.questions });
     } else if (status.status === 'failed') {
       send({
         type: 'error',

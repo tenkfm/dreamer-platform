@@ -144,6 +144,18 @@ export const envSchema = z
      * is written (first text on screen in seconds). Off: one call, no text
      * events before `ready`. docs/ai.md records which was measured faster.
      */
+    /**
+     * The Psychology lens from the research knowledge base (BE-17, docs/knowledge-base.md):
+     * `on` - every dream gets a research reading, and a dream created with `dialogue: true`
+     * may get questions first; `off` - the LLM writes it as before.
+     */
+    INTERPRET_KB: z.enum(['off', 'on']).default('off'),
+    /** Model for the dialogue's decisions and the reading (Google AI Studio); empty = GEMINI_FALLBACK_MODEL. */
+    KB_LLM_MODEL: optional,
+    /** Rounds of questions at most, 1-3 questions each. */
+    KB_MAX_ROUNDS: z.coerce.number().int().min(0).max(3).default(2),
+    /** Findings the search hands to the decision and the reading. */
+    KB_TOP_K: positiveInt(14),
     LLM_STREAM_MAIN_LENS: z
       .enum(['true', 'false'])
       .default('true')

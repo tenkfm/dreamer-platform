@@ -54,6 +54,8 @@ enum Goal {
 
 enum DreamStatus {
   analyzing
+  /// Questions are waiting for the person (BE-17); only for a dream created with dialogue.
+  awaiting_answers
   ready
   failed
 }
@@ -253,6 +255,8 @@ model Dream {
   notes           String                   @default("")
   /// When the dream happened / was told, if the app sends it (offline capture).
   recordedAt      DateTime?
+  /// The app can answer questions before the reading (BE-17).
+  dialogue        Boolean                  @default(false)
   createdAt       DateTime                 @default(now())
   updatedAt       DateTime                 @updatedAt
   /// Journal search: title and symbols (A), the text (B), the interpretation (C).
@@ -266,6 +270,7 @@ model Dream {
   images         DreamImage[]
   audio          DreamAudio[]
   video          DreamVideo?
+  dialogueState  DreamDialogue?
   aiUsage        AiUsage[]
   kieTasks       KieTask[]
 
@@ -273,6 +278,22 @@ model Dream {
   @@index([userId, createdAt(sort: Desc)])
   @@index([search], type: Gin)
   @@map("dreams")
+}
+
+/// Where a dialogue reading stands (BE-17): the facts drawn from the dream, what the
+/// person answered and the questions waiting. Encrypted like the dream text - it is
+/// drawn from it - and deleted with the dream.
+model DreamDialogue {
+  dreamId   String   @id @db.Uuid
+  /// Rounds of questions asked so far.
+  round     Int      @default(0)
+  state     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  dream Dream @relation(fields: [dreamId], references: [id], onDelete: Cascade)
+
+  @@map("dream_dialogues")
 }
 
 /// The LLM result. `content` is validated by the zod schema of the version it was written with.

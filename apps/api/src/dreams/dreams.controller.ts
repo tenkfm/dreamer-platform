@@ -21,6 +21,8 @@ import {
   type UpdateDream,
   type DreamDetail,
   type DreamStatusResponse,
+  AnswerDreamSchema,
+  type AnswerDream,
 } from '@dreamer/shared';
 import type { Response } from 'express';
 import { Attested } from '../attest/attested';
@@ -105,6 +107,18 @@ export class DreamsController {
     @Param('id', DreamId) id: string,
   ): Promise<DreamStatusResponse> {
     return this.dreams.status(user.id, id);
+  }
+
+  /** Answers to the waiting questions (BE-17); the reading goes on. 202 with the new status. */
+  @Post(':id/answers')
+  @UserRateLimit({ name: 'dreams:answers', limit: 12, windowSec: 60 })
+  @HttpCode(202)
+  answer(
+    @CurrentUser() user: AuthUser,
+    @Param('id', DreamId) id: string,
+    @Body(new ZodValidationPipe(AnswerDreamSchema)) body: AnswerDream,
+  ): Promise<DreamStatusResponse> {
+    return this.dreams.answer(user.id, id, body);
   }
 
   @Post(':id/retry')

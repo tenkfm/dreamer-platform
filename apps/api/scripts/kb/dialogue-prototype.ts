@@ -7,7 +7,7 @@ import { fenceDreamText } from '../../src/ai/prompts/interpretation-context';
 import { PromptService } from '../../src/ai/prompts/prompt.service';
 import { bootContext, loadDreams } from '../eval/common';
 import { RAW_DIR, arg, writeText } from './common';
-import { numberCitations } from './citations';
+import { numberCitations } from '../../src/knowledge/citations';
 import {
   FactsSchema,
   cardVectors,

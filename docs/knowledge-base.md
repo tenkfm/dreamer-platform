@@ -5,8 +5,8 @@ fits this dream and this person", with the papers cited. This file covers the da
 papers come from, how a paper becomes a finding card, what may be stored, and the scripts. The
 plan and the decisions are in `../Dreamer-Backend-Tasks/tasks/BE-17-knowledge-base-rag.md`.
 
-Status (2026-11-26): data collected and checked, dialogue prototyped offline; the base is in the
-database with its search (BE-17.1, 17.2). The dialogue in the API is next (BE-17.6).
+Status (2026-11-27): the base is in the database with its search (BE-17.1, 17.2) and the dialogue
+reading is in the API behind `INTERPRET_KB` (BE-17.6), off by default.
 
 ## Lenses
 
@@ -96,6 +96,36 @@ cards, vectors and transcripts are in `apps/api/kb/raw/` (git-ignored); the repo
   the embedding call. No vector database and no pgvector at this size.
 - Embedding calls are one `ai_usage` row each; Gemini reports no tokens for them, so input tokens
   are estimated as characters / 4.
+
+## The reading in the API (BE-17.6)
+
+`INTERPRET_KB=on` gives every dream a research reading for the Psychology lens; a dream created
+with `dialogue: true` may get questions first. Off (the default), nothing changes.
+
+```
+POST /v1/dreams {..., dialogue: true}
+  interpret job: facts (interpretation model) -> search (KB_TOP_K) -> "ask or read" (KB_LLM_MODEL)
+    ask  -> dream_dialogues.state (sealed), status awaiting_answers, SSE `questions` {round, questions}
+            (the stream ends; /status carries `questions` too)
+    POST /v1/dreams/:id/answers {round, answers: [{id, answer | null}]} -> status analyzing,
+            job interpret.<id>.10<round> -> search again with the answers -> ask again (KB_MAX_ROUNDS) or read
+    read -> the reading (KB_LLM_MODEL) and the usual one-shot interpretation in parallel
+            (title, symbols, Spiritual, Dream book, For you, image prompt)
+  ready: interpretation.research {opening, sections[] with [n], day, question, unknown, sources[]};
+         lenses.psychology = the same reading as plain text (whole sentences, 35-140 words) for older apps
+```
+
+- The facts, the answers and the waiting questions come from what the person told: sealed with
+  `DreamTextCipher` in `dream_dialogues.state`, deleted with the dream, never logged. Analytics get
+  counts only (`dream_questions_asked`, `dream_questions_answered`, `researchSources`, `questionRounds`).
+- A crisis (the facts' flag or `looksLikeCrisis`) skips questions and the reading: the usual path
+  sets `safetyFlag` and the app shows the support screen. An empty base or a failed reading leaves
+  the usual Psychology lens - the dream is always read.
+- Citations: the model cites card ids, the code numbers them in order of first use and drops ids
+  that were not found (`src/knowledge/citations.ts`).
+- `promptVersion` gets `+kb-reading/v2`; the prompts are `kb-dream-facts/v1`, `kb-dialogue-next/v2`,
+  `kb-reading/v2` (`KB_PROMPTS` in `kb-dialogue.service.ts`).
+- Retry of a failed dream starts again from the stored facts and answers.
 
 ## The dialogue (prototype)
 

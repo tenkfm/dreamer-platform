@@ -823,7 +823,7 @@ paths:
       tags:
         - Dreams
       summary: Tell a dream - starts the interpretation
-      description: "Idempotent by `clientId`: a retried request returns the dream already created (200) instead of creating another (201). Follow progress with /events or /status. Needs premium, or a free interpretation left (paywall variant `oneFree`): otherwise 402 PREMIUM_REQUIRED with `{ paywallVariant, freeInterpretationsLeft: 0 }`. At most `AI_LIMIT_INTERPRETATIONS_PER_DAY` new dreams per local day (default 10): over it, 429 RATE_LIMITED with `RateLimitDetails` (limit, max, resetAt); a replay never counts."
+      description: "Idempotent by `clientId`: a retried request returns the dream already created (200) instead of creating another (201). Follow progress with /events or /status. Needs premium, or a free interpretation left (paywall variant `oneFree`): otherwise 402 PREMIUM_REQUIRED with `{ paywallVariant, freeInterpretationsLeft: 0 }`. At most `AI_LIMIT_INTERPRETATIONS_PER_DAY` new dreams per local day (default 10): over it, 429 RATE_LIMITED with `RateLimitDetails` (limit, max, resetAt); a replay never counts. `dialogue: true` (BE-17): the app can answer questions before the reading - the dream may stop at `awaiting_answers` with up to 3 questions (event `questions`, /status `questions`), at most twice; without it the dream is read in one go."
       security:
         - bearer: []
       parameters:
@@ -854,6 +854,7 @@ paths:
                   - confusion
                 recurrence: sometimes
                 someoneSpecific: true
+              dialogue: true
       responses:
         "200":
           description: Already created with this clientId
@@ -897,6 +898,27 @@ paths:
                       icon: person
                       keyword: voice
                   safetyFlag: false
+                  research:
+                    opening: Returning to a family home in a dream can bring old memories and unsettled feelings together. Hearing your name called through changing hallways often mirrors the quiet weight of grief.
+                    sections:
+                      - heading: Grief and connection
+                        text: Dreaming of loved ones who have died is common across cultures and often helps with the emotional work of mourning [1]. These dreams often center on messages or a sense of an ongoing bond [2].
+                    day: You might notice moments today when familiar places bring a memory of your grandmother back.
+                    question: What would you want to say to the voice calling from below?
+                    unknown: null
+                    sources:
+                      - n: 1
+                        title: "Dreams of the deceased: A scoping and mixed-methods systematic review"
+                        year: 2026
+                        journal: Sleep Medicine
+                        url: https://doi.org/10.1016/j.sleep.2026.108787
+                        finding: Dreaming of deceased loved ones was common across cultures and often served grief processing, such as comfort, guidance and a sense of continued connection.
+                      - n: 2
+                        title: "Through a Glass Darkly: Images of the Dead in Dreams"
+                        year: 1992
+                        journal: OMEGA - Journal of Death and Dying
+                        url: https://doi.org/10.2190/h9g7-7ak5-15tf-2awa
+                        finding: Dreams of the deceased often feature messages, a description of the death or a final farewell.
                 image:
                   status: ready
                   url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
@@ -1234,6 +1256,27 @@ paths:
                       icon: person
                       keyword: voice
                   safetyFlag: false
+                  research:
+                    opening: Returning to a family home in a dream can bring old memories and unsettled feelings together. Hearing your name called through changing hallways often mirrors the quiet weight of grief.
+                    sections:
+                      - heading: Grief and connection
+                        text: Dreaming of loved ones who have died is common across cultures and often helps with the emotional work of mourning [1]. These dreams often center on messages or a sense of an ongoing bond [2].
+                    day: You might notice moments today when familiar places bring a memory of your grandmother back.
+                    question: What would you want to say to the voice calling from below?
+                    unknown: null
+                    sources:
+                      - n: 1
+                        title: "Dreams of the deceased: A scoping and mixed-methods systematic review"
+                        year: 2026
+                        journal: Sleep Medicine
+                        url: https://doi.org/10.1016/j.sleep.2026.108787
+                        finding: Dreaming of deceased loved ones was common across cultures and often served grief processing, such as comfort, guidance and a sense of continued connection.
+                      - n: 2
+                        title: "Through a Glass Darkly: Images of the Dead in Dreams"
+                        year: 1992
+                        journal: OMEGA - Journal of Death and Dying
+                        url: https://doi.org/10.2190/h9g7-7ak5-15tf-2awa
+                        finding: Dreams of the deceased often feature messages, a description of the death or a final farewell.
                 image:
                   status: ready
                   url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
@@ -1374,6 +1417,27 @@ paths:
                       icon: person
                       keyword: voice
                   safetyFlag: false
+                  research:
+                    opening: Returning to a family home in a dream can bring old memories and unsettled feelings together. Hearing your name called through changing hallways often mirrors the quiet weight of grief.
+                    sections:
+                      - heading: Grief and connection
+                        text: Dreaming of loved ones who have died is common across cultures and often helps with the emotional work of mourning [1]. These dreams often center on messages or a sense of an ongoing bond [2].
+                    day: You might notice moments today when familiar places bring a memory of your grandmother back.
+                    question: What would you want to say to the voice calling from below?
+                    unknown: null
+                    sources:
+                      - n: 1
+                        title: "Dreams of the deceased: A scoping and mixed-methods systematic review"
+                        year: 2026
+                        journal: Sleep Medicine
+                        url: https://doi.org/10.1016/j.sleep.2026.108787
+                        finding: Dreaming of deceased loved ones was common across cultures and often served grief processing, such as comfort, guidance and a sense of continued connection.
+                      - n: 2
+                        title: "Through a Glass Darkly: Images of the Dead in Dreams"
+                        year: 1992
+                        journal: OMEGA - Journal of Death and Dying
+                        url: https://doi.org/10.2190/h9g7-7ak5-15tf-2awa
+                        finding: Dreams of the deceased often feature messages, a description of the death or a final farewell.
                 image:
                   status: ready
                   url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
@@ -1522,7 +1586,7 @@ paths:
       tags:
         - Dreams
       summary: Live progress of the interpretation (Server-Sent Events)
-      description: "The first event is a snapshot of the current state (`step`, or at once `ready`/`error` for a finished dream), so reconnecting never loses anything. Then: `step` {analysisStep}, `text` {lens, delta} (main lens as it is written; `reset: true` means drop what was shown - the provider restarted), `ready` {dream}, `error` {code, message}. Comment lines (`: keep-alive`) every 15 s. The stream ends after `ready`/`error` or after 120 s; if it drops or ends early, poll /status every 2 s."
+      description: "The first event is a snapshot of the current state (`step`, or at once `ready`/`error`/`questions` for a dream that is finished or waiting), so reconnecting never loses anything. Then: `step` {analysisStep}, `text` {lens, delta} (main lens as it is written; `reset: true` means drop what was shown - the provider restarted), `questions` {round, questions} (only for a dream created with `dialogue: true`: show them, POST /answers, then open the stream again), `ready` {dream}, `error` {code, message}. Comment lines (`: keep-alive`) every 15 s. The stream ends after `ready`/`error`/`questions` or after 120 s; if it drops or ends early, poll /status every 2 s."
       security:
         - bearer: []
       parameters:
@@ -1617,10 +1681,109 @@ paths:
                 $ref: "#/components/schemas/DreamStatusResponse"
               example:
                 id: 0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f
+                status: awaiting_answers
+                analysisStep: 2
+                title: null
+                errorCode: null
+                questions:
+                  round: 1
+                  questions:
+                    - id: r1q1
+                      text: Is this dream connected to someone you have lost?
+                      options:
+                        - Yes, someone who passed away
+                        - No, they are living
+        "400":
+          description: "Error: VALIDATION_FAILED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        "401":
+          description: "Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        "404":
+          description: "Error: NOT_FOUND"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: See the code
+        "429":
+          description: "Error: RATE_LIMITED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        "500":
+          description: "Error: INTERNAL_ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/dreams/{id}/answers:
+    post:
+      operationId: answerDream
+      tags:
+        - Dreams
+      summary: Answer the questions asked before the reading
+      description: 'For a dream in `awaiting_answers` (created with `dialogue: true`): one entry per question of the round, `answer` one of its options or the person’s own words, `null` for Skip - "Skip all" is every answer null. The reading goes on (202, status `analyzing`); open /events again. Up to two rounds. Answers to a round that is no longer waiting change nothing and return the current status, so a retried POST is safe.'
+      security:
+        - bearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnswerDream"
+            example:
+              round: 1
+              answers:
+                - id: r1q1
+                  answer: Yes, someone who passed away
+      responses:
+        "202":
+          description: The reading goes on
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DreamStatusResponse"
+              example:
+                id: 0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f
                 status: analyzing
                 analysisStep: 2
                 title: null
                 errorCode: null
+                questions: null
         "400":
           description: "Error: VALIDATION_FAILED"
           content:
@@ -1711,6 +1874,7 @@ paths:
                 analysisStep: 0
                 title: null
                 errorCode: null
+                questions: null
         "400":
           description: "Error: VALIDATION_FAILED"
           content:
@@ -1842,6 +2006,27 @@ paths:
                       icon: person
                       keyword: voice
                   safetyFlag: false
+                  research:
+                    opening: Returning to a family home in a dream can bring old memories and unsettled feelings together. Hearing your name called through changing hallways often mirrors the quiet weight of grief.
+                    sections:
+                      - heading: Grief and connection
+                        text: Dreaming of loved ones who have died is common across cultures and often helps with the emotional work of mourning [1]. These dreams often center on messages or a sense of an ongoing bond [2].
+                    day: You might notice moments today when familiar places bring a memory of your grandmother back.
+                    question: What would you want to say to the voice calling from below?
+                    unknown: null
+                    sources:
+                      - n: 1
+                        title: "Dreams of the deceased: A scoping and mixed-methods systematic review"
+                        year: 2026
+                        journal: Sleep Medicine
+                        url: https://doi.org/10.1016/j.sleep.2026.108787
+                        finding: Dreaming of deceased loved ones was common across cultures and often served grief processing, such as comfort, guidance and a sense of continued connection.
+                      - n: 2
+                        title: "Through a Glass Darkly: Images of the Dead in Dreams"
+                        year: 1992
+                        journal: OMEGA - Journal of Death and Dying
+                        url: https://doi.org/10.2190/h9g7-7ak5-15tf-2awa
+                        finding: Dreams of the deceased often feature messages, a description of the death or a final farewell.
                 image:
                   status: pending
                   url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
@@ -3750,6 +3935,35 @@ components:
       name: secret
       description: KIE_CALLBACK_SECRET
   schemas:
+    AnswerDream:
+      type: object
+      properties:
+        round:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        answers:
+          maxItems: 3
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                minLength: 1
+                maxLength: 20
+              answer:
+                anyOf:
+                  - type: string
+                    minLength: 1
+                    maxLength: 200
+                  - type: "null"
+            required:
+              - id
+              - answer
+      required:
+        - round
+        - answers
     ApiError:
       type: object
       properties:
@@ -3887,6 +4101,8 @@ components:
         recordingId:
           type: string
           format: uuid
+        dialogue:
+          type: boolean
       required:
         - clientId
         - text
@@ -4286,11 +4502,80 @@ components:
                       - keyword
                 safetyFlag:
                   type: boolean
+                research:
+                  anyOf:
+                    - type: object
+                      properties:
+                        opening:
+                          type: string
+                        sections:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              heading:
+                                type: string
+                              text:
+                                type: string
+                            required:
+                              - heading
+                              - text
+                        day:
+                          type: string
+                        question:
+                          type: string
+                        unknown:
+                          type:
+                            - string
+                            - "null"
+                        sources:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              n:
+                                type: integer
+                                minimum: 1
+                                maximum: 9007199254740991
+                              title:
+                                type: string
+                              year:
+                                anyOf:
+                                  - type: integer
+                                    minimum: -9007199254740991
+                                    maximum: 9007199254740991
+                                  - type: "null"
+                              journal:
+                                type:
+                                  - string
+                                  - "null"
+                              url:
+                                type:
+                                  - string
+                                  - "null"
+                              finding:
+                                type: string
+                            required:
+                              - n
+                              - title
+                              - year
+                              - journal
+                              - url
+                              - finding
+                      required:
+                        - opening
+                        - sections
+                        - day
+                        - question
+                        - unknown
+                        - sources
+                    - type: "null"
               required:
                 - lenses
                 - forYou
                 - symbols
                 - safetyFlag
+                - research
             - type: "null"
         image:
           anyOf:
@@ -4532,6 +4817,7 @@ components:
       type: string
       enum:
         - analyzing
+        - awaiting_answers
         - ready
         - failed
     DreamStatusResponse:
@@ -4554,12 +4840,44 @@ components:
           anyOf:
             - $ref: "#/components/schemas/ApiErrorCode"
             - type: "null"
+        questions:
+          anyOf:
+            - type: object
+              properties:
+                round:
+                  type: integer
+                  minimum: 1
+                  maximum: 9007199254740991
+                questions:
+                  minItems: 1
+                  maxItems: 3
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      text:
+                        type: string
+                      options:
+                        type: array
+                        items:
+                          type: string
+                    required:
+                      - id
+                      - text
+                      - options
+              required:
+                - round
+                - questions
+            - type: "null"
       required:
         - id
         - status
         - analysisStep
         - title
         - errorCode
+        - questions
     EmailSent:
       type: object
       properties:

@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import {
   textLengthBucket,
+  type AnswerDream,
   type CreateDream,
   type DreamDetail,
   type DreamList,
@@ -26,6 +27,7 @@ import {
 } from '../storage/object-storage';
 import { PaywallService } from '../subscriptions/paywall.service';
 import { ProfileService } from '../users/profile.service';
+import { openState, pendingQuestions, sealState } from '../knowledge/dialogue-state';
 import { DREAM_RELATIONS, toDreamDetail, toDreamListItem } from './dream.mapper';
 import { decodeCursor, encodeCursor, prefixQuery, reindexDream, snippetOf } from './dream-search';
 import { DreamTextCipher } from './dream-text';
@@ -85,6 +87,7 @@ export class DreamsService {
           recurrence: input.details?.recurrence ?? null,
           someoneSpecific: input.details?.someoneSpecific ?? null,
           recordedAt: input.recordedAt ? new Date(input.recordedAt) : null,
+          dialogue: input.dialogue ?? false,
         },
       });
       dreamId = dream.id;
@@ -226,7 +229,14 @@ export class DreamsService {
   async status(userId: string, dreamId: string): Promise<DreamStatusResponse> {
     const dream = await this.prisma.dream.findFirst({
       where: { id: dreamId, userId },
-      select: { id: true, status: true, analysisStep: true, title: true, errorCode: true },
+      select: {
+        id: true,
+        status: true,
+        analysisStep: true,
+        title: true,
+        errorCode: true,
+        dialogueState: { select: { state: true } },
+      },
     });
     if (!dream) throw notFound('Dream');
     return {
@@ -235,7 +245,61 @@ export class DreamsService {
       analysisStep: dream.analysisStep,
       title: dream.title,
       errorCode: dream.errorCode as DreamStatusResponse['errorCode'],
+      questions:
+        dream.status === 'awaiting_answers' && dream.dialogueState
+          ? pendingQuestions(openState(this.cipher, dream.dialogueState.state))
+          : null,
     };
+  }
+
+  /**
+   * The person's answers to the waiting questions (BE-17). Each answer becomes a
+   * "Q: ... A: ..." line of the dialogue - a skip says "skipped" - and the reading
+   * goes on. Idempotent: answers to a round that is no longer waiting change
+   * nothing and return the current status.
+   */
+  async answer(userId: string, dreamId: string, input: AnswerDream): Promise<DreamStatusResponse> {
+    const dream = await this.prisma.dream.findFirst({
+      where: { id: dreamId, userId },
+      select: { status: true, dialogueState: { select: { state: true, round: true } } },
+    });
+    if (!dream) throw notFound('Dream');
+    const state = dream.dialogueState ? openState(this.cipher, dream.dialogueState.state) : null;
+    if (
+      dream.status !== 'awaiting_answers' ||
+      !state?.pending ||
+      state.pending.round !== input.round
+    )
+      return this.status(userId, dreamId);
+
+    const given = new Map(input.answers.map((a) => [a.id, a.answer]));
+    const lines = state.pending.questions.map(
+      (q) => `Q: ${q.text} A: ${given.get(q.id) ?? 'skipped'}`,
+    );
+    const next = { ...state, known: [...state.known, ...lines], pending: null };
+    const moved = await this.prisma.dream.updateMany({
+      where: { id: dreamId, userId, status: 'awaiting_answers' },
+      data: { status: 'analyzing' },
+    });
+    // Another request answered this round in the meantime.
+    if (moved.count === 0) return this.status(userId, dreamId);
+    await this.prisma.dreamDialogue.update({
+      where: { dreamId },
+      data: { state: sealState(this.cipher, next) },
+    });
+    await this.queue.add<InterpretJob>(
+      QUEUE.INTERPRET,
+      INTERPRET_JOB,
+      { dreamId },
+      { jobId: interpretJobId(dreamId, 100 + input.round) },
+    );
+    const answered = input.answers.filter((a) => a.answer !== null).length;
+    this.analytics.capture(userId, 'dream_questions_answered', {
+      round: input.round,
+      asked: state.pending.questions.length,
+      answered,
+    });
+    return this.status(userId, dreamId);
   }
 
   /** Runs a failed interpretation again. Only a failed dream can be retried. */

@@ -31,7 +31,12 @@ export const GOALS = ['understand', 'recurring', 'someone', 'remember'] as const
 export const GoalSchema = z.enum(GOALS);
 export type Goal = z.infer<typeof GoalSchema>;
 
-export const DREAM_STATUSES = ['analyzing', 'ready', 'failed'] as const;
+/**
+ * `awaiting_answers`: the reading needs a little more about the person (BE-17) -
+ * only for a dream created with `dialogue: true`, so an app that does not know it
+ * never sees it.
+ */
+export const DREAM_STATUSES = ['analyzing', 'awaiting_answers', 'ready', 'failed'] as const;
 export const DreamStatusSchema = z.enum(DREAM_STATUSES);
 export type DreamStatus = z.infer<typeof DreamStatusSchema>;
 

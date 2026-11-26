@@ -15,6 +15,7 @@ import {
   type DreamImage,
   type DreamListItem,
   type DreamVideo,
+  ResearchReadingSchema,
 } from '@dreamer/shared';
 import { z } from 'zod';
 import { IMAGE_WIDTHS } from '../images/image-style';
@@ -35,11 +36,12 @@ export const DREAM_RELATIONS = {
   video: true,
 } as const;
 
-/** What is stored in Interpretation.content (schemaVersion 1). */
+/** What is stored in Interpretation.content (schemaVersion 1; `research` since BE-17). */
 export const StoredContentSchema = z.object({
   lenses: LensTextsSchema,
   forYou: z.string(),
   imagePrompt: z.string(),
+  research: ResearchReadingSchema.optional(),
 });
 
 type UrlOf = (key: string) => Promise<string>;
@@ -127,6 +129,7 @@ export async function toDreamDetail(
               keyword: s.keyword,
             })),
             safetyFlag: dream.interpretation.safetyFlag,
+            research: stored.data.research ?? null,
           }
         : null,
     image: await image(dream.images, urlOf),

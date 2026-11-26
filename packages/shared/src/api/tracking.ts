@@ -166,6 +166,25 @@ export const TRACKING_PLAN = {
       usedFallback: z.boolean(),
       safetyFlag: z.boolean(),
       mainLens: LensSchema,
+      /** Research reading (BE-17): sources cited and rounds of questions; absent without the knowledge base. */
+      researchSources: z.number().int().min(0).optional(),
+      questionRounds: z.number().int().min(0).optional(),
+    }),
+  ),
+  dream_questions_asked: event(
+    'server',
+    ['posthog'],
+    'The research reading asked the person questions before reading the dream (BE-17). Counts only - never the questions.',
+    z.object({ round: z.number().int().min(1), questions: z.number().int().min(1).max(3) }),
+  ),
+  dream_questions_answered: event(
+    'server',
+    ['posthog'],
+    'The person answered (or skipped) the questions of a round.',
+    z.object({
+      round: z.number().int().min(1),
+      asked: z.number().int().min(1).max(3),
+      answered: z.number().int().min(0).max(3),
     }),
   ),
   interpretation_failed: event(

@@ -24,7 +24,9 @@ never properties (`FORBIDDEN_PROPERTY_KEYS`, enforced by `analyticsProperties()`
 | `record_finished` | client | posthog | `seconds`, `input` | The user finished telling a dream. |
 | `details_submitted` | client | posthog | `skipped`, `emotionsCount` | The details sheet was submitted or skipped. |
 | `dream_created` | server | posthog | `hasDetails`, `emotions`, `textLength`, `viaStt`, `free`, `paywallVariant` | A dream was accepted and queued for interpretation. |
-| `interpretation_ready` | server | posthog | `latencyMs`, `provider`, `model`, `promptVersion`, `costUsd`, `usedFallback`, `safetyFlag`, `mainLens` | The interpretation was written. |
+| `interpretation_ready` | server | posthog | `latencyMs`, `provider`, `model`, `promptVersion`, `costUsd`, `usedFallback`, `safetyFlag`, `mainLens`, `researchSources`, `questionRounds` | The interpretation was written. |
+| `dream_questions_asked` | server | posthog | `round`, `questions` | The research reading asked the person questions before reading the dream (BE-17). Counts only - never the questions. |
+| `dream_questions_answered` | server | posthog | `round`, `asked`, `answered` | The person answered (or skipped) the questions of a round. |
 | `interpretation_failed` | server | posthog | `errorCode`, `provider`, `attempts` | The interpretation failed after its retries. |
 | `image_ready` | server | posthog | `latencyMs`, `model`, `costUsd`, `regeneration` | The dream image was generated. |
 | `image_failed` | server | posthog | `model`, `reason` | The dream image failed. |

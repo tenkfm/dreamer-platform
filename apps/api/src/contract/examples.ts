@@ -5,6 +5,7 @@ import type {
   DreamAudio,
   DreamDetail,
   DreamList,
+  AnswerDream,
   DreamStatusResponse,
   Health,
   LibrarySymbol,
@@ -114,6 +115,39 @@ export const examples = {
       forYou: EXAMPLE_FOR_YOU,
       symbols: [...EXAMPLE_SYMBOLS],
       safetyFlag: false,
+      research: {
+        opening:
+          'Returning to a family home in a dream can bring old memories and unsettled feelings together. Hearing your name called through changing hallways often mirrors the quiet weight of grief.',
+        sections: [
+          {
+            heading: 'Grief and connection',
+            text: 'Dreaming of loved ones who have died is common across cultures and often helps with the emotional work of mourning [1]. These dreams often center on messages or a sense of an ongoing bond [2].',
+          },
+        ],
+        day: 'You might notice moments today when familiar places bring a memory of your grandmother back.',
+        question: 'What would you want to say to the voice calling from below?',
+        unknown: null,
+        sources: [
+          {
+            n: 1,
+            title: 'Dreams of the deceased: A scoping and mixed-methods systematic review',
+            year: 2026,
+            journal: 'Sleep Medicine',
+            url: 'https://doi.org/10.1016/j.sleep.2026.108787',
+            finding:
+              'Dreaming of deceased loved ones was common across cultures and often served grief processing, such as comfort, guidance and a sense of continued connection.',
+          },
+          {
+            n: 2,
+            title: 'Through a Glass Darkly: Images of the Dead in Dreams',
+            year: 1992,
+            journal: 'OMEGA - Journal of Death and Dying',
+            url: 'https://doi.org/10.2190/h9g7-7ak5-15tf-2awa',
+            finding:
+              'Dreams of the deceased often feature messages, a description of the death or a final farewell.',
+          },
+        ],
+      },
     },
     image: {
       status: 'ready',
@@ -202,7 +236,31 @@ export const examples = {
     analysisStep: 2,
     title: null,
     errorCode: null,
+    questions: null,
   } satisfies DreamStatusResponse,
+
+  statusAwaitingAnswers: {
+    id: DREAM_ID,
+    status: 'awaiting_answers',
+    analysisStep: 2,
+    title: null,
+    errorCode: null,
+    questions: {
+      round: 1,
+      questions: [
+        {
+          id: 'r1q1',
+          text: 'Is this dream connected to someone you have lost?',
+          options: ['Yes, someone who passed away', 'No, they are living'],
+        },
+      ],
+    },
+  } satisfies DreamStatusResponse,
+
+  answers: {
+    round: 1,
+    answers: [{ id: 'r1q1', answer: 'Yes, someone who passed away' }],
+  } satisfies AnswerDream,
 
   audio: {
     lens: 'psychology',

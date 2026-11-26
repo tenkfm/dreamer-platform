@@ -13,6 +13,7 @@ safety net, the delivery to the app and how the quality and the cost are checked
 | Voice-over               | ElevenLabs directly - not kie.ai: `ELEVENLABS_MODEL` (eleven_v4), the user's voice | 17 voices, Clint by default          |
 | Speech-to-text (server)  | `STT_MODEL` (kie.ai task)                                                          | pending (BE-05.5)                    |
 | Library drafts (offline) | the interpretation LLM, prompt `library-symbol`                                    | -                                    |
+| Research reading (BE-17) | `KB_LLM_MODEL` (decision and reading), `INTERPRET_KB` on/off                       | `gemini-3.8-flash` (prototype)       |
 | Knowledge base search    | `EMBEDDING_MODEL` on Google AI Studio, `EMBEDDING_DIM` (docs/knowledge-base.md)    | `gemini-embedding-001`, 768          |
 
 Prompts (`apps/api/prompts/<name>/<version>.md`):

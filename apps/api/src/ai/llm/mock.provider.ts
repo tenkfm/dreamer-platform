@@ -109,6 +109,60 @@ export class MockLlmProvider implements LlmProvider {
     };
   }
 
+  /**
+   * The knowledge base dialogue (BE-17), deterministic: the facts name the library
+   * symbols the text contains; the first round asks whether the dream recurs, a
+   * round that already has an answer reads; the reading cites the first two cards.
+   */
+  private buildKb(prompt: LlmPrompt, toolName: string): unknown {
+    const text = this.dreamText(prompt);
+    if (toolName === 'kb_dream_facts') {
+      const lower = text.toLowerCase();
+      return {
+        summary: `The dreamer describes: ${text.slice(0, 200)}`,
+        symbols: ['teeth-falling-out', 'being-chased', 'water', 'stairs'].filter((s) =>
+          lower.includes(s.split('-')[0]!.replace(/s$/, '')),
+        ),
+        other_images: [],
+        topics: ['typical_dreams'],
+        emotions: [],
+        conditions: [],
+        crisis: this.build(text).safetyFlag,
+      };
+    }
+    const ids = [...prompt.user.matchAll(/^id: (\S+)/gm)].map((m) => m[1]!);
+    if (toolName === 'kb_dialogue_next') {
+      const answered = /\bQ: /.test(prompt.user);
+      return answered || !ids.length
+        ? { action: 'read', important: ids.slice(0, 3), questions: [] }
+        : {
+            action: 'ask',
+            important: ids.slice(0, 3),
+            questions: [
+              {
+                text: 'Has this dream come back before?',
+                options: ['Yes, often', 'Once or twice', 'No, it is new'],
+                condition: 'recurring_dream',
+              },
+            ],
+          };
+    }
+    const cite = (n: number) => (ids[n] ? ` [${ids[n]}]` : '');
+    return {
+      title: 'A dream worth a look',
+      opening: 'This dream touches on something many people know from their own nights.',
+      sections: [
+        {
+          heading: 'What research found',
+          text: `Dreams like this are common in large surveys of adults, and most people have one at some point${cite(0)}. They often follow the feelings of the days before, especially a week of pressure or change${cite(1)}. Noticing that link can make the dream feel less strange and more like a message from your own week.`,
+        },
+      ],
+      day: 'You might notice the feeling of the dream in a quiet moment today.',
+      question: 'Which part of the dream stays with you most?',
+      unknown: '',
+    };
+  }
+
   async structured(
     prompt: LlmPrompt,
     _schema?: unknown,
@@ -117,7 +171,11 @@ export class MockLlmProvider implements LlmProvider {
     await new Promise((resolve) => setTimeout(resolve, this.delayMs));
     const text = this.dreamText(prompt);
     return {
-      value: toolName === 'web_interpretation' ? this.buildWeb(text) : this.build(text),
+      value: toolName?.startsWith('kb_')
+        ? this.buildKb(prompt, toolName)
+        : toolName === 'web_interpretation'
+          ? this.buildWeb(text)
+          : this.build(text),
       usage: { inputTokens: 0, outputTokens: 0, credits: null },
       latencyMs: this.delayMs,
     };

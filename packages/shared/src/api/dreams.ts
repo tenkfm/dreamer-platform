@@ -33,8 +33,75 @@ export const CreateDreamSchema = z.object({
   recordedAt: IsoDateTimeSchema.optional(),
   /** Set when the text came from the server-side STT fallback. */
   recordingId: UuidSchema.optional(),
+  /**
+   * The app can answer questions before the reading (BE-17): the dream may stop at
+   * `awaiting_answers` with up to 3 questions, at most twice. Without it the dream
+   * is read in one go.
+   */
+  dialogue: z.boolean().optional(),
 });
 export type CreateDream = z.infer<typeof CreateDreamSchema>;
+
+/** A question asked before the reading; the app adds "Skip" itself. */
+export const DreamQuestionSchema = z.object({
+  id: z.string(),
+  text: z.string(),
+  /** 2 to 4 short answers. */
+  options: z.array(z.string()),
+});
+export type DreamQuestion = z.infer<typeof DreamQuestionSchema>;
+
+/** The questions waiting for answers (status `awaiting_answers`). */
+export const DreamQuestionsSchema = z.object({
+  /** 1 or 2: send it back with the answers. */
+  round: z.number().int().min(1),
+  questions: z.array(DreamQuestionSchema).min(1).max(3),
+});
+export type DreamQuestions = z.infer<typeof DreamQuestionsSchema>;
+
+/** POST /v1/dreams/:id/answers - one entry per question; `answer: null` is "Skip". */
+export const AnswerDreamSchema = z.object({
+  round: z.number().int().min(1),
+  answers: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(20),
+        /** One of the options, or the person's own words. */
+        answer: z.string().trim().min(1).max(200).nullable(),
+      }),
+    )
+    .max(3),
+});
+export type AnswerDream = z.infer<typeof AnswerDreamSchema>;
+
+/** A paper a research reading cites, numbered as in the text: "[2]" is `n: 2`. */
+export const ResearchSourceSchema = z.object({
+  n: z.number().int().min(1),
+  title: z.string(),
+  year: z.number().int().nullable(),
+  journal: z.string().nullable(),
+  /** The DOI link when there is one. */
+  url: z.string().nullable(),
+  /** What the paper found, in our words - the "card" behind the citation. */
+  finding: z.string(),
+});
+export type ResearchSource = z.infer<typeof ResearchSourceSchema>;
+
+/**
+ * The Psychology lens as a research reading (BE-17): what studies found that fits
+ * this dream and this person, by area, each finding numbered to its source.
+ */
+export const ResearchReadingSchema = z.object({
+  opening: z.string(),
+  sections: z.array(z.object({ heading: z.string(), text: z.string() })),
+  /** One observation for the day, never an instruction. */
+  day: z.string(),
+  question: z.string(),
+  /** What a skipped question would have added, or null. */
+  unknown: z.string().nullable(),
+  sources: z.array(ResearchSourceSchema),
+});
+export type ResearchReading = z.infer<typeof ResearchReadingSchema>;
 
 /** A key symbol as the app shows it. */
 export const DreamSymbolSchema = z.object({
@@ -51,6 +118,11 @@ export const DreamInterpretationSchema = z.object({
   forYou: z.string(),
   symbols: z.array(DreamSymbolSchema),
   safetyFlag: z.boolean(),
+  /**
+   * The research reading behind the Psychology lens, when the knowledge base wrote
+   * it (BE-17); `lenses.psychology` then holds its plain text for older apps.
+   */
+  research: ResearchReadingSchema.nullable(),
 });
 export type DreamInterpretation = z.infer<typeof DreamInterpretationSchema>;
 
@@ -134,6 +206,8 @@ export const DreamStatusResponseSchema = z.object({
   analysisStep: AnalysisStepSchema,
   title: z.string().nullable(),
   errorCode: ApiErrorCodeSchema.nullable(),
+  /** Set while the status is `awaiting_answers`. */
+  questions: DreamQuestionsSchema.nullable(),
 });
 export type DreamStatusResponse = z.infer<typeof DreamStatusResponseSchema>;
 
@@ -154,6 +228,15 @@ export const DreamEventSchema = z.discriminatedUnion('type', [
     lens: LensSchema,
     delta: z.string(),
     reset: z.boolean().optional(),
+  }),
+  /**
+   * The reading needs answers first: show the questions, send
+   * POST /v1/dreams/:id/answers, then open the stream again. The stream ends here.
+   */
+  z.object({
+    type: z.literal('questions'),
+    round: z.number().int().min(1),
+    questions: z.array(DreamQuestionSchema),
   }),
   /** Done: the full dream. */
   z.object({ type: z.literal('ready'), dream: DreamDetailSchema }),
