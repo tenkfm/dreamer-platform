@@ -19,9 +19,10 @@ describe('QueueService (real Redis)', () => {
     for (const { service, redis } of open.splice(0)) {
       // Every queue sends its first commands when it is created; closing Redis under them
       // rejects one with "Connection is closed" after the test - Vitest fails the run for it.
+      // CI under coverage can take seconds to get there (inside the 10 s hook timeout); ready queues return at once.
       await Promise.race([
         Promise.allSettled(ALL_QUEUES.map((name) => service.getQueue(name).waitUntilReady())),
-        new Promise((resolve) => setTimeout(resolve, 2000)),
+        new Promise((resolve) => setTimeout(resolve, 7_000)),
       ]);
       await service.onModuleDestroy();
       await redis.onApplicationShutdown();
