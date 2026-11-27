@@ -1,7 +1,6 @@
 import { resolve } from 'node:path';
 import { KbSymbolSchema, LIBRARY_CONTENT, type KbSymbol } from '@dreamer/shared';
 import { KB_DIR, RAW_DIR, readJsonl, slugOf, writeJsonl } from './common';
-import { symbolMatchers } from './screen';
 
 /**
  * BE-17.4 / 17.5: the committed symbol dictionary, kb/symbols.jsonl.
@@ -37,9 +36,19 @@ function main(): void {
   const views = new Map(
     readJsonl<ViewRow>(resolve(RAW_DIR, 'symbols.jsonl')).map((v) => [v.slug, v]),
   );
-  const library = symbolMatchers(LIBRARY_CONTENT);
+  /** "Snakes" and "snake", "A mirror" and "mirror" name the same image. */
+  const sing = (text: string) =>
+    text
+      .toLowerCase()
+      .trim()
+      .replace(/^(a|an|the) /, '')
+      .replace(/(?<!s)s$/, '');
+  // The same name only ("rat" is Rats): a library name inside a longer one is
+  // another image ("fly-paper" is not Flying, "ale-house" is not Old house).
   const librarySlugOf = (names: string[]) =>
-    library.find((m) => names.some((n) => m.re.test(n.toLowerCase())))?.slug ?? null;
+    LIBRARY_CONTENT.find((l) =>
+      [l.title, ...l.synonyms].some((t) => names.some((n) => sing(t) === sing(n))),
+    )?.slug ?? null;
 
   const research = (view: ViewRow | undefined): KbSymbol['research'] => {
     if (!view?.psychology) return null;
@@ -52,12 +61,6 @@ function main(): void {
     return { text, findingIds: ids };
   };
 
-  /** "Snakes" and "snake" name the same image. */
-  const sing = (text: string) =>
-    text
-      .toLowerCase()
-      .trim()
-      .replace(/(?<!s)s$/, '');
   const out = new Map<string, KbSymbol>();
   const viewed = new Set<string>();
   // Which entry carries a library symbol's views: named exactly like it first

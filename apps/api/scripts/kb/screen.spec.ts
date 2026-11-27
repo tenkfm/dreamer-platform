@@ -93,7 +93,9 @@ describe('knowledge base screening', () => {
     const matchers = symbolMatchers([
       { slug: 'snake', title: 'Snake', synonyms: ['serpent'] },
       { slug: 'teeth-falling-out', title: 'Teeth falling out', synonyms: ['teeth'] },
+      { slug: 'mirror', title: 'A mirror', synonyms: ['looking glass'] },
     ]);
+    expect(symbolsOf('In the dream the mirror cracked', matchers)).toEqual(['mirror']);
     expect(symbolsOf('Dreams of serpents and teeth', matchers)).toEqual([
       'snake',
       'teeth-falling-out',

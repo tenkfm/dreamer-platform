@@ -1,5 +1,6 @@
 import type { Glyph, LibraryCategory } from './enums';
 import type { LibraryLenses } from './library';
+import { LIBRARY_CONTENT_KB } from './library-content-kb';
 import { LIBRARY_CONTENT_MORE } from './library-content-more';
 
 /*
@@ -485,4 +486,5 @@ const LIBRARY_CONTENT_DEMO: LibraryEntry[] = [
 export const LIBRARY_CONTENT: readonly LibraryEntry[] = [
   ...LIBRARY_CONTENT_DEMO,
   ...LIBRARY_CONTENT_MORE,
+  ...LIBRARY_CONTENT_KB,
 ];

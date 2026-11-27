@@ -168,8 +168,9 @@ export function symbolMatchers(
   symbols: ReadonlyArray<{ slug: string; title: string; synonyms: readonly string[] }>,
 ): Array<{ slug: string; re: RegExp }> {
   return symbols.map((s) => {
+    // Library titles carry an article ("A mirror", "The moon"); a text says "the mirror" or "mirrors".
     const terms = [s.title, ...s.synonyms]
-      .map((t) => escape(t.toLowerCase().trim()))
+      .map((t) => escape(t.toLowerCase().trim().replace(/^(a|an|the) /, '')))
       .filter(Boolean);
     return { slug: s.slug, re: new RegExp(String.raw`\b(?:${terms.join('|')})(?:s|es)?\b`) };
   });

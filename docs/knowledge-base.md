@@ -140,7 +140,10 @@ POST /v1/dreams {..., dialogue: true}
   - research view: the finding cards the search finds for "dreams of <symbol>", only those about
     the image, cited by id (`kb-symbol-psychology/v1`).
 - `kb:build-symbols` -> `apps/api/kb/symbols.jsonl` (`KbSymbolSchema`), loaded into `kb_symbols` by
-  `db:seed-kb`; an entry linked to a library symbol (`librarySlug`) adds to its page.
+  `db:seed-kb`; an entry linked to a library symbol (`librarySlug`) adds to its page. Linked by
+  the same name only - the library title without its article, or a library synonym, singular or
+  plural ("rat" is Rats, "mirror" is A mirror); a longer name that contains it is another image
+  ("fly-paper" is not Flying).
 - In a reading (`INTERPRET_KB=on`, prompt `interpret/v1.2`): the dictionary entries named in the
   dream (title or synonym as whole words, or a library symbol the facts found; at most 4) go into
   the `<tradition>` block - Dream book uses their meanings, Spiritual their notes;

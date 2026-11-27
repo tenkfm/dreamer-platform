@@ -42,6 +42,7 @@
     "kb:dream-book": "dotenv -e ../../.env -- node -r @swc-node/register scripts/kb/dream-book.ts",
     "kb:symbols": "dotenv -e ../../.env -- node -r @swc-node/register scripts/kb/symbols.ts",
     "library:drafts": "dotenv -e ../../.env -- node -r @swc-node/register scripts/library-drafts.ts",
+    "library:images": "dotenv -e ../../.env -- node -r @swc-node/register scripts/library-images.ts",
     "ad-spend:import": "dotenv -e ../../.env -- node -r @swc-node/register scripts/import-ad-spend.ts",
     "posthog:dashboard": "dotenv -e ../../.env -- tsx scripts/posthog-dashboard.ts",
     "db:encrypt-dreams": "dotenv -e ../../.env -- node -r @swc-node/register scripts/encrypt-dreams.ts",
