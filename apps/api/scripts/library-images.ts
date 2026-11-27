@@ -87,7 +87,9 @@ async function main(): Promise<void> {
             .toBuffer();
           writeFileSync(resolve(LIBRARY_IMAGES_DIR, `${slug}.webp`), webp);
           ok = true;
-          console.log(`${slug}: ${Math.round(webp.length / 1024)} KB, ${task.credits ?? '?'} credits`);
+          console.log(
+            `${slug}: ${Math.round(webp.length / 1024)} KB, ${task.credits ?? '?'} credits`,
+          );
           break;
         }
       } catch (error) {

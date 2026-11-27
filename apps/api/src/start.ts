@@ -51,9 +51,13 @@ function seedKnowledgeBase(): void {
     console.error('Knowledge base seed failed - starting the API anyway');
     return;
   }
-  spawn(process.execPath, [`${__dirname}/cli/embed-kb.js`], { stdio: 'inherit' }).on('exit', (code) => {
-    if (code !== 0) console.error('Knowledge base embedding failed - run dist/cli/embed-kb.js again');
-  });
+  spawn(process.execPath, [`${__dirname}/cli/embed-kb.js`], { stdio: 'inherit' }).on(
+    'exit',
+    (code) => {
+      if (code !== 0)
+        console.error('Knowledge base embedding failed - run dist/cli/embed-kb.js again');
+    },
+  );
 }
 
 if (process.env.SERVICE_ROLE === 'worker') {

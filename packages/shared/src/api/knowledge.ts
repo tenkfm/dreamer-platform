@@ -104,7 +104,10 @@ export function kbTierOf(license: string | null | undefined): 'A' | 'B' {
  * Preprints.org, Research Square, arXiv, bioRxiv/medRxiv): left out until a reviewed
  * version is published, which OpenAlex lists as a separate work.
  */
-export function kbNotPeerReviewed(doi: string | null | undefined, url: string | null | undefined): boolean {
+export function kbNotPeerReviewed(
+  doi: string | null | undefined,
+  url: string | null | undefined,
+): boolean {
   const id = `${doi ?? ''} ${url ?? ''}`.toLowerCase();
   return /10\.5281\/zenodo|10\.31234\/|10\.31219\/|10\.2139\/ssrn|10\.20944\/preprints|10\.21203\/rs\.|10\.48550\/arxiv|10\.1101\/20\d\d|zenodo\.org|osf\.io|psyarxiv|ssrn\.com|preprints\.org|researchsquare|arxiv\.org|biorxiv|medrxiv/.test(
     id,
@@ -128,7 +131,10 @@ export function kbPublicationAllowed(
 }
 
 /** Keeps only values from a closed list - what a model writes outside it is dropped, not kept. */
-export function kbOnly<T extends string>(list: readonly T[], values: readonly string[] | undefined): T[] {
+export function kbOnly<T extends string>(
+  list: readonly T[],
+  values: readonly string[] | undefined,
+): T[] {
   return (values ?? []).filter((v): v is T => (list as readonly string[]).includes(v));
 }
 
@@ -167,7 +173,10 @@ export const KbSymbolSchema = z.object({
     .nullable(),
   /** Our words from encyclopedia facts; the articles attributed (CC BY-SA). */
   spiritual: z
-    .object({ text: z.string(), sources: z.array(z.object({ title: z.string(), url: z.string() })) })
+    .object({
+      text: z.string(),
+      sources: z.array(z.object({ title: z.string(), url: z.string() })),
+    })
     .nullable(),
   /** Text citing finding ids in square brackets, and those ids. */
   research: z.object({ text: z.string(), findingIds: z.array(z.string()).min(1) }).nullable(),

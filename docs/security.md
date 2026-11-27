@@ -139,13 +139,18 @@ the account.
   fails the build. A fix in a transitive package goes through `pnpm.overrides` in the root
   `package.json` (as in Creogen), then the affected tool is checked. Current overrides: lodash,
   deepmerge-ts (Prisma CLI), @faker-js/faker (Prism mock server), tinymce (AdminJS editor -
-  unused by our resources; its prebuilt admin bundle is served to staff only).
+  unused by our resources; its prebuilt admin bundle is served to staff only); since November
+  2026 also seroval, source-map-js, tinypool, sharp, follow-redirects, vite, markdown-it, zod,
+  body-parser, multer, undici and effect - each raised to its first patched release.
 - **Ignored advisories** (`pnpm.auditConfig.ignoreGhsas`), only when no patched version exists
-  and our path cannot be exploited - remove each once a fix is out (October 2026):
+  (or only in a major the dependent package does not support) and our path cannot be exploited - remove each once a fix is out (October 2026):
   - `GHSA-ch52-4w7c-c8xp` http-cache-semantics (via astro): cached-response disclosure in an HTTP
     cache; Astro runs only at build time here, the site is static files behind Caddy.
   - `GHSA-vfj7-8cjw-p6xm` braces (via @stoplight/prism-cli > chokidar): a DoS on deeply nested
     glob patterns; Prism is the local mock server, never in an image.
+  - `GHSA-mf2p-h6hf-fcwm` tinymce 7.9.3 (via AdminJS): XSS through the media plugin; fixed in
+    tinymce 8 only, a major AdminJS has not moved to. The rich-text editor is unused by our
+    admin resources and the admin is staff-only (November 2026).
 - **Updates**: Dependabot (`.github/dependabot.yml`) - weekly grouped minor/patch PRs for npm,
   GitHub Actions and the Docker base image; security updates as soon as an advisory is out;
   framework majors are planned by hand.

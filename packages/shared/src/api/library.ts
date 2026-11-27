@@ -35,9 +35,7 @@ export const LibrarySymbolSchema = LibrarySymbolListItemSchema.extend({
    * What studies found about dreams with this image (BE-17.5), numbered to its
    * sources like a reading; null when the knowledge base has nothing about it.
    */
-  research: z
-    .object({ text: z.string(), sources: z.array(ResearchSourceSchema) })
-    .nullable(),
+  research: z.object({ text: z.string(), sources: z.array(ResearchSourceSchema) }).nullable(),
   /** What the Spiritual and Dream book lenses rest on: the old dream book, encyclopedia articles. */
   traditionalSources: z.array(z.object({ title: z.string(), url: z.string() })),
 });

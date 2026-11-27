@@ -34,7 +34,10 @@ describe('knowledge base rules', () => {
   });
 
   it('drops values outside a closed list', () => {
-    expect(kbOnly(KB_CONDITIONS, ['grief', 'teeth_grinding', 'stress'])).toEqual(['grief', 'stress']);
+    expect(kbOnly(KB_CONDITIONS, ['grief', 'teeth_grinding', 'stress'])).toEqual([
+      'grief',
+      'stress',
+    ]);
   });
 
   it('accepts a well-formed card and refuses one off the lists', () => {
@@ -53,6 +56,8 @@ describe('knowledge base rules', () => {
       check: 'keep',
     };
     expect(KbFindingSchema.safeParse(card).success).toBe(true);
-    expect(KbFindingSchema.safeParse({ ...card, conditions: ['teeth_grinding'] }).success).toBe(false);
+    expect(KbFindingSchema.safeParse({ ...card, conditions: ['teeth_grinding'] }).success).toBe(
+      false,
+    );
   });
 });
